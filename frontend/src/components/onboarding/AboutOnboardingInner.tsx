@@ -11,9 +11,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowRight, CheckCircle2, CreditCard, Clock,
-  Banknote, Smartphone, Upload, X, ClipboardCheck,
+  ArrowRight, Check, CheckCircle2, CreditCard, Clock,
+  Upload, X, ClipboardCheck,
 } from 'lucide-react';
+import { PaymentMethodPicker } from '@/src/components/payment/PaymentMethodPicker';
 import { OnboardingBackground } from './OnboardingBackground';
 import { Button } from '@/src/components/ui/Button';
 
@@ -59,39 +60,12 @@ async function uploadFile(formData: FormData): Promise<{ fileUrl: string }> {
   return data as { fileUrl: string };
 }
 
-// ── Payment methods ───────────────────────────────────────────────────────────
-const PAYMENT_METHODS = [
-  { id: 'telebirr', label: 'TeleBirr',      icon: Smartphone, detail: 'Pay via TeleBirr mobile wallet' },
-  { id: 'cbe',      label: 'CBE Birr',       icon: Smartphone, detail: 'Commercial Bank of Ethiopia app' },
-  { id: 'bank',     label: 'Bank Transfer',  icon: Banknote,   detail: 'CBE / Dashen / Awash Bank' },
-  { id: 'cash',     label: 'Pay at Campus',  icon: CreditCard, detail: 'Admissions Office, Burayu' },
+// ── Payment at campus (bank and wallet accounts come from PaymentMethodPicker) ──
+const CASH_DETAILS: { label: string; value: string }[] = [
+  { label: 'Location', value: 'Admissions Office, Burayu Campus' },
+  { label: 'Hours',    value: 'Mon–Fri 8:00am–5:00pm' },
+  { label: 'Amount',   value: 'ETB 500 (cash only)' },
 ];
-
-const BANK_DETAILS: Record<string, { label: string; value: string }[]> = {
-  telebirr: [
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'TeleBirr No.', value: '0911 234 567' },
-    { label: 'Amount',       value: 'ETB 500' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  cbe: [
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'Account No.',  value: '1000 5678 9012 345' },
-    { label: 'Bank',         value: 'Commercial Bank of Ethiopia' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  bank: [
-    { label: 'Bank',         value: 'CBE / Dashen / Awash' },
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'Account No.',  value: '1000 5678 9012 345' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  cash: [
-    { label: 'Location', value: 'Admissions Office, Burayu Campus' },
-    { label: 'Hours',    value: 'Mon–Fri 8:00am–5:00pm' },
-    { label: 'Amount',   value: 'ETB 500 (cash only)' },
-  ],
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUCCESS MODAL — shown after all API calls succeed
@@ -214,7 +188,7 @@ function SuccessModal({ onGoToDashboard, onViewDetails }: {
               Go to Dashboard
             </Button>
             <button onClick={onViewDetails}
-              className="flex-1 py-3 rounded-2xl text-sm font-semibold font-sans border transition-all hover:bg-white/[0.04]"
+              className="flex-1 py-2.5 rounded-lg text-sm font-semibold font-sans border transition-all hover:bg-white/[0.04]"
               style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}>
               View Registration Details
             </button>
@@ -351,7 +325,7 @@ export function AboutOnboardingInner() {
     );
   }
 
-  const details = method ? BANK_DETAILS[method] : null;
+  const details = method === 'cash' ? CASH_DETAILS : null;
 
   return (
     <OnboardingBackground>
@@ -375,7 +349,7 @@ export function AboutOnboardingInner() {
             {/* Back button */}
             <button
               onClick={() => router.back()}
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all hover:scale-105"
+              className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all"
               style={{ 
                 backgroundColor: 'rgba(233, 195, 73, 0.1)', 
                 border: '1px solid var(--accent-gold-border)',
@@ -420,7 +394,7 @@ export function AboutOnboardingInner() {
                     {/* Title row */}
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-mono text-xs font-bold"
-                        style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>1</div>
+                        style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>1</div>
                       <div>
                         <h2 className="font-serif text-lg font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
                           Pay Registration Fee
@@ -431,34 +405,26 @@ export function AboutOnboardingInner() {
                       </div>
                     </div>
 
-                    {/* Payment methods */}
-                    <div className="space-y-2">
-                      {PAYMENT_METHODS.map(pm => {
-                        const Icon = pm.icon;
-                        const sel  = method === pm.id;
-                        return (
-                          <button key={pm.id} type="button" onClick={() => setMethod(pm.id)}
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
-                            style={{
-                              backgroundColor: sel ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)',
-                              border: `1px solid ${sel ? 'var(--brand-gold)' : 'var(--border-subtle)'}`,
-                            }}>
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                              style={{ backgroundColor: sel ? 'var(--brand-gold)' : 'var(--bg-card)' }}>
-                              <Icon className="w-4 h-4" style={{ color: sel ? 'var(--bg-base)' : 'var(--text-muted)' }} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{pm.label}</p>
-                              <p className="text-xs font-sans" style={{ color: 'var(--text-muted)' }}>{pm.detail}</p>
-                            </div>
-                            <div className="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center"
-                              style={{ borderColor: sel ? 'var(--brand-gold)' : 'var(--border-strong)', backgroundColor: sel ? 'var(--brand-gold)' : 'transparent' }}>
-                              {sel && <span className="w-1.5 h-1.5 rounded-full block" style={{ backgroundColor: 'var(--bg-base)' }} />}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {/* Payment methods: bank / wallet accounts, or pay at campus */}
+                    <PaymentMethodPicker
+                      label="How did you pay?"
+                      value={method && method !== 'cash' ? method : null}
+                      onChange={acc => { setMethod(acc.id); setError(''); }}
+                    />
+                    <button type="button" onClick={() => { setMethod('cash'); setError(''); }}
+                      aria-pressed={method === 'cash'}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                        method === 'cash' ? 'border-gold bg-gold/10' : 'border-(--border-default) bg-(--bg-input) hover:border-(--border-strong)'
+                      }`}>
+                      <span className="w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 bg-(--hover-overlay) text-(--text-muted)">
+                        <CreditCard className="w-4 h-4" />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-semibold text-(--text-primary)">Pay at Campus</span>
+                        <span className="block text-xs text-(--text-muted)">Admissions Office, Burayu</span>
+                      </span>
+                      {method === 'cash' && <Check className="w-4 h-4 text-(--gold-ink)" strokeWidth={3} />}
+                    </button>
 
                     {/* Payment details — inline under selected method */}
                     <AnimatePresence>
@@ -547,7 +513,7 @@ export function AboutOnboardingInner() {
                             <button
                               type="button"
                               onClick={() => document.getElementById('receipt-input')?.click()}
-                              className="absolute bottom-2 right-2 px-3 py-1.5 rounded-xl text-xs font-semibold font-sans transition-all"
+                              className="absolute bottom-2 right-2 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all"
                               style={{ backgroundColor: 'rgba(0,0,0,0.65)', color: '#fff', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.15)' }}
                             >
                               Change image
@@ -569,7 +535,7 @@ export function AboutOnboardingInner() {
                             <button
                               type="button"
                               onClick={() => { setFile(null); setPreview(''); }}
-                              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all hover:opacity-80"
+                              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all hover:opacity-80"
                               style={{ backgroundColor: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)' }}
                             >
                               <X className="w-3.5 h-3.5" style={{ color: 'var(--status-danger)' }} />
@@ -597,7 +563,7 @@ export function AboutOnboardingInner() {
                           <button
                             type="button"
                             onClick={() => { setFile(null); setPreview(''); }}
-                            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all hover:opacity-80"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all hover:opacity-80"
                             style={{ backgroundColor: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)' }}
                           >
                             <X className="w-3.5 h-3.5" style={{ color: 'var(--status-danger)' }} />
@@ -614,7 +580,7 @@ export function AboutOnboardingInner() {
                   <section className="space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-mono text-xs font-bold"
-                        style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>2</div>
+                        style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>2</div>
                       <div>
                         <h2 className="font-serif text-lg font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
                           Choose Your Program
@@ -679,7 +645,7 @@ export function AboutOnboardingInner() {
                                 return (
                                   <button key={d} type="button"
                                     onClick={() => setDuration(d)}
-                                    className="flex flex-col items-center gap-0.5 px-4 py-3 rounded-xl text-center transition-all"
+                                    className="flex flex-col items-center gap-0.5 px-4 py-2.5 rounded-lg text-center transition-all"
                                     style={{
                                       backgroundColor: sel ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)',
                                       border: `1.5px solid ${sel ? 'var(--brand-gold)' : 'var(--border-subtle)'}`,
@@ -714,7 +680,7 @@ export function AboutOnboardingInner() {
                           const sel = deptId === dept.id;
                           return (
                             <button key={dept.id} type="button" onClick={() => setDeptId(dept.id)}
-                              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
+                              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all"
                               style={{
                                 backgroundColor: sel ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)',
                                 border: `1px solid ${sel ? 'var(--brand-gold)' : 'var(--border-subtle)'}`,

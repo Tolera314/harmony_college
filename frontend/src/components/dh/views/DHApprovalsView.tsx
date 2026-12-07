@@ -135,7 +135,7 @@ export const DHApprovalsView: React.FC = () => {
             { key: 'CANCELLED',         label: 'Rejected',  count: rejectedCount },
           ] as const).map(tab => (
             <button key={tab.key} onClick={() => setFilter(tab.key)}
-              className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${filter === tab.key ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+              className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${filter === tab.key ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
               {tab.label}
               <span className="ml-1.5 font-mono text-[10px] opacity-70">({tab.count})</span>
             </button>

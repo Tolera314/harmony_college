@@ -253,7 +253,7 @@ export function ChatPanel({ isControlled = false, isOpen: controlledOpen, onClos
         onClick={() => setOpen((p) => !p)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className="fixed bottom-24 right-4 sm:right-6 z-[9997] w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl focus:outline-none"
+        className="fixed bottom-24 right-4 sm:right-6 z-[9997] w-12 h-12 rounded-lg flex items-center justify-center shadow-sm focus:outline-none"
         style={{ background: 'linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%)' }}
         aria-label="Toggle Chat"
       >
@@ -374,7 +374,7 @@ export function ChatPanel({ isControlled = false, isOpen: controlledOpen, onClos
                 <div className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
                   {hasMore && (
                     <button onClick={() => loadMessages(activeConv.id, cursor)}
-                      className="w-full text-center font-mono text-[10px] text-white/30 hover:text-white/60 py-2 transition-colors">
+                      className="w-full text-center font-mono text-xs text-white/30 hover:text-white/60 py-2 transition-colors">
                       {loadingMsgs ? 'Loading…' : 'Load earlier messages'}
                     </button>
                   )}
@@ -405,7 +405,7 @@ export function ChatPanel({ isControlled = false, isOpen: controlledOpen, onClos
                       style={{ minHeight: '22px' }}
                     />
                     <button onClick={handleSend} disabled={!input.trim()}
-                      className="w-7 h-7 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:opacity-30 flex items-center justify-center text-white transition-colors shrink-0 mb-0.5">
+                      className="w-7 h-7 rounded-lg bg-blue-500 hover:bg-blue-400 disabled:opacity-30 flex items-center justify-center text-white transition-colors shrink-0 mb-0.5">
                       <Send className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -437,7 +437,7 @@ export function ChatPanel({ isControlled = false, isOpen: controlledOpen, onClos
                   )}
                   {filteredUsers.map((u) => (
                     <button key={u.id} onClick={() => startDM(u.id)}
-                      className="w-full flex items-center gap-3 py-2.5 hover:bg-white/5 rounded-xl px-2 transition-colors text-left">
+                      className="w-full flex items-center gap-3 py-2.5 hover:bg-white/5 rounded-lg px-2 transition-colors text-left">
                       <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center justify-center font-serif font-bold text-sm text-blue-400 shrink-0">
                         {u.email.charAt(0).toUpperCase()}
                       </div>

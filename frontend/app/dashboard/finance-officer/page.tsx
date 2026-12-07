@@ -9,10 +9,11 @@ import { FOMobileNav }         from '@/src/components/fo/FOMobileNav';
 import { FOSearchModal }       from '@/src/components/fo/FOSearchModal';
 import { FOLogoutModal }       from '@/src/components/fo/FOLogoutModal';
 import { FOOverviewView }        from '@/src/components/fo/views/FOOverviewView';
-import { FOTuitionSetupView }    from '@/src/components/fo/views/FOTuitionSetupView';
+import { FOFeesView }             from '@/src/components/fo/views/FOFeesView';
+import { foFeesApi }             from '@/src/lib/fees';
 import { FOPaymentSubmissionsView } from '@/src/components/fo/views/FOPaymentSubmissionsView';
 import { FORegistrationPaymentsView } from '@/src/components/fo/views/FORegistrationPaymentsView';
-import { FOStudentPaymentsView } from '@/src/components/fo/views/FOStudentPaymentsView';
+import { FOPaymentAccountsView } from '@/src/components/fo/views/FOPaymentAccountsView';
 import { FOStaffPaymentsView } from '@/src/components/fo/views/FOStaffPaymentsView';
 import { FOReportsView }         from '@/src/components/fo/views/FOReportsView';
 import { FONotificationsView }   from '@/src/components/fo/views/FONotificationsView';
@@ -114,20 +115,16 @@ export default function FinanceOfficerPage() {
     fetchNotifs();
   }, [fetchNotifs, activeTab]);
 
-  // Fetch real overdue accounts count from database API
+  // Students with an overdue fee (from the Student Fees schedules)
   useEffect(() => {
-    fetch('/api/finance-officer/outstanding?limit=100', { credentials: 'include' })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data && Array.isArray(data.accounts)) {
-          const realOverdue = data.accounts.filter((a: any) => a.outstanding > 0).length;
-          setOverdueCount(realOverdue);
-        }
-      })
+    foFeesApi.students()
+      .then(rows => setOverdueCount(rows.filter(s => s.summary.overdueCount > 0).length))
       .catch(() => {});
   }, [activeTab]);
 
-  const setActiveTab = (tab: FONavTab) => {
+  const setActiveTab = (requested: FONavTab) => {
+    // "Student Payments" was merged into Student Fees; old links (overview, search, alerts) land there.
+    const tab: FONavTab = requested === 'outstanding' ? 'tuition_setup' : requested;
     if (tab === (activeTab as string)) return;
     setTabLoading(true);
     setTimeout(() => { setRawTab(tab as FONavTab); setTabLoading(false); }, 120);
@@ -165,18 +162,10 @@ export default function FinanceOfficerPage() {
     if (tabLoading) return <SkeletonPage />;
     switch (activeTab) {
       case 'overview':            return <FOOverviewView setActiveTab={setActiveTab} programType={programType} profile={profile} />;
-      case 'tuition_setup':       return (
-        <FOTuitionSetupView
-          programType={programType}
-          onProgramTypeChange={(pt) => {
-            setProgramType(pt);
-            localStorage.setItem('fo_program_type', pt);
-          }}
-        />
-      );
+      case 'tuition_setup':       return <FOFeesView />;
       case 'payment_submissions': return <FOPaymentSubmissionsView programType={programType} />;
       case 'registration_payments': return <FORegistrationPaymentsView programType={programType} />;
-      case 'outstanding':      return <FOStudentPaymentsView programType={programType} />;
+      case 'payment_accounts':    return <FOPaymentAccountsView />;
       case 'staff_payments':   return <FOStaffPaymentsView />;
       case 'reports':          return <FOReportsView programType={programType} />;
       case 'notifications':    return (
@@ -202,18 +191,9 @@ export default function FinanceOfficerPage() {
       <div className="dashboard-bg" aria-hidden="true" />
 
       <div className="dashboard-content">
-        {/* Sidebar */}
-        <FOSidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          profile={profile}
-          unreadCount={unreadCount}
-          overdueCount={overdueCount}
-          onLogout={() => setLogoutOpen(true)}
-        />
 
         {/* Main content */}
-        <div className="flex-1 md:pl-20 xl:pl-64 flex flex-col min-h-screen overflow-y-auto max-w-full transition-all duration-300">
+        <div className="flex-1 flex flex-col min-h-screen overflow-y-auto max-w-full lg:pl-64">
           <FOHeader
             activeTab={activeTab}
             setActiveTab={setActiveTab}
@@ -226,6 +206,15 @@ export default function FinanceOfficerPage() {
             academicYear={profile.academicYear}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
           />
+          <FOSidebar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            profile={profile}
+            unreadCount={unreadCount}
+            overdueCount={overdueCount}
+            onLogout={() => setLogoutOpen(true)}
+            drawerOpen={mobileMenuOpen} onDrawerClose={() => setMobileMenuOpen(false)}
+          />
 
           {/* Program Type Toggle */}
           <div className="sticky top-16 z-30 bg-(--bg-primary)/95 backdrop-blur-xl border-b border-(--border-default) px-4 sm:px-6 lg:px-8 py-3">
@@ -237,43 +226,29 @@ export default function FinanceOfficerPage() {
                       setProgramType('TVET');
                       localStorage.setItem('fo_program_type', 'TVET');
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
                       programType === 'TVET'
-                        ? 'bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-black shadow-md scale-[1.02]'
+                        ? 'bg-(--brand-gold) text-(--text-inverse) shadow-md'
                         : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)'
                     }`}
                   >
                     {programType === 'TVET' ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
-                    🎓 TVET Program
+                    TVET Program
                   </button>
                   <button
                     onClick={() => {
                       setProgramType('SHORT_PROGRAM');
                       localStorage.setItem('fo_program_type', 'SHORT_PROGRAM');
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
                       programType === 'SHORT_PROGRAM'
-                        ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md scale-[1.02]'
+                        ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md'
                         : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)'
                     }`}
                   >
                     {programType === 'SHORT_PROGRAM' ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
-                    ⏱ Short Program
+                    Short Program
                   </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-(--text-faint) uppercase tracking-widest">
-                    {programType === 'TVET' ? '📊 Viewing TVET Financial Data' : '📊 Viewing Short Program Financial Data'}
-                  </span>
-                  {programType === 'TVET' ? (
-                    <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-[var(--brand-gold)]/10 text-[var(--brand-gold)] border border-[var(--brand-gold)]/20">
-                      TVET TRACK
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                      SHORT PROGRAM TRACK
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -289,7 +264,7 @@ export default function FinanceOfficerPage() {
         </div>
 
         {/* Mobile bottom nav */}
-        <FOMobileNav
+        <FOMobileNav onMenu={() => setMobileMenuOpen(true)}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           overdueCount={overdueCount}
@@ -297,87 +272,6 @@ export default function FinanceOfficerPage() {
         />
       </div>
 
-      {/* Finance Officer Mobile Navigation Drawer Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-              className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] bg-(--bg-modal) border-r border-(--border-default) flex flex-col md:hidden shadow-2xl"
-            >
-              <div className="p-4 border-b border-(--border-subtle) flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl text-(--text-inverse) flex items-center justify-center font-serif font-bold text-lg shadow bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold-dark)]">
-                    H
-                  </div>
-                  <div>
-                    <h3 className="font-serif font-bold text-sm text-(--text-primary)">Finance Officer</h3>
-                    <p className="text-[10px] text-(--text-faint) font-mono">Bursar & Payments</p>
-                  </div>
-                </div>
-                <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-xl bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary)">
-                  ✕
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-3 space-y-1">
-                {[
-                  { id: 'overview', label: 'Dashboard Overview' },
-                  { id: 'tuition_setup', label: 'Monthly Fee Setup' },
-                  { id: 'payment_submissions', label: 'Payment Submissions' },
-                  { id: 'registration_payments', label: 'Reg. Fee Verification' },
-                  { id: 'outstanding', label: 'Student Payments' },
-                  { id: 'reports', label: 'Financial Reports' },
-                  { id: 'notifications', label: 'Notifications' },
-                  { id: 'audit_log', label: 'Audit Log' },
-                  { id: 'settings', label: 'Settings' },
-                ].map((item) => {
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        setActiveTab(item.id as FONavTab);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                        isActive
-                          ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--brand-gold)/20'
-                          : 'text-(--text-secondary) hover:bg-(--hover-overlay) hover:text-(--text-primary)'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      {isActive && <span className="text-(--brand-gold)">→</span>}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="p-3 border-t border-(--border-subtle) space-y-1">
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setLogoutOpen(true);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-(--status-danger) hover:bg-(--status-danger-bg) transition-all"
-                >
-                  Sign Out
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
 
       {/* Global modals */}
       <FOSearchModal

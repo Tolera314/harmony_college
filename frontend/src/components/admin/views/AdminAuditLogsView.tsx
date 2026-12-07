@@ -187,7 +187,7 @@ export const AdminAuditLogsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
             <button
               key={tab.id}
               onClick={() => { setModuleFilter(tab.id); setPage(1); }}
-              className={`px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all border ${
+              className={`px-3 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all border ${
                 moduleFilter === tab.id
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border)'
                   : 'text-(--text-secondary) hover:bg-(--hover-overlay) border-(--border-default)'

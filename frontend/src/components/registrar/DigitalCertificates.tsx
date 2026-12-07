@@ -138,7 +138,7 @@ export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
                   <td className="px-5 py-4 text-right">
                     {cert.status === 'ISSUED' && (
                       <button onClick={() => { setRT(cert); setRR(''); setAE(null); }}
-                        className="px-2.5 py-1.5 bg-(--status-danger-bg) border border-(--status-danger-border) rounded-lg text-[10px] text-(--status-danger) hover:opacity-80 transition-all">
+                        className="px-2.5 py-1.5 bg-(--status-danger-bg) border border-(--status-danger-border) rounded-lg text-xs text-(--status-danger) hover:opacity-80 transition-all">
                         Revoke
                       </button>
                     )}

@@ -44,6 +44,8 @@ model User {
   verificationTokens     VerificationToken[]
   registrationFeePayment RegistrationFeePayment?
 
+  feePaymentsReviewed FeePayment[] @relation("FeePaymentReviewer")
+
   @@index([role])
   @@index([status])
   @@index([email])
@@ -362,6 +364,12 @@ model Program {
   requirements   ProgramRequirement[]
   studentRecords StudentRecord[]
   tuitionConfigs TuitionConfiguration[]
+  /// Student fee plan: monthly tuition (null = none), number of monthly payments, and due day 1–28
+  monthlyFee     Int?
+  feeMonths      Int                    @default(3)
+  feeDueDay      Int                    @default(5)
+  programFees    ProgramFee[]
+  feePayments    FeePayment[]
 
   @@index([departmentId])
   @@index([isActive])
@@ -523,6 +531,10 @@ model StudentRecord {
   updatedAt              DateTime                       @updatedAt
   programType            ProgramType                    @default(TVET)
   shortProgramDuration   String?
+  /// Cached from the fee schedule (FeeSchedule.syncStudent): outstanding ETB and Paid | Overdue | Partial | Pending
+  feeBalance             Int                            @default(0)
+  feeStatus              String                         @default("Pending")
+  feePayments            FeePayment[]
   advisorAppointments    AdvisorAppointment[]
   assignmentSubmissions  AssignmentSubmission[]
   attendanceRecords      AttendanceRecord[]
@@ -2337,4 +2349,75 @@ enum HRAuditStatus {
   SUCCESS
   WARNING
   FAILED
+}
+
+/// Where students and applicants send money (bank accounts and mobile wallets).
+/// Managed by the Finance Office; only ACTIVE rows are shown on payment forms.
+model PaymentAccount {
+  id            String   @id @default(uuid())
+  name          String
+  shortName     String
+  type          String   @default("bank") // 'bank' | 'mobile'
+  color         String   @default("#7B2C8F")
+  logo          String?  // /images/... path, https URL or small data URL
+  accountName   String
+  accountNumber String   @default("")
+  status        String   @default("Active") // 'Active' | 'Hidden'
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+/// One-off named fee of a program ("Registration fee", "Kit & materials").
+/// Due either dueDays after registration (0 = at registration) or on dueDate.
+model ProgramFee {
+  id        String       @id @default(uuid())
+  programId String
+  name      String       @db.VarChar(80)
+  amount    Int
+  dueDays   Int?
+  dueDate   DateTime?    @db.Date
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  program   Program      @relation(fields: [programId], references: [id], onDelete: Cascade)
+  payments  FeePayment[]
+
+  @@index([programId])
+}
+
+/// One submitted receipt per month / per one-off fee per student. Reviewed by the Finance Office.
+model FeePayment {
+  id              String         @id @default(dbgenerated("('FEE-'::text || lpad((nextval('fee_payment_seq'::regclass))::text, 4, '0'::text))"))
+  studentRecordId String
+  programId       String?
+  month           String?        @db.Char(7)
+  programFeeId    String?
+  feeName         String?        @db.VarChar(80)
+  dueDate         DateTime       @db.Date
+  amount          Int
+  status          String         @default("Pending Verification")
+  receiptPath     String
+  receiptName     String?
+  receiptMime     String?
+  paymentMethod   String?
+  reference       String?
+  note            String?
+  rejectionReason String?
+  submittedAt     DateTime       @default(now())
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  studentRecord   StudentRecord  @relation(fields: [studentRecordId], references: [id], onDelete: Cascade)
+  program         Program?       @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programFee      ProgramFee?    @relation(fields: [programFeeId], references: [id], onDelete: SetNull)
+  reviewedBy      User?          @relation("FeePaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([studentRecordId, month])
+  @@unique([studentRecordId, programFeeId])
+  @@index([status])
+  @@index([programId])
 }

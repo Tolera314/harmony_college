@@ -3,7 +3,7 @@ import React from 'react';
 
 export default function WelcomeLoading() {
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#0F0F10] text-white">
+    <div className="theme-on-dark min-h-screen w-full flex flex-col items-center justify-center bg-[#0F0F10] text-white">
       <div className="relative flex flex-col items-center gap-6 p-8">
         <div className="relative flex items-center justify-center">
           <div className="w-16 h-16 rounded-2xl border border-[#D4AF37]/30 bg-white/5 flex items-center justify-center shadow-2xl backdrop-blur-xl animate-pulse">

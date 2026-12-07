@@ -279,7 +279,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
       <div className="flex items-center gap-3 mb-5">
         <button
           onClick={() => { setSubTab('pending'); setPage(1); }}
-          className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+          className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
             subTab === 'pending'
               ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-2 border-(--brand-gold)/30'
               : 'bg-(--hover-overlay) text-(--text-secondary) border border-(--border-default) hover:border-(--border-strong)'
@@ -293,7 +293,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
         </button>
         <button
           onClick={() => { setSubTab('approved'); setPage(1); }}
-          className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+          className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
             subTab === 'approved'
               ? 'bg-(--status-success-bg) text-(--status-success) border-2 border-(--status-success-border)'
               : 'bg-(--hover-overlay) text-(--text-secondary) border border-(--border-default) hover:border-(--border-strong)'
@@ -388,7 +388,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                   </td>
                   <td className="px-5 py-4 text-right" onClick={e => e.stopPropagation()}>
                     <button onClick={() => { setSelected(student); setActionError(null); }}
-                      className="px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--hover-overlay) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold)/30 text-[10px] font-semibold transition-all">
+                      className="px-3 py-1.5 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold)/30 text-xs font-semibold transition-all">
                       {student.user.profileCompleted ? 'View' : 'Review'}
                     </button>
                   </td>
@@ -435,7 +435,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                     )}
                   </h3>
                 </div>
-                <button onClick={() => setSelected(null)} className="p-2 bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-muted) hover:text-(--text-primary) transition-colors">
+                <button onClick={() => setSelected(null)} className="p-2 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-(--text-muted) hover:text-(--text-primary) transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -530,7 +530,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                         size="sm" 
                         onClick={handleApprove} 
                         disabled={actionLoading} 
-                        className="flex-1 !bg-gradient-to-r !from-emerald-500 !to-green-600 hover:!from-emerald-600 hover:!to-green-700 !text-white font-bold !py-3 !text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+                        className="flex-1 !bg-gradient-to-r !from-emerald-500 !to-green-600 hover:!from-emerald-600 hover:!to-green-700 !text-(--text-primary) font-bold !py-3 !text-sm shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
                       >
                         {actionLoading ? (
                           <span className="flex items-center gap-2">
@@ -597,9 +597,9 @@ export const AdmissionsManagement: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold font-sans transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold font-sans transition-all ${
                 active
-                  ? 'bg-(--brand-gold) text-(--bg-base) shadow-sm'
+                  ? 'bg-(--brand-gold) text-(--text-inverse) shadow-sm'
                   : 'text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--active-overlay)'
               }`}
             >

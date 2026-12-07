@@ -125,7 +125,7 @@ function BookPreviewModal({ isOpen, onClose, book }: { isOpen: boolean; onClose:
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="amber" className="text-[10px]">Preview Only</Badge>
-                <button onClick={onClose} className="p-2 rounded-xl ds-nav-item" aria-label="Close">✕</button>
+                <button onClick={onClose} className="p-2 rounded-lg ds-nav-item" aria-label="Close">✕</button>
               </div>
             </div>
             {/* Page content */}
@@ -178,7 +178,7 @@ export function CourseDetail({ id }: { id: string }) {
               {course.hasCertificate && <Badge variant="emerald">Certificate</Badge>}
               {owned && <Badge variant="success">Enrolled</Badge>}
             </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mb-1">{course.title}</h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-(--text-primary) mb-1">{course.title}</h1>
             <p className="text-sm font-sans" style={{ color: 'rgba(255,255,255,0.65)' }}>{course.description}</p>
           </div>
         </div>
@@ -353,7 +353,7 @@ export function VideoDetail({ id }: { id: string }) {
               {video.isBestseller && <Badge variant="gold">Bestseller</Badge>}
               {owned && <Badge variant="success">Owned</Badge>}
             </div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white">{video.title}</h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-(--text-primary)">{video.title}</h1>
           </div>
         </div>
       </div>
@@ -538,7 +538,7 @@ export function BundleDetail({ id }: { id: string }) {
           <div className="absolute inset-0 flex items-center justify-center flex-col gap-3 p-6 text-center">
             <Package className="w-10 h-10" style={{ color: 'var(--brand-gold)' }} />
             {bundle.isPopular && <Badge variant="gold">🔥 Most Popular Bundle</Badge>}
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white">{bundle.title}</h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-(--text-primary)">{bundle.title}</h1>
           </div>
         </div>
         <div className="p-6 space-y-5" style={{ backgroundColor: 'var(--bg-card)' }}>

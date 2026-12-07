@@ -121,7 +121,7 @@ function PaymentReminderModal({
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setChannel('email')}
-              className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold font-sans transition-all ${
+              className={`flex items-center justify-center gap-2 p-2.5 rounded-lg border text-xs font-semibold font-sans transition-all ${
                 channel === 'email'
                   ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)'
                   : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)'
@@ -132,7 +132,7 @@ function PaymentReminderModal({
             </button>
             <button
               onClick={() => setChannel('phone')}
-              className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold font-sans transition-all ${
+              className={`flex items-center justify-center gap-2 p-2.5 rounded-lg border text-xs font-semibold font-sans transition-all ${
                 channel === 'phone'
                   ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)'
                   : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)'
@@ -167,14 +167,14 @@ function PaymentReminderModal({
         <div className="flex gap-2 pt-2">
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
+            className="flex-1 py-2.5 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
           >
             Cancel
           </button>
           <button
             onClick={handleSendReminder}
             disabled={sending}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold font-sans transition-all disabled:opacity-50 text-(--bg-base)"
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold font-sans transition-all disabled:opacity-50 text-(--text-inverse)"
             style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))' }}
           >
             {sending ? (
@@ -358,7 +358,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
       </div>
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
@@ -378,7 +378,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
             <span>Export CSV</span>
@@ -387,7 +387,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
           <button
             onClick={handleSendAllReminders}
             disabled={sendingBulk}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold font-sans transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 text-rose-400 bg-rose-500/10 border border-rose-500/20"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold font-sans transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 text-rose-400 bg-rose-500/10 border border-rose-500/20"
           >
             {sendingBulk ? (
               <span className="w-3.5 h-3.5 border-2 border-rose-400/30 border-t-rose-400 rounded-full animate-spin" />
@@ -438,7 +438,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
         </div>
         <button
           onClick={() => fetchOutstandingData(page, search, riskFilter)}
-          className="p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--accent-gold-subtle)"
+          className="p-2 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--accent-gold-subtle)"
           title="Refresh Receivables"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -475,7 +475,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
               <button
                 key={r}
                 onClick={() => { setRiskFilter(r); setPage(1); }}
-                className={`px-3.5 py-2 rounded-xl font-mono text-xs font-medium transition-all whitespace-nowrap border ${
+                className={`px-3.5 py-2 rounded-lg font-mono text-xs font-medium transition-all whitespace-nowrap border ${
                   isActive
                     ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border) shadow-sm'
                     : 'bg-transparent text-(--text-secondary) border-(--border-default) hover:bg-(--hover-overlay)'
@@ -501,7 +501,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
           <p className="text-sm text-(--status-danger) font-medium">{error}</p>
           <button
             onClick={() => fetchOutstandingData(page, search, riskFilter)}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
+            className="mt-4 px-4 py-2 rounded-lg text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
           >
             Retry Loading
           </button>
@@ -570,7 +570,7 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
                           <button
                             onClick={() => setSelectedStudent(s)}
                             title="Send Payment Reminder Notice"
-                            className="p-2 rounded-xl border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) text-(--text-secondary) border-(--border-default)"
+                            className="p-2 rounded-lg border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) text-(--text-secondary) border-(--border-default)"
                           >
                             <Mail className="w-3.5 h-3.5 text-(--brand-gold)" />
                           </button>
@@ -596,14 +596,14 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
+              className="flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> Previous
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
+              className="flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
             >
               Next <ChevronRight className="w-3.5 h-3.5" />
             </button>

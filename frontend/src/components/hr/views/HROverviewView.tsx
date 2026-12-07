@@ -81,7 +81,7 @@ export const HROverviewView: React.FC<HROverviewViewProps> = ({ setActiveTab }) 
         <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
           <div className="space-y-2.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-[11px] font-mono font-semibold text-(--brand-gold) uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" /> Harmony College HRIS · Active
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" /> Human Resources
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-(--text-primary)">HR Officer Dashboard</h2>
             <p className="font-sans text-sm text-(--text-muted)">Human Resources · Academic Year 2024–2025</p>

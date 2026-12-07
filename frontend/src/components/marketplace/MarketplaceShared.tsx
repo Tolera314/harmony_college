@@ -53,7 +53,7 @@ export function WishlistButton({ id, className = '' }: { id: string; className?:
     <motion.button
       whileTap={{ scale: 0.85 }}
       onClick={(e) => { e.stopPropagation(); toggleWishlist(id); }}
-      className={`p-2 rounded-xl transition-colors ${className}`}
+      className={`p-2 rounded-lg transition-colors ${className}`}
       style={{ backgroundColor: 'var(--hover-overlay)', color: active ? '#e9c349' : 'var(--text-muted)' }}
       aria-label={active ? 'Remove from wishlist' : 'Add to wishlist'}
     >

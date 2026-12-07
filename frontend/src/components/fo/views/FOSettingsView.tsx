@@ -92,9 +92,15 @@ export const FOSettingsView: React.FC = () => {
   const applyTheme = (themeId: ThemeId) => {
     setActiveTheme(themeId);
     const theme = themes.find((t) => t.id === themeId)!;
-    document.documentElement.style.setProperty('--bg-base', theme.bg);
-    document.body.style.backgroundColor = theme.bg;
-    document.body.style.transition = 'background-color 0.4s ease';
+    // These are dark colour moods; in light mode leave the light theme's colours alone
+    if (document.documentElement.classList.contains('light')) {
+      document.documentElement.style.removeProperty('--bg-base');
+      document.body.style.backgroundColor = '';
+    } else {
+      document.documentElement.style.setProperty('--bg-base', theme.bg);
+      document.body.style.backgroundColor = theme.bg;
+      document.body.style.transition = 'background-color 0.4s ease';
+    }
     try { localStorage.setItem('fo-theme', themeId); } catch (_) {}
   };
 
@@ -264,7 +270,7 @@ export const FOSettingsView: React.FC = () => {
               <button
                 key={t.id}
                 onClick={() => { setActiveTab(t.id); setErrorMsg(''); setSavedMsg(''); }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-sans text-xs sm:text-sm transition-all ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-sans text-xs sm:text-sm transition-all ${
                   activeTab === t.id
                     ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border) font-bold shadow-xs'
                     : 'text-(--text-secondary) hover:bg-(--hover-overlay) hover:text-(--text-primary)'
@@ -632,7 +638,7 @@ export const FOSettingsView: React.FC = () => {
                       </div>
                       <button
                         onClick={() => setNotifPrefs((prev) => ({ ...prev, [item.key]: !val }))}
-                        className={`relative w-11 h-6 rounded-full transition-colors ${val ? 'bg-[#E9C349]' : 'bg-(--hover-overlay)'}`}
+                        className={`relative w-11 h-6 rounded-full transition-colors ${val ? 'bg-(--brand-gold)' : 'bg-(--hover-overlay)'}`}
                       >
                         <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${val ? 'left-6' : 'left-1'}`} />
                       </button>
@@ -669,7 +675,7 @@ export const FOSettingsView: React.FC = () => {
                         onClick={() => applyTheme(t.id)}
                         whileHover={{ y: -3 }}
                         whileTap={{ scale: 0.97 }}
-                        className={`relative p-4 rounded-2xl border text-left transition-all duration-200 focus:outline-none ${
+                        className={`theme-on-dark relative p-4 rounded-lg border text-left transition-all duration-200 focus:outline-none ${
                           isActive
                             ? 'border-[#E9C349] ring-2 ring-[#E9C349]/30 bg-[#E9C349]/5'
                             : 'border-(--border-default) hover:border-white/25 bg-(--hover-overlay)'
@@ -680,11 +686,11 @@ export const FOSettingsView: React.FC = () => {
                           <div className="h-6 w-6 rounded-lg bg-[#E9C349]/30" />
                           <div className="flex-1 space-y-1.5 pt-0.5">
                             <div className="h-1.5 rounded-full bg-white/20 w-3/4" />
-                            <div className="h-1.5 rounded-full bg-white/10 w-1/2" />
+                            <div className="h-1.5 rounded-full bg-(--active-overlay) w-1/2" />
                           </div>
                         </div>
 
-                        <p className="font-sans text-sm font-semibold text-white">{t.name}</p>
+                        <p className="font-sans text-sm font-semibold text-(--text-primary)">{t.name}</p>
                         <p className="font-mono text-[10px] text-white/50 mt-0.5">{t.desc}</p>
 
                         {isActive && (
@@ -705,7 +711,7 @@ export const FOSettingsView: React.FC = () => {
                   {['Comfortable', 'Compact', 'Spacious'].map((d) => (
                     <button
                       key={d}
-                      className={`px-4 py-2 rounded-xl border font-sans text-xs sm:text-sm transition-all ${
+                      className={`px-4 py-2 rounded-lg border font-sans text-xs sm:text-sm transition-all ${
                         d === 'Comfortable'
                           ? 'border-(--accent-gold-border) bg-(--accent-gold-subtle) text-(--brand-gold) font-bold'
                           : 'border-(--border-default) text-(--text-muted) hover:bg-(--hover-overlay)'

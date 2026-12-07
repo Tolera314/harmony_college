@@ -130,7 +130,7 @@ export const InNotificationsView: React.FC<InNotificationsViewProps> = ({
           <button
             key={f}
             onClick={() => { setFilter(f); }}
-            className="px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all capitalize"
+            className="px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all capitalize"
             style={
               filter === f
                 ? { backgroundColor: 'var(--accent-gold-subtle)', borderColor: 'var(--accent-gold-border)', color: 'var(--brand-gold)' }

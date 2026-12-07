@@ -11,7 +11,7 @@ import { MobileNav } from '@/src/components/layout/MobileNav';
 import { DashboardView } from '@/src/components/DashboardView';
 import { MyCoursesView } from '@/src/components/MyCoursesView';
 import { MyTimetableView } from '@/src/components/MyTimetableView';
-import { FinancialsView } from '@/src/components/FinancialsView';
+import StudentFeesView from '@/src/components/StudentFeesView';
 import { SettingsView } from '@/src/components/SettingsView';
 import { StudentAssignmentsView } from '@/src/components/StudentAssignmentsView';
 import { StudentQuizzesView } from '@/src/components/StudentQuizzesView';
@@ -172,7 +172,6 @@ export default function StudentDashboardPage() {
   const [tabLoading, setTabLoading]           = useState(false);
   const [sessionExpired]                      = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen]   = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [onboardingCompletion, setOnboardingCompletion] = useState(0);
   const [applicationNumber, setApplicationNumber]       = useState('');
   const { toast, show: showToast, hide: hideToast } = useToast();
@@ -345,7 +344,7 @@ export default function StudentDashboardPage() {
     { id: 'assignments',  label: 'Assignments',          icon: <ClipboardList className="w-4 h-4" />, locked: isProfileIncomplete },
     { id: 'quizzes',      label: 'Quizzes & Exams',      icon: <HelpCircle className="w-4 h-4" />, locked: isProfileIncomplete },
     { id: 'attendance',   label: 'My Attendance',        icon: <CalendarCheck className="w-4 h-4" /> },
-    { id: 'financials',   label: 'Financials & Tuition', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'financials',   label: 'Fees', icon: <CreditCard className="w-4 h-4" /> },
     { id: 'notifications', label: 'Notifications',       icon: <Bell className="w-4 h-4" /> },
     { id: 'profile',      label: 'My Profile',           icon: <UserCircle className="w-4 h-4" /> },
     { id: 'settings',     label: 'Settings',             icon: <Settings className="w-4 h-4" /> },
@@ -396,7 +395,7 @@ export default function StudentDashboardPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <LockedFeatureCard title="Course Registration"    description="Browse and register for your courses."          icon={BookOpen} />
                   <LockedFeatureCard title="Assignments"            description="Access assignments and submission portal."       icon={ClipboardList} />
-                  <LockedFeatureCard title="Financials & Tuition"   description="View balance, invoices, and payment history."   icon={CreditCard} />
+                  <LockedFeatureCard title="Fees" description="View balance, invoices, and payment history."   icon={CreditCard} />
                   <LockedFeatureCard title="Quizzes & Exams"        description="Access exam schedules and quizzes."             icon={HelpCircle} />
                 </div>
               </motion.div>
@@ -415,7 +414,7 @@ export default function StudentDashboardPage() {
       case 'attendance':
         return <StudentAttendanceView />;
       case 'financials':
-        return <FinancialsView profile={financialProfile} transactions={transactions} />;
+        return <StudentFeesView />;
       case 'notifications':
         return <NotificationsView />;
       case 'settings':
@@ -437,17 +436,8 @@ export default function StudentDashboardPage() {
       <SessionExpiredOverlay isVisible={sessionExpired} onSignIn={() => { window.location.href = '/signin'; }} />
 
       <div className="min-h-screen flex overflow-hidden" style={{ backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-        <Sidebar 
-          activeTab={activeTab} 
-          setActiveTab={handleTabChange} 
-          profile={profile} 
-          onLogout={handleLogout} 
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-          showChat={false} 
-        />
 
-        <div className="md:pl-20 xl:pl-64 flex flex-col min-h-screen flex-1 transition-all duration-300 overflow-y-auto max-w-full">
+        <div className="flex flex-col min-h-screen flex-1 overflow-y-auto max-w-full lg:pl-64">
           <Header
             activeTab={activeTab}
             setActiveTab={handleTabChange}
@@ -457,6 +447,14 @@ export default function StudentDashboardPage() {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
+          />
+          <Sidebar
+            activeTab={activeTab}
+            setActiveTab={handleTabChange}
+            profile={profile}
+            onLogout={handleLogout}
+            showChat={false}
+            drawerOpen={mobileMenuOpen} onDrawerClose={() => setMobileMenuOpen(false)}
           />
           <main id="main-content" className="flex-1 px-4 sm:px-8 pt-4 pb-24 md:pb-8 max-w-[1600px] w-full mx-auto">
             <AnimatePresence mode="wait">
@@ -473,78 +471,8 @@ export default function StudentDashboardPage() {
           </main>
         </div>
 
-        <MobileNav activeTab={activeTab} setActiveTab={handleTabChange} />
+        <MobileNav onMenu={() => setMobileMenuOpen(true)} activeTab={activeTab} setActiveTab={handleTabChange} />
 
-        {/* Mobile Navigation Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                onClick={() => setMobileMenuOpen(false)}
-                className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden"
-              />
-              <motion.div
-                initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] flex flex-col md:hidden shadow-2xl"
-                style={{ backgroundColor: 'var(--bg-modal)', borderRight: '1px solid var(--border-default)' }}
-              >
-                <div className="p-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl overflow-hidden border-2" style={{ borderColor: 'rgba(233,195,73,0.5)' }}>
-                      <img src="/logo2.jpg" alt="Harmony College" className="w-full h-full object-cover" />
-                    </div>
-                    <div>
-                      <p className="font-serif font-bold text-sm" style={{ color: 'var(--text-primary)' }}>Student Portal</p>
-                      <p className="text-[10px] font-mono" style={{ color: 'var(--text-faint)' }}>{profile.id}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="p-2 rounded-xl transition-colors"
-                    style={{ backgroundColor: 'var(--hover-overlay)', color: 'var(--text-muted)' }}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <nav className="flex-1 overflow-y-auto p-3 space-y-1">
-                  {studentNavItems.map(item => {
-                    const isActive = activeTab === item.id;
-                    const isLocked = item.locked;
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => { handleTabChange(item.id); setMobileMenuOpen(false); }}
-                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left"
-                        style={isActive
-                          ? { backgroundColor: 'var(--accent-gold-subtle)', color: 'var(--brand-gold)', border: '1px solid rgba(233,195,73,0.2)' }
-                          : isLocked
-                          ? { color: 'var(--text-faint)', opacity: 0.5 }
-                          : { color: 'var(--text-secondary)' }}
-                      >
-                        {item.icon}
-                        <span>{item.label}</span>
-                        {isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto" style={{ color: 'var(--brand-gold)' }} />}
-                      </button>
-                    );
-                  })}
-                </nav>
-
-                <div className="p-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold"
-                    style={{ color: 'var(--status-danger)' }}
-                  >
-                    <LogOut className="w-4 h-4" /> Sign Out
-                  </button>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
       </div>
     </>
   );

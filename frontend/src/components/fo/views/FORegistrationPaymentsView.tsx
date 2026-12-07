@@ -153,7 +153,7 @@ function ReviewModal({
                 Review the payment receipt before verifying
               </p>
             </div>
-            <button onClick={onClose} className="p-2 rounded-xl transition-colors hover:bg-white/10"
+            <button onClick={onClose} className="p-2 rounded-lg transition-colors hover:bg-(--active-overlay)"
               style={{ color: 'var(--text-faint)' }} aria-label="Close">
               <X className="w-5 h-5" />
             </button>
@@ -263,7 +263,7 @@ function ReviewModal({
             <div className="flex gap-3 pt-1">
               <button
                 onClick={onClose}
-                className="flex-1 py-3 rounded-2xl text-sm font-semibold font-sans border transition-all hover:bg-white/5"
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold font-sans border transition-all hover:bg-(--hover-overlay)"
                 style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}
               >
                 Cancel
@@ -271,8 +271,8 @@ function ReviewModal({
               <button
                 onClick={handleVerify}
                 disabled={verifying}
-                className="flex-1 py-3 rounded-2xl text-sm font-bold font-sans flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', color: 'var(--bg-base)' }}
+                className="flex-1 py-2.5 rounded-lg text-sm font-bold font-sans flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+                style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', color: 'var(--text-inverse)' }}
               >
                 {verifying ? (
                   <span className="w-4 h-4 border-2 border-[var(--bg-base)]/30 border-t-[var(--bg-base)] rounded-full animate-spin" />
@@ -302,7 +302,7 @@ function ReviewModal({
               onClick={e => e.stopPropagation()}
             />
             <button onClick={() => setEnlarged(false)}
-              className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center bg-black/60 text-white"
+              className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center bg-black/60 text-(--text-primary)"
               aria-label="Close enlarged view">
               <X className="w-5 h-5" />
             </button>
@@ -564,7 +564,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
       </AnimatePresence>
 
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="p-2.5 rounded-2xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-(--brand-gold)">
@@ -583,7 +583,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
 
         <button
           onClick={() => { fetchData(page, search, tab); fetchCounters(); }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Queue</span>
@@ -645,7 +645,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
               <button
                 key={t}
                 onClick={() => { setTab(t); setPage(1); }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold font-sans border transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold font-sans border transition-all ${
                   isActive
                     ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold) shadow-sm'
                     : 'bg-transparent border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'
@@ -693,7 +693,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
           <p className="text-sm text-(--status-danger) font-medium">{error}</p>
           <button
             onClick={() => fetchData(page, search, tab)}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
+            className="mt-4 px-4 py-2 rounded-lg text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
           >
             Retry Loading
           </button>
@@ -776,7 +776,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                   {r.user.application?.registrationScreenshotUrl ? (
                     <div
                       onClick={() => setSelectedRecord(r)}
-                      className="relative w-14 h-14 rounded-xl overflow-hidden border border-(--accent-gold-border) cursor-pointer group bg-black/20 shrink-0"
+                      className="relative w-14 h-14 rounded-xl overflow-hidden border border-(--accent-gold-border) cursor-pointer group bg-(--bg-input) shrink-0"
                       title="Click to view & verify payment receipt"
                     >
                       {r.user.application.registrationScreenshotUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
@@ -791,8 +791,8 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                           <CreditCard className="w-5 h-5" />
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                        <Eye className="w-4 h-4 text-white" />
+                      <div className="absolute inset-0 bg-(--bg-input) opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <Eye className="w-4 h-4 text-(--text-primary)" />
                       </div>
                     </div>
                   ) : (
@@ -808,7 +808,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                   {tab === 'pending' ? (
                     <button
                       onClick={() => setSelectedRecord(r)}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) hover:border-(--accent-gold-border) text-(--text-secondary) border-(--border-default)"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) hover:border-(--accent-gold-border) text-(--text-secondary) border-(--border-default)"
                       title="Review payment details and verify"
                     >
                       <Eye className="w-4 h-4 text-(--brand-gold)" />
@@ -818,7 +818,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                     <>
                       <button
                         onClick={() => setSelectedRecord(r)}
-                        className="p-2 rounded-xl border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) text-(--text-secondary) border-(--border-default)"
+                        className="p-2 rounded-lg border text-xs font-semibold transition-all hover:bg-(--accent-gold-subtle) text-(--text-secondary) border-(--border-default)"
                         title="View Profile Details"
                       >
                         <Eye className="w-4 h-4 text-(--brand-gold)" />
@@ -826,7 +826,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                       <button
                         onClick={() => handleUnverify(r.userId, r.user.fullName)}
                         disabled={isUnverifying}
-                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold font-sans border transition-all text-rose-400 bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/20 active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold font-sans border transition-all text-rose-400 bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/20 active:scale-95 disabled:opacity-50"
                       >
                         {isUnverifying ? (
                           <span className="w-3.5 h-3.5 border-2 border-rose-400/30 border-t-rose-400 rounded-full animate-spin" />
@@ -855,14 +855,14 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
+              className="flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> Previous
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
+              className="flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border disabled:opacity-40 bg-(--hover-overlay) border-(--border-default) text-(--text-secondary)"
             >
               Next <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -907,7 +907,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
 
                   <button
                     onClick={() => setSelectedRecord(null)}
-                    className="p-2 rounded-xl text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)"
+                    className="p-2 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -950,7 +950,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                       <div className="space-y-3">
                         <div
                           onClick={() => setEnlargedScreenshot(selectedRecord.user.application!.registrationScreenshotUrl!)}
-                          className="relative rounded-2xl overflow-hidden border border-(--border-default) bg-black/40 cursor-zoom-in group max-h-80 flex items-center justify-center p-2"
+                          className="relative rounded-2xl overflow-hidden border border-(--border-default) bg-(--bg-input) cursor-zoom-in group max-h-80 flex items-center justify-center p-2"
                           title="Click to view full image"
                         >
                           {selectedRecord.user.application.registrationScreenshotUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
@@ -970,7 +970,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                           )}
 
                           {/* Hover zoom overlay badge */}
-                          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium bg-black/75 text-white backdrop-blur-xs border border-white/10 group-hover:bg-(--brand-gold) group-hover:text-black transition-colors">
+                          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium bg-black/75 text-(--text-primary) backdrop-blur-xs border border-(--border-default) group-hover:bg-(--brand-gold) group-hover:text-black transition-colors">
                             <Eye className="w-3.5 h-3.5" />
                             <span>Click to enlarge</span>
                           </div>
@@ -1066,7 +1066,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                   <button
                     onClick={() => handleVerify(selectedRecord.userId, selectedRecord.user.fullName)}
                     disabled={verifyingId === selectedRecord.userId}
-                    className="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-(--bg-base)"
+                    className="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-(--text-inverse)"
                     style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))' }}
                   >
                     {verifyingId === selectedRecord.userId ? 'Verifying...' : 'Verify Registration Payment'}
@@ -1075,7 +1075,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
                   <button
                     onClick={() => handleUnverify(selectedRecord.userId, selectedRecord.user.fullName)}
                     disabled={unverifyingId === selectedRecord.userId}
-                    className="flex-1 py-3 rounded-xl text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20"
+                    className="flex-1 py-2.5 rounded-lg text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20"
                   >
                     {unverifyingId === selectedRecord.userId ? 'Revoking...' : 'Revoke Verification'}
                   </button>
@@ -1102,7 +1102,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
             >
               <button
                 onClick={() => setEnlargedScreenshot(null)}
-                className="absolute -top-12 right-0 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                className="absolute -top-12 right-0 p-2 rounded-full bg-(--active-overlay) hover:bg-white/20 text-(--text-primary) transition-colors"
                 title="Close"
               >
                 <X className="w-6 h-6" />
@@ -1110,7 +1110,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
               <img
                 src={enlargedScreenshot}
                 alt="Enlarged Payment Receipt"
-                className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-white/20"
+                className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-(--border-strong)"
               />
               <div className="mt-3 flex items-center gap-4">
                 <a

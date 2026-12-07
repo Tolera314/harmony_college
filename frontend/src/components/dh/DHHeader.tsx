@@ -56,19 +56,19 @@ export const DHHeader: React.FC<DHHeaderProps> = ({
           {onMobileMenuToggle && (
             <button
               onClick={onMobileMenuToggle}
-              className="p-2 md:hidden bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-primary) hover:text-[#E9C349] transition-colors"
+              className="inline-flex lg:hidden items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-primary) hover:text-(--brand-gold) transition-colors cursor-pointer"
               aria-label="Toggle Navigation Menu"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
           )}
 
-          <button onClick={() => setActiveTab('overview')} className="font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
+          <button onClick={() => setActiveTab('overview')} className="whitespace-nowrap lg:hidden font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
             Harmony <span style={{ color: 'var(--brand-gold)' }}>College</span>
           </button>
-          <div className="hidden sm:block h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
+          <div className="hidden sm:block lg:hidden h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
           <nav className="hidden sm:flex items-center gap-1.5 text-xs lg:text-sm" style={{ color: 'var(--text-muted)' }} aria-label="Breadcrumb">
-            <button onClick={() => setActiveTab('overview')} className="hover:text-[--brand-gold] transition-colors font-medium">Portal</button>
+            <button onClick={() => setActiveTab('overview')} className="hover:text-(--brand-gold) transition-colors font-medium">Portal</button>
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" style={{ color: 'var(--text-faint)' }} />
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{tabLabels[activeTab]}</span>
           </nav>
@@ -196,7 +196,7 @@ export const DHHeader: React.FC<DHHeaderProps> = ({
 
                     <button
                       onClick={() => { setActiveTab('settings'); setProfileMenuOpen(false); }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-(--text-primary) hover:bg-(--hover-overlay) transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-(--text-primary) hover:bg-(--hover-overlay) transition-colors text-left"
                     >
                       <Settings className="w-4 h-4 text-(--brand-gold)" />
                       <span>Settings & Preferences</span>
@@ -205,7 +205,7 @@ export const DHHeader: React.FC<DHHeaderProps> = ({
                     {onLogout && (
                       <button
                         onClick={() => { setProfileMenuOpen(false); onLogout(); }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-(--status-danger) hover:bg-(--status-danger-bg) transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-(--status-danger) hover:bg-(--status-danger-bg) transition-colors text-left"
                       >
                         <LogOut className="w-4 h-4 text-(--status-danger)" />
                         <span>Sign Out</span>
@@ -218,7 +218,7 @@ export const DHHeader: React.FC<DHHeaderProps> = ({
                         <div className="border-t border-(--border-subtle) my-1" />
                         <button
                           onClick={() => { setProfileMenuOpen(false); onSwitchRole('INSTRUCTOR'); }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium hover:bg-(--hover-overlay) transition-colors text-left"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium hover:bg-(--hover-overlay) transition-colors text-left"
                           style={{ color: '#6366f1' }}
                         >
                           <ArrowLeftRight className="w-4 h-4" />

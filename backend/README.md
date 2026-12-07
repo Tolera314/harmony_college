@@ -25,7 +25,7 @@ npm run dev           # http://localhost:4000
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Secret for signing/verifying JWTs (must match frontend) |
 | `PORT` | Port to listen on (default `4000`) |
-| `FRONTEND_URL` | Allowed CORS origin (default `http://localhost:3000`) |
+| `FRONTEND_URL` | Allowed CORS origin (default `http://localhost:3001`) |
 | `UPLOAD_DIR` | Directory for uploaded files (default `uploads/`) |
 | `NODE_ENV` | `development` or `production` |
 

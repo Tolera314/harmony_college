@@ -21,36 +21,35 @@ export const Button: React.FC<ButtonProps> = ({
   const reduceMotion = useReducedMotion();
 
   const baseStyles =
-    'inline-flex items-center justify-center font-sans font-semibold rounded-xl ' +
-    'transition-all duration-200 focus:outline-none ds-focus-ring touch-target ' +
+    'inline-flex items-center justify-center font-sans font-semibold rounded-lg whitespace-nowrap ' +
+    'transition-all duration-200 focus:outline-none ds-focus-ring ' +
     'cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants: Record<string, string> = {
-    primary:   'bg-[--brand-gold] text-[--text-inverse] hover:bg-[--accent-gold-hover] font-bold shadow-md',
-    secondary: 'bg-[--hover-overlay] text-[--text-primary] hover:bg-[--active-overlay] border border-[--border-strong] backdrop-blur-md',
-    outline:   'bg-transparent text-[--brand-gold] border border-[--accent-gold-border] hover:bg-[--accent-gold-subtle]',
-    danger:    'bg-[--status-danger-bg] text-[--status-danger] border border-[--status-danger-border] hover:bg-[--status-danger-bg]',
-    ghost:     'bg-transparent text-[--text-muted] hover:text-[--text-primary] hover:bg-[--hover-overlay]',
-    gold:      'bg-[--brand-gold] text-[--text-inverse] hover:bg-[--accent-gold-hover] font-bold shadow-[0_0_20px_var(--accent-gold-glow)]',
-    rose:      'bg-[--status-danger] text-white hover:opacity-90 font-bold shadow-[0_0_15px_var(--status-danger-bg)]',
+    primary:   'bg-(--brand-gold) text-(--text-inverse) hover:bg-(--accent-gold-hover) font-bold shadow-md',
+    secondary: 'bg-(--hover-overlay) text-(--text-primary) hover:bg-(--active-overlay) border border-(--border-strong) backdrop-blur-md',
+    outline:   'bg-transparent text-(--brand-gold) border border-(--accent-gold-border) hover:bg-(--accent-gold-subtle)',
+    danger:    'bg-(--status-danger-bg) text-(--status-danger) border border-(--status-danger-border) hover:bg-(--status-danger-bg)',
+    ghost:     'bg-transparent text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)',
+    gold:      'bg-(--brand-gold) text-(--text-inverse) hover:bg-(--accent-gold-hover) font-bold shadow-[0_0_20px_var(--accent-gold-glow)]',
+    rose:      'bg-(--status-danger) text-white hover:opacity-90 font-bold shadow-[0_0_15px_var(--status-danger-bg)]',
   };
 
   const sizes: Record<string, string> = {
-    xs: 'px-2.5 py-1 text-[10px] gap-1',
-    sm: 'px-3.5 py-1.5 text-xs gap-1.5',
-    md: 'px-5 py-2.5 text-xs sm:text-sm gap-2',
-    lg: 'px-6 py-3.5 text-sm sm:text-base gap-2.5',
+    xs: 'h-7 px-2.5 text-[11px] gap-1',
+    sm: 'h-8 px-3 text-xs gap-1.5',
+    md: 'h-10 px-4 text-sm gap-2',
+    lg: 'h-12 px-6 text-base gap-2.5',
   };
 
   return (
     <motion.button
-      whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-      whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
       className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
-      <span>{children}</span>
+      <span className="inline-flex items-center gap-[inherit]">{children}</span>
     </motion.button>
   );
 };

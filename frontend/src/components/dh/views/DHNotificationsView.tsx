@@ -104,7 +104,7 @@ export const DHNotificationsView: React.FC<DHNotificationsViewProps> = ({
       <div className="flex gap-2">
         {(['all', 'unread'] as const).map(f => (
           <button key={f} onClick={() => { setFilter(f); setPage(1); }}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all capitalize ${filter === f ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all capitalize ${filter === f ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             {f === 'unread' ? `Unread (${unreadCount})` : 'All'}
           </button>
         ))}

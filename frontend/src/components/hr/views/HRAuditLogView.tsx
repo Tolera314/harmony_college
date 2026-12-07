@@ -67,7 +67,7 @@ export const HRAuditLogView: React.FC = () => {
         <div className="flex gap-2 flex-wrap">
           {MODULES.map(m => (
             <button key={m} onClick={() => { setModule(m); setPage(1); }}
-              className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${module === m ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+              className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${module === m ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
               <Filter className="w-3 h-3 inline mr-1 opacity-60" />{m}
             </button>
           ))}

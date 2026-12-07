@@ -114,7 +114,6 @@ function toHeaderNotifs(logs: RegistrarNotification[]) {
 export default function RegistrarDashboardPage() {
   const [activeTab,      setRawTab]   = useState<RegistrarTab>('dashboard');
   const [tabLoading,     setTabLoading]  = useState(false);
-  const [sidebarCollapsed, setSC]     = useState(false);
   const [mobileMenuOpen,   setMM]     = useState(false);
   const [logoutOpen,       setLogout] = useState(false);
 
@@ -218,10 +217,11 @@ export default function RegistrarDashboardPage() {
   }));
 
   const mobileNavItems: GenericMobileNavItem<RegistrarTab>[] = [
-    { id: 'dashboard',   label: 'Dash',       icon: <LayoutDashboard className="w-5 h-5" /> },
-    { id: 'students',    label: 'Students',   icon: <Users className="w-5 h-5" /> },
-    { id: 'admissions',  label: 'Admissions', icon: <ClipboardList className="w-5 h-5" /> },
-    { id: 'graduation',  label: 'Grad',       icon: <GraduationCap className="w-5 h-5" /> },
+    { id: 'dashboard',      label: 'Home',       icon: <LayoutDashboard /> },
+    { id: 'students',       label: 'Students',   icon: <Users /> },
+    { id: 'admissions',     label: 'Intake',     icon: <ClipboardList /> },
+    { id: 'student_grades', label: 'Grades',     icon: <Award /> },
+    { id: 'graduation',     label: 'Grad',       icon: <GraduationCap /> },
   ];
 
   // Convert real audit logs to the notification shape the Header expects
@@ -263,26 +263,9 @@ export default function RegistrarDashboardPage() {
 
       <div className="dashboard-content">
 
-        {/* ── Sidebar (fixed left column, logo+brand inside) ── */}
-        <Sidebar<RegistrarTab>
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          navItems={sidebarNavItems}
-          portalTitle="Registrar"
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSC(!sidebarCollapsed)}
-          onLogout={() => setLogout(true)}
-          showChat={true}
-          profile={{
-            name:       profile?.fullName ?? 'Registrar',
-            avatar:     undefined,
-            department: 'Registrar Desk',
-            employeeId: 'REG-2024-001',
-          }}
-        />
 
         {/* ── Right: header + scrollable content ── */}
-        <div className={`flex-1 md:pl-20 xl:pl-64 flex flex-col min-h-screen overflow-y-auto max-w-full transition-all duration-300`}>
+        <div className={`flex-1 flex flex-col min-h-screen overflow-y-auto max-w-full lg:pl-64`}>
 
           {/* Shared Header — sticky top-0 inside this scroll container */}
           <Header<RegistrarTab>
@@ -308,6 +291,16 @@ export default function RegistrarDashboardPage() {
               onAvatarClick: () => setActiveTab('settings'),
             }}
           />
+          <Sidebar<RegistrarTab>
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            navItems={sidebarNavItems}
+            portalTitle="Registrar"
+            onLogout={() => setLogout(true)}
+            showChat={true}
+            profile={{ name: profile?.fullName ?? 'Registrar', avatar: undefined, department: 'Registrar Desk', employeeId: 'REG-2024-001' }}
+            drawerOpen={mobileMenuOpen} onDrawerClose={() => setMM(false)}
+          />
 
           {/* Page content */}
           <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-8 max-w-[1600px] w-full mx-auto">
@@ -318,31 +311,28 @@ export default function RegistrarDashboardPage() {
                 <button
                   id="reg-switch-tvet"
                   onClick={() => setProgramType('TVET')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
                     registrarProgramType === 'TVET'
-                      ? 'bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-black shadow-md scale-[1.02]'
+                      ? 'bg-(--brand-gold) text-(--text-inverse) shadow-md'
                       : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)'
                   }`}
                 >
                   {registrarProgramType === 'TVET' ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
-                  🎓 TVET
+                  TVET
                 </button>
                 <button
                   id="reg-switch-sp"
                   onClick={() => setProgramType('SHORT_PROGRAM')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${
                     registrarProgramType === 'SHORT_PROGRAM'
-                      ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md scale-[1.02]'
+                      ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md'
                       : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay)'
                   }`}
                 >
                   {registrarProgramType === 'SHORT_PROGRAM' ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
-                  ⏱ Short Program
+                  Short Program
                 </button>
               </div>
-              <span className="text-[10px] font-mono text-(--text-faint) uppercase tracking-widest">
-                {registrarProgramType === 'TVET' ? 'Viewing TVET academic data' : 'Viewing Short Program academic data'}
-              </span>
             </div>
 
             <AnimatePresence mode="wait">
@@ -361,75 +351,13 @@ export default function RegistrarDashboardPage() {
         </div>
 
         {/* ── Bottom mobile nav ── */}
-        <MobileNav<RegistrarTab>
+        <MobileNav<RegistrarTab> onMenu={() => setMM(true)}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           items={mobileNavItems}
         />
       </div>
 
-      {/* ── Mobile navigation drawer ── */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setMM(false)}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs md:hidden"
-            />
-            <motion.div
-              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-              className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[85vw] bg-(--bg-modal) border-r border-(--border-default) flex flex-col md:hidden shadow-2xl"
-            >
-              <div className="p-4 border-b border-(--border-subtle) flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl text-(--text-inverse) flex items-center justify-center font-serif font-bold text-lg shadow bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold-dark)]">
-                    H
-                  </div>
-                  <div>
-                    <h3 className="font-serif font-bold text-sm text-(--text-primary)">Registrar Desk</h3>
-                    <p className="text-[10px] text-(--text-faint) font-mono">Mobile Navigation</p>
-                  </div>
-                </div>
-                <button onClick={() => setMM(false)}
-                  className="p-2 rounded-xl bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary)">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-3 space-y-1">
-                {MENU_ITEMS.map(item => {
-                  const isActive = activeTab === item.id;
-                  return (
-                    <button key={item.id}
-                      onClick={() => { setActiveTab(item.id); setMM(false); }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                        isActive
-                          ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--brand-gold)/20'
-                          : 'text-(--text-secondary) hover:bg-(--hover-overlay) hover:text-(--text-primary)'
-                      }`}>
-                      <div className="flex items-center gap-3">
-                        <item.icon className="w-4 h-4" />
-                        <span>{item.label}</span>
-                      </div>
-                      {isActive && <ChevronRight className="w-3.5 h-3.5 text-(--brand-gold)" />}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="p-3 border-t border-(--border-subtle)">
-                <button onClick={() => { setMM(false); setLogout(true); }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-(--status-danger) hover:bg-(--status-danger-bg) transition-all">
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
 
       <DHLogoutModal isOpen={logoutOpen} onClose={() => setLogout(false)} onConfirm={handleLogout} />
     </>

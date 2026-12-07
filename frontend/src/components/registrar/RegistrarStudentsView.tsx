@@ -228,7 +228,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...DURATION.medium, ...EASE.out }}
-      className="space-y-6 pb-16 font-sans text-white"
+      className="space-y-6 pb-16 font-sans text-(--text-primary)"
     >
       <DHPageHeader
         title="Student Records"
@@ -292,20 +292,20 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
               onClick={() => setSelectedDeptFilter('ALL')}
               className={`cursor-pointer w-48 p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                 selectedDeptFilter === 'ALL'
-                  ? 'bg-gradient-to-br from-[#1E1C15] to-[#121214] border-[#E9C349] shadow-lg shadow-[#E9C349]/10'
-                  : 'bg-white/5 border-white/10 hover:border-white/20'
+                  ? 'bg-gradient-to-br from-(--accent-gold-subtle) to-(--bg-card-solid) border-[#E9C349] shadow-lg'
+                  : 'bg-(--bg-card) border-(--border-default) hover:border-(--border-strong) shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                  selectedDeptFilter === 'ALL' ? 'bg-[#E9C349] text-black' : 'bg-white/10 text-zinc-400'
+                  selectedDeptFilter === 'ALL' ? 'bg-[#E9C349] text-black' : 'bg-(--active-overlay) text-zinc-400'
                 }`}>
                   ALL
                 </span>
                 <Users className="w-4 h-4 text-[#E9C349]" />
               </div>
               <div className="my-2">
-                <p className="font-serif font-bold text-sm text-white">All Departments</p>
+                <p className="font-serif font-bold text-sm text-(--text-primary)">All Departments</p>
                 <p className="text-[11px] text-zinc-400">Total Enrolled</p>
               </div>
               <span className="text-lg font-mono font-bold text-[#E9C349]">
@@ -324,20 +324,20 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                   onClick={() => setSelectedDeptFilter(dept.id)}
                   className={`cursor-pointer w-56 p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-gradient-to-br from-[#1E1C15] to-[#121214] border-[#E9C349] shadow-lg shadow-[#E9C349]/10'
-                      : 'bg-white/5 border-white/10 hover:border-white/20'
+                      ? 'bg-gradient-to-br from-(--accent-gold-subtle) to-(--bg-card-solid) border-[#E9C349] shadow-lg'
+                      : 'bg-(--bg-card) border-(--border-default) hover:border-(--border-strong) shadow-sm'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                      isSelected ? 'bg-[#E9C349] text-black' : 'bg-white/10 text-zinc-400'
+                      isSelected ? 'bg-[#E9C349] text-black' : 'bg-(--active-overlay) text-zinc-400'
                     }`}>
                       {dept.code}
                     </span>
                     <Building2 className="w-4 h-4 text-zinc-400" />
                   </div>
                   <div className="my-2">
-                    <p className="font-serif font-bold text-sm text-white line-clamp-1" title={dept.name}>
+                    <p className="font-serif font-bold text-sm text-(--text-primary) line-clamp-1" title={dept.name}>
                       {dept.name}
                     </p>
                     <p className="text-[11px] text-zinc-400">Department</p>
@@ -369,7 +369,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
               setSF(e.target.value);
               load(search, e.target.value, profileIncompleteFilter);
             }}
-            className="px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-[#E9C349]"
+            className="px-3 py-2 bg-(--bg-input) border border-(--border-default) rounded-xl text-xs text-zinc-300 focus:outline-none focus:border-[#E9C349]"
           >
             <option value="">All Statuses</option>
             {Object.entries(STATUS_LABEL).map(([v, l]) => (
@@ -382,10 +382,10 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
               setProfileIncompleteFilter(!profileIncompleteFilter);
               load(search, statusFilter, !profileIncompleteFilter);
             }}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 ${
+            className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 ${
               profileIncompleteFilter
                 ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
-                : 'bg-black/40 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10'
+                : 'bg-(--bg-input) border border-(--border-default) text-zinc-400 hover:text-(--text-primary) hover:bg-(--active-overlay)'
             }`}
             title={profileIncompleteFilter ? 'Showing incomplete profiles only' : 'Show incomplete profiles only'}
           >
@@ -410,12 +410,12 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
             return (
               <div
                 key={dept.id}
-                className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden transition-all shadow-md"
+                className="rounded-2xl border border-(--border-default) bg-(--bg-card) backdrop-blur-md overflow-hidden transition-all shadow-md"
               >
                 {/* Department Header Card Bar */}
                 <div
                   onClick={() => toggleDeptCollapse(dept.id)}
-                  className="px-5 py-4 bg-gradient-to-r from-white/10 to-transparent border-b border-white/10 flex items-center justify-between cursor-pointer hover:bg-white/10 transition-colors"
+                  className="px-5 py-4 bg-gradient-to-r from-(--hover-overlay) to-transparent border-b border-(--border-default) flex items-center justify-between cursor-pointer hover:bg-(--active-overlay) transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#E9C349]/15 border border-[#E9C349]/30 flex items-center justify-center text-[#E9C349] font-mono font-bold text-sm shrink-0">
@@ -423,7 +423,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-serif text-base font-bold text-white">
+                        <h3 className="font-serif text-base font-bold text-(--text-primary)">
                           {dept.name}
                         </h3>
                         <span className="px-2 py-0.5 rounded-full bg-[#E9C349]/20 border border-[#E9C349]/30 text-[#E9C349] font-mono text-[11px] font-bold">
@@ -456,7 +456,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs min-w-[800px]">
-                          <thead className="bg-black/30 border-b border-white/5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                          <thead className="bg-(--bg-surface) border-b border-(--border-subtle) text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                             <tr>
                               <th className="px-4 py-3">Student</th>
                               <th className="px-4 py-3">Student ID</th>
@@ -469,19 +469,19 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                               <th className="px-4 py-3 text-right">Actions</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-white/5">
+                          <tbody className="divide-y divide-(--border-subtle)">
                             {students.map(student => {
                               const profileCompletion = (student as any).profileCompletion ?? 0;
                               const isIncomplete = profileCompletion < 100;
                               return (
-                              <tr key={student.id} className="hover:bg-white/5 transition-colors">
+                              <tr key={student.id} className="hover:bg-(--hover-overlay) transition-colors">
                                 <td className="px-4 py-3.5">
                                   <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-[#E9C349]/20 border border-[#E9C349]/40 flex items-center justify-center font-serif font-bold text-xs text-[#E9C349] shrink-0">
                                       {student.user.fullName[0]}
                                     </div>
                                     <div className="min-w-0">
-                                      <p className="font-semibold text-white text-xs truncate">{student.user.fullName}</p>
+                                      <p className="font-semibold text-(--text-primary) text-xs truncate">{student.user.fullName}</p>
                                       <p className="text-[10px] text-zinc-400 font-mono truncate">{student.user.email}</p>
                                     </div>
                                   </div>
@@ -509,7 +509,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                                 <td className="px-4 py-3.5">
                                   <div className="flex flex-col gap-1">
                                     <div className="flex items-center gap-2">
-                                      <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+                                      <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-(--active-overlay)">
                                         <div 
                                           className={`h-full transition-all ${isIncomplete ? 'bg-amber-500' : 'bg-emerald-500'}`}
                                           style={{ width: `${profileCompletion}%` }}
@@ -525,7 +525,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                                   </div>
                                 </td>
 
-                                <td className="px-4 py-3.5 font-mono text-xs font-semibold text-white">
+                                <td className="px-4 py-3.5 font-mono text-xs font-semibold text-(--text-primary)">
                                   {student.gpa.toFixed(2)}
                                 </td>
 
@@ -553,7 +553,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                                             message: '',
                                           });
                                         }}
-                                        className="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 transition-colors text-[10px] font-semibold"
+                                        className="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 transition-colors text-xs font-semibold"
                                         title="Send profile completion reminder"
                                       >
                                         Send Reminder
@@ -561,7 +561,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                                     )}
                                     <button
                                       onClick={() => openDetail(student)}
-                                      className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                                      className="p-1.5 rounded-lg hover:bg-(--active-overlay) text-zinc-400 hover:text-(--text-primary) transition-colors"
                                       title="View Student Record"
                                     >
                                       <Eye className="w-4 h-4" />
@@ -612,18 +612,18 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
         {selected && (
           <div className="space-y-6 text-sm font-sans">
             {/* Student Header */}
-            <div className="flex items-center gap-4 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-4 border-b border-(--border-default) pb-4">
               <div className="w-16 h-16 rounded-2xl bg-[#E9C349]/20 border-2 border-[#E9C349]/40 flex items-center justify-center font-serif font-bold text-2xl text-[#E9C349]">
                 {selected.user.fullName[0]}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-sans text-lg font-bold text-white truncate">{selected.user.fullName}</p>
+                <p className="font-sans text-lg font-bold text-(--text-primary) truncate">{selected.user.fullName}</p>
                 <p className="font-mono text-xs text-zinc-400">{selected.studentId}</p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <Badge variant={STATUS_BADGE[selected.status] ?? 'glass'}>
                     {STATUS_LABEL[selected.status] ?? selected.status}
                   </Badge>
-                  <span className="px-2 py-0.5 rounded-md bg-white/10 text-xs font-mono text-zinc-300">
+                  <span className="px-2 py-0.5 rounded-md bg-(--active-overlay) text-xs font-mono text-zinc-300">
                     {selected.department?.name}
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-mono">
@@ -635,20 +635,20 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
 
             {/* Academic Information & Contact grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
+              <div className="p-4 rounded-xl bg-(--bg-input) border border-(--border-default) space-y-2.5">
                 <h4 className="text-xs font-mono uppercase tracking-wider text-[#E9C349] font-bold">Academic Alignment</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-zinc-500 block">Department</span>
-                    <span className="font-semibold text-white">{selected.department?.name ?? '—'}</span>
+                    <span className="font-semibold text-(--text-primary)">{selected.department?.name ?? '—'}</span>
                   </div>
                   <div>
                     <span className="text-zinc-500 block">Current Year</span>
-                    <span className="font-semibold text-white">Year {selected.yearLevel}</span>
+                    <span className="font-semibold text-(--text-primary)">Year {selected.yearLevel}</span>
                   </div>
                   <div>
                     <span className="text-zinc-500 block">Program Type</span>
-                    <span className="font-semibold text-white">{programType}</span>
+                    <span className="font-semibold text-(--text-primary)">{programType}</span>
                   </div>
                   <div>
                     <span className="text-zinc-500 block">Official CGPA</span>
@@ -661,16 +661,16 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
+              <div className="p-4 rounded-xl bg-(--bg-input) border border-(--border-default) space-y-2.5">
                 <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-bold">Contact Details</h4>
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center gap-2">
                     <Mail className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    <span className="font-mono text-white truncate">{selected.user.email}</span>
+                    <span className="font-mono text-(--text-primary) truncate">{selected.user.email}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Phone className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    <span className="font-mono text-white">{selected.user.phone || '—'}</span>
+                    <span className="font-mono text-(--text-primary)">{selected.user.phone || '—'}</span>
                   </div>
                 </div>
               </div>
@@ -678,9 +678,9 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
 
             {/* Official Academic Breakdown by Year & Semester */}
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <div className="flex items-center justify-between border-b border-(--border-default) pb-2">
                 <div>
-                  <h3 className="font-serif text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="font-serif text-base font-bold text-(--text-primary) flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 text-[#E9C349]" /> Official Academic Record
                   </h3>
                   <p className="text-[11px] text-zinc-400 font-sans mt-0.5">
@@ -692,7 +692,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
               {detailLoading ? (
                 <div className="p-8 text-center text-xs font-mono text-zinc-400">Loading academic record...</div>
               ) : !academicRecord || !academicRecord.semesters || academicRecord.semesters.length === 0 ? (
-                <div className="p-6 rounded-xl bg-black/30 border border-white/10 text-center text-xs text-zinc-400 font-sans">
+                <div className="p-6 rounded-xl bg-(--bg-surface) border border-(--border-default) text-center text-xs text-zinc-400 font-sans">
                   No graded course enrollments recorded yet for this student.
                 </div>
               ) : (
@@ -700,25 +700,25 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                   {academicRecord.semesters.map((sem, sIdx) => (
                     <div
                       key={sem.semesterId || sIdx}
-                      className="rounded-xl border border-white/10 bg-black/40 overflow-hidden"
+                      className="rounded-xl border border-(--border-default) bg-(--bg-input) overflow-hidden"
                     >
                       {/* Semester Header */}
-                      <div className="px-4 py-3 bg-white/5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-4 py-3 bg-(--hover-overlay) border-b border-(--border-default) flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <BookOpen className="w-4 h-4 text-[#E9C349]" />
-                          <span className="font-semibold text-white text-xs">
+                          <span className="font-semibold text-(--text-primary) text-xs">
                             {sem.academicYear} · {sem.semesterName}
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-zinc-300">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-(--active-overlay) text-zinc-300">
                             Year {sem.yearLevel}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 text-xs font-mono">
                           <span className="text-zinc-400">
-                            ECTS: <strong className="text-white">{sem.totalEcts}</strong>
+                            ECTS: <strong className="text-(--text-primary)">{sem.totalEcts}</strong>
                           </span>
                           <span className="text-zinc-400">
-                            QP: <strong className="text-white">{sem.totalQualityPoints.toFixed(2)}</strong>
+                            QP: <strong className="text-(--text-primary)">{sem.totalQualityPoints.toFixed(2)}</strong>
                           </span>
                           <span className="px-2.5 py-0.5 rounded-lg bg-[#E9C349]/15 border border-[#E9C349]/30 text-[#E9C349] font-bold">
                             GPA: {sem.semesterGpa.toFixed(2)}
@@ -756,18 +756,18 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10 text-xs font-mono">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-(--border-default) text-xs font-mono">
                       <div>
                         <span className="text-zinc-500 block text-[10px]">Total Courses</span>
-                        <span className="font-bold text-white text-sm">{academicRecord.cumulative.totalCourses}</span>
+                        <span className="font-bold text-(--text-primary) text-sm">{academicRecord.cumulative.totalCourses}</span>
                       </div>
                       <div>
                         <span className="text-zinc-500 block text-[10px]">Total Credit Hours</span>
-                        <span className="font-bold text-white text-sm">{academicRecord.cumulative.totalCreditHours}</span>
+                        <span className="font-bold text-(--text-primary) text-sm">{academicRecord.cumulative.totalCreditHours}</span>
                       </div>
                       <div>
                         <span className="text-zinc-500 block text-[10px]">Total ECTS</span>
-                        <span className="font-bold text-white text-sm">{academicRecord.cumulative.totalEcts}</span>
+                        <span className="font-bold text-(--text-primary) text-sm">{academicRecord.cumulative.totalEcts}</span>
                       </div>
                       <div>
                         <span className="text-zinc-500 block text-[10px]">Total Quality Points</span>
@@ -811,8 +811,8 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
               transition={{ ...DURATION.fast, ...EASE.out }}
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50"
             >
-              <div className="bg-[#0F0F10] border border-white/20 rounded-2xl shadow-2xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-white/10 bg-gradient-to-br from-amber-500/10 to-transparent">
+              <div className="bg-(--bg-modal) border border-(--border-strong) rounded-2xl shadow-2xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-(--border-default) bg-gradient-to-br from-amber-500/10 to-transparent">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
@@ -821,26 +821,26 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                         </svg>
                       </div>
                       <div>
-                        <h3 className="font-serif text-base font-bold text-white">Send Profile Reminder</h3>
+                        <h3 className="font-serif text-base font-bold text-(--text-primary)">Send Profile Reminder</h3>
                         <p className="text-xs text-zinc-400 mt-0.5">Notify student to complete their profile</p>
                       </div>
                     </div>
-                    <button onClick={closeReminderPopup} className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition-colors">
+                    <button onClick={closeReminderPopup} className="p-1.5 rounded-lg hover:bg-(--active-overlay) text-zinc-400 hover:text-(--text-primary) transition-colors">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
                 <div className="px-6 py-5 space-y-4">
                   {reminderPopup.student && (
-                    <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-(--hover-overlay) border border-(--border-default)">
                       <div className="w-12 h-12 rounded-xl bg-[#E9C349]/20 border border-[#E9C349]/40 flex items-center justify-center font-serif font-bold text-lg text-[#E9C349] shrink-0">
                         {reminderPopup.student.user.fullName[0]}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-white text-sm truncate">{reminderPopup.student.user.fullName}</p>
+                        <p className="font-semibold text-(--text-primary) text-sm truncate">{reminderPopup.student.user.fullName}</p>
                         <p className="text-xs text-zinc-400 font-mono truncate">{reminderPopup.student.studentId}</p>
                         <div className="mt-1 flex items-center gap-2">
-                          <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+                          <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-(--active-overlay)">
                             <div className="h-full bg-amber-500 transition-all" style={{ width: `${(reminderPopup.student as any).profileCompletion || 0}%` }} />
                           </div>
                           <span className="font-mono text-xs font-bold text-amber-400">{(reminderPopup.student as any).profileCompletion || 0}%</span>
@@ -873,7 +873,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
                     </div>
                   )}
                 </div>
-                <div className="px-6 py-4 border-t border-white/10 bg-white/5 flex justify-end gap-3">
+                <div className="px-6 py-4 border-t border-(--border-default) bg-(--hover-overlay) flex justify-end gap-3">
                   <Button variant="secondary" size="sm" onClick={closeReminderPopup} disabled={reminderPopup.loading}>
                     {reminderPopup.success ? 'Close' : 'Cancel'}
                   </Button>

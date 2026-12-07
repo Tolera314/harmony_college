@@ -14,11 +14,11 @@ export const Badge: React.FC<BadgeProps> = ({
   className = ''
 }) => {
   const variants: Record<string, string> = {
-    gold:    "bg-[--accent-gold-subtle] text-[--brand-gold] border border-[--accent-gold-border]",
+    gold:    "bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)",
     emerald: "ds-badge-success border",
     amber:   "ds-badge-warning border",
     rose:    "ds-badge-danger border",
-    glass:   "bg-[--hover-overlay] text-[--text-secondary] border border-[--border-default]",
+    glass:   "bg-(--hover-overlay) text-(--text-secondary) border border-(--border-default)",
     success: "ds-badge-success border",
     warning: "ds-badge-warning border",
     danger:  "ds-badge-danger border",

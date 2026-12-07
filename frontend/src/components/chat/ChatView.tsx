@@ -386,7 +386,7 @@ export function ChatView() {
               </div>
               <button
                 onClick={openNew}
-                className="px-5 py-2 rounded-xl font-sans text-sm font-medium transition-colors flex items-center gap-2"
+                className="px-5 py-2 rounded-lg font-sans text-sm font-medium transition-colors flex items-center gap-2"
                 style={{
                   background:   'rgba(233,195,73,0.1)',
                   border:       '1px solid rgba(233,195,73,0.3)',
@@ -439,7 +439,7 @@ export function ChatView() {
                 {hasMore && (
                   <button
                     onClick={() => loadMessages(activeConv.id, cursor)}
-                    className="w-full text-center font-mono text-[10px] py-2 transition-colors mb-2"
+                    className="w-full text-center font-mono text-xs py-2 transition-colors mb-2"
                     style={{ color: 'var(--text-faint)' }}
                   >
                     {loadingMsgs ? 'Loading…' : '↑ Load earlier messages'}
@@ -495,7 +495,7 @@ export function ChatView() {
                   <button
                     onClick={handleSend}
                     disabled={!input.trim()}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0 disabled:opacity-30"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors shrink-0 disabled:opacity-30"
                     style={{ background: '#E9C349', color: '#0F0F10' }}
                   >
                     <Send className="w-4 h-4" />
@@ -560,7 +560,7 @@ export function ChatView() {
                   <button
                     key={u.id}
                     onClick={() => startDM(u.id)}
-                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-colors text-left"
                     onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--hover-overlay, rgba(255,255,255,0.04))'; }}
                     onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
                   >

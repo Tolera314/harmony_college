@@ -50,7 +50,7 @@ const defaultStudentTabLabels: Record<NavTab, string> = {
   assignments:  'Assignments',
   quizzes:      'Quizzes & Exams',
   attendance:   'My Attendance',
-  financials:   'Financials & Tuition',
+  financials:   'Fees',
   notifications: 'Notifications',
   settings:     'Settings & Preferences',
   profile:      'My Profile',
@@ -127,21 +127,21 @@ export const Header = <T extends string = NavTab>({
           {onMobileMenuToggle && (
             <button
               onClick={onMobileMenuToggle}
-              className="p-2 md:hidden bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-primary) hover:text-[#E9C349] transition-colors"
+              className="inline-flex lg:hidden items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-primary) hover:text-(--brand-gold) transition-colors cursor-pointer"
               aria-label="Toggle Navigation Menu"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
           )}
 
           <button
             onClick={() => setActiveTab(Object.keys(labels)[0] as T)}
-            className="font-serif text-lg sm:text-2xl font-bold text-(--text-primary) tracking-tight hover:opacity-80 transition-opacity"
+            className="whitespace-nowrap lg:hidden font-serif text-lg sm:text-2xl font-bold text-(--text-primary) tracking-tight hover:opacity-80 transition-opacity"
           >
             Harmony <span className="text-[#E9C349]">College</span>
           </button>
 
-          <div className="hidden sm:block h-4 w-[1px] bg-(--border-strong) mx-1" />
+          <div className="hidden sm:block lg:hidden h-4 w-[1px] bg-(--border-strong) mx-1" />
 
           <nav className="hidden sm:flex items-center gap-1.5 text-xs lg:text-sm text-(--text-muted)">
             <button
@@ -236,7 +236,7 @@ export const Header = <T extends string = NavTab>({
                               setSearchDropdownOpen(false);
                               handleQueryChange('');
                             }}
-                            className="w-full p-2.5 text-left rounded-xl bg-(--hover-overlay) hover:bg-[#D4AF37]/15 hover:text-[#D4AF37] border border-transparent hover:border-[#D4AF37]/20 flex items-center justify-between text-xs transition-all group"
+                            className="w-full p-2.5 text-left rounded-lg bg-(--hover-overlay) hover:bg-[#D4AF37]/15 hover:text-[#D4AF37] border border-transparent hover:border-[#D4AF37]/20 flex items-center justify-between text-xs transition-all group"
                           >
                             <div>
                               <span className="font-semibold text-(--text-primary) group-hover:text-[#D4AF37] block">
@@ -309,7 +309,7 @@ export const Header = <T extends string = NavTab>({
                               setSearchDropdownOpen(false);
                               handleQueryChange('');
                             }}
-                            className="w-full p-3 text-left rounded-xl bg-(--hover-overlay) active:bg-[#D4AF37]/15 border border-transparent flex items-center justify-between text-sm transition-all group"
+                            className="w-full p-3 text-left rounded-lg bg-(--hover-overlay) active:bg-[#D4AF37]/15 border border-transparent flex items-center justify-between text-sm transition-all group"
                           >
                             <span className="font-semibold text-(--text-primary) group-active:text-[#D4AF37]">
                               {item.label}
@@ -365,7 +365,7 @@ export const Header = <T extends string = NavTab>({
                         <span className="font-serif text-base font-bold text-(--text-primary)">Notifications</span>
                         <div className="flex items-center gap-2">
                           {onMarkAllRead && (
-                            <button onClick={onMarkAllRead} className="text-[10px] text-[#E9C349] hover:underline">
+                            <button onClick={onMarkAllRead} className="text-xs text-[#E9C349] hover:underline">
                               Mark all read
                             </button>
                           )}

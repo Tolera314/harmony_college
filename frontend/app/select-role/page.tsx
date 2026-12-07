@@ -189,7 +189,7 @@ function SelectRoleContent() {
                 transition={{ delay: 0.15 + idx * 0.08, duration: 0.4 }}
                 onClick={() => handleSelect(role)}
                 disabled={!!switching}
-                className="w-full text-left group relative overflow-hidden rounded-2xl border p-5 transition-all duration-300"
+                className="w-full text-left group relative overflow-hidden rounded-lg border p-5 transition-all duration-300"
                 style={{
                   background: 'rgba(255,255,255,0.02)',
                   borderColor: isLoading ? meta.color : 'rgba(255,255,255,0.08)',

@@ -60,7 +60,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => e.key === 'Enter' && onClick() : undefined}
-      className={`relative overflow-hidden rounded-2xl p-5 border shadow-xl ds-focus-ring ${onClick ? 'cursor-pointer' : ''}`}
+      className={`relative overflow-hidden rounded-2xl p-5 border shadow-sm ds-focus-ring ${onClick ? 'cursor-pointer' : ''}`}
       style={
         accent
           ? { background: 'linear-gradient(to bottom right, var(--accent-gold-subtle), transparent)', borderColor: 'var(--accent-gold-border)' }

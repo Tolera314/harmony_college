@@ -94,7 +94,7 @@ export const DHReportsView: React.FC<DHReportsViewProps> = ({ programType }) => 
       <div className="flex gap-2 flex-wrap">
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${tab === t.key ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${tab === t.key ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             {t.label}
           </button>
         ))}

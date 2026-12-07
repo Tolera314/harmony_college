@@ -656,7 +656,7 @@ function StepAcademic({ profile, errors, onChange, departments, loadingDepartmen
                 onChange('programType', t.id);
                 if (t.id === 'TVET') onChange('shortProgramDuration', '');
               }}
-              className="p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-1"
+              className="p-3.5 rounded-lg border text-left transition-all flex flex-col justify-between gap-1"
               style={{
                 backgroundColor: profile.programType === t.id ? 'var(--accent-gold-subtle)' : 'var(--bg-input)',
                 borderColor:     profile.programType === t.id ? 'var(--accent-gold-border)' : 'var(--border-default)',
@@ -687,7 +687,7 @@ function StepAcademic({ profile, errors, onChange, departments, loadingDepartmen
                 key={d}
                 type="button"
                 onClick={() => onChange('shortProgramDuration', d)}
-                className="py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all flex items-center justify-center gap-2"
+                className="py-2.5 px-4 rounded-lg border text-sm font-semibold transition-all flex items-center justify-center gap-2"
                 style={{
                   backgroundColor: profile.shortProgramDuration === d ? 'var(--accent-gold-subtle)' : 'var(--bg-input)',
                   borderColor:     profile.shortProgramDuration === d ? 'var(--accent-gold-border)' : 'var(--border-default)',
@@ -914,7 +914,7 @@ function StepReview({ state, profilePic, onEdit }: {
                 <Icon className="w-4 h-4" style={{ color: 'var(--brand-gold)' }} />
                 <span className="text-xs font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{sec.title}</span>
               </div>
-              <button type="button" onClick={() => onEdit(sec.step)} className="text-[10px] font-semibold font-sans underline transition-colors" style={{ color: 'var(--brand-gold)' }}>
+              <button type="button" onClick={() => onEdit(sec.step)} className="text-xs font-semibold font-sans underline transition-colors" style={{ color: 'var(--brand-gold)' }}>
                 Edit
               </button>
             </div>

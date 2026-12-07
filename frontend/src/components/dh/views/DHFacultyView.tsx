@@ -93,7 +93,7 @@ export const DHFacultyView: React.FC = () => {
               key={f.id}
               whileHover={GESTURE.cardHover}
               onClick={() => openDetail(f.id)}
-              className="bg-(--hover-overlay) border border-(--border-default) backdrop-blur-xl rounded-2xl p-5 cursor-pointer hover:border-(--border-strong) transition-all shadow-xl"
+              className="bg-(--hover-overlay) border border-(--border-default) backdrop-blur-xl rounded-2xl p-5 cursor-pointer hover:border-(--border-strong) transition-all shadow-sm"
             >
               {/* Avatar + info */}
               <div className="flex items-start gap-4 mb-4">

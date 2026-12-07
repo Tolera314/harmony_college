@@ -10,6 +10,7 @@
  * Run: npm run db:seed
  */
 
+import 'dotenv/config';
 import process from 'process';
 import {
   PrismaClient,
@@ -40,7 +41,12 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const prisma = new PrismaClient();
-const DEV_PASSWORD = 'Dev@HarmonyTest2025!';
+// The dev password for seeded accounts comes from backend/.env (git-ignored),
+// so it is never stored in the repository.
+const DEV_PASSWORD = process.env.SEED_DEV_PASSWORD ?? '';
+if (!DEV_PASSWORD) {
+  throw new Error('SEED_DEV_PASSWORD is not set. Add it to backend/.env (see .env.example) before running the seed.');
+}
 const BCRYPT_ROUNDS = 12;
 
 async function main(): Promise<void> {

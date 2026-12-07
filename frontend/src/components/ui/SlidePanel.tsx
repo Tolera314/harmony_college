@@ -84,14 +84,14 @@ export const SlidePanel: React.FC<SlidePanelProps> = ({
           />
 
           {/* Panel container — positioned to account for sidebar */}
-          <div className={`absolute inset-y-0 ${side === 'left' ? 'left-0 md:left-20 xl:left-64' : 'right-0'} flex ${side === 'right' ? 'justify-end' : ''}`}>
+          <div className={`absolute inset-y-0 max-w-full ${side === 'left' ? 'left-0 md:left-20 xl:left-64' : 'right-0'} flex ${side === 'right' ? 'justify-end' : ''}`}>
             <motion.div
               ref={panelRef}
               initial={{ x: side === 'left' ? '-100%' : '100%' }}
               animate={{ x: 0 }}
               exit={{ x: side === 'left' ? '-100%' : '100%' }}
               transition={SPRING.drawer}
-              className={`relative flex flex-col shadow-2xl w-full ${width}`}
+              className={`relative flex flex-col shadow-2xl w-full min-w-0 ${width}`}
               style={{
                 backgroundColor: 'var(--bg-modal, var(--bg-base))',
                 ...(side === 'left'

@@ -113,7 +113,7 @@ function AcceptInvitationContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
+      <div className="theme-on-dark min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
         <div className="bg-[#18181B] border border-white/10 rounded-2xl p-8 max-w-md w-full text-center space-y-4">
           <div className="w-12 h-12 border-2 border-[#E9C349] border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-zinc-400 text-sm">Verifying invitation token...</p>
@@ -124,7 +124,7 @@ function AcceptInvitationContent() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
+      <div className="theme-on-dark min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-[#18181B] border border-emerald-500/20 rounded-2xl p-8 max-w-md w-full text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
             <CheckCircle2 className="w-8 h-8" />
@@ -135,7 +135,7 @@ function AcceptInvitationContent() {
           </div>
           <button
             onClick={() => router.push(redirectUrl || '/signin')}
-            className="w-full py-3 bg-[#E9C349] text-[#0F0F10] font-bold rounded-xl text-sm hover:bg-[#f0cf60] transition-colors flex items-center justify-center gap-2"
+            className="w-full py-3 bg-(--brand-gold) text-[#0F0F10] font-bold rounded-lg text-sm hover:bg-[#f0cf60] transition-colors flex items-center justify-center gap-2"
           >
             Go to Dashboard <ArrowRight className="w-4 h-4" />
           </button>
@@ -162,7 +162,7 @@ function AcceptInvitationContent() {
     }
 
     return (
-      <div className="min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
+      <div className="theme-on-dark min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans">
         <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-[#18181B] border border-rose-500/20 rounded-2xl p-8 max-w-md w-full text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mx-auto">
             <ShieldAlert className="w-8 h-8" />
@@ -173,7 +173,7 @@ function AcceptInvitationContent() {
           </div>
           <button
             onClick={() => router.push('/signin')}
-            className="w-full py-2.5 bg-zinc-800 text-zinc-200 hover:text-white font-semibold rounded-xl text-xs transition-colors"
+            className="w-full py-2.5 bg-zinc-800 text-zinc-200 hover:text-white font-semibold rounded-lg text-xs transition-colors"
           >
             Go to Sign In Page
           </button>
@@ -185,7 +185,7 @@ function AcceptInvitationContent() {
   const roleText = ROLE_DISPLAY[invState.role ?? ''] ?? invState.role;
 
   return (
-    <div className="min-h-screen bg-[#0F0F10] flex flex-col justify-center items-center p-4 font-sans text-white">
+    <div className="theme-on-dark min-h-screen bg-[#0F0F10] flex flex-col justify-center items-center p-4 font-sans text-white">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md space-y-6">
         
         {/* Header */}
@@ -270,7 +270,7 @@ function AcceptInvitationContent() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 bg-[#E9C349] text-[#0F0F10] font-bold rounded-xl text-xs hover:bg-[#f0cf60] transition-colors disabled:opacity-50 mt-2"
+            className="w-full py-3 bg-(--brand-gold) text-[#0F0F10] font-bold rounded-lg text-xs hover:bg-[#f0cf60] transition-colors disabled:opacity-50 mt-2"
           >
             {submitting ? 'Creating Account...' : 'Activate Account & Sign In'}
           </button>
@@ -284,7 +284,7 @@ function AcceptInvitationContent() {
 export default function AcceptInvitationPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans text-white">
+      <div className="theme-on-dark min-h-screen bg-[#0F0F10] flex items-center justify-center p-4 font-sans text-white">
         <p className="text-xs text-zinc-400">Loading invitation page...</p>
       </div>
     }>

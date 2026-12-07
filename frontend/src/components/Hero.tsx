@@ -25,15 +25,32 @@ export default function Hero() {
     }
   };
 
+  // In light mode the hero stays dark, so use dark glass instead of the light theme's white glass
+  const heroGlass = isLight
+    ? { backgroundColor: 'rgba(20, 20, 24, 0.45)', border: '1px solid rgba(255, 255, 255, 0.15)' }
+    : { backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-default)' };
+
   return (
-    <header id="about" className="relative min-h-screen w-full flex items-center overflow-hidden pt-20">
+    <header id="about" className="theme-on-dark relative min-h-screen w-full flex items-center overflow-hidden pt-20">
       {/* Background Cinematic Image with Overlays */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 hero-overlay-dark z-10" />
+        {isLight ? (
+          // Light mode: same cinematic dark look as dark mode, a little lighter
+          <div
+            className="absolute inset-0 z-10"
+            style={{
+              background: 'linear-gradient(90deg, rgba(28, 30, 38, 0.88) 0%, rgba(28, 30, 38, 0.6) 50%, rgba(28, 30, 38, 0.3) 100%)',
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 hero-overlay-dark z-10" />
+        )}
         <div
           className="absolute inset-0 z-10"
           style={{
-            background: 'linear-gradient(to top, var(--bg-base) 0%, transparent 40%, var(--overlay-hero-from) 100%, transparent 60%)',
+            background: isLight
+              ? 'linear-gradient(to top, rgba(28, 30, 38, 0.75) 0%, rgba(28, 30, 38, 0.35) 20%, transparent 45%)'
+              : 'linear-gradient(to top, var(--bg-base) 0%, transparent 40%, var(--overlay-hero-from) 100%, transparent 60%)',
           }}
         />
         <Image
@@ -41,11 +58,11 @@ export default function Hero() {
           priority
           className={`object-cover transition-all duration-500 ${
             isLight
-              ? 'brightness-[0.75] contrast-[1.0] saturate-[0.9]'
+              ? 'brightness-[0.6] contrast-[1.05]'
               : 'brightness-[0.45] contrast-[1.05]'
           }`}
           alt="Harmony College Campus"
-          src={isLight ? '/library.png' : '/hero.png'}
+          src="/hero.png"
           sizes="100vw"
         />
       </div>
@@ -53,14 +70,14 @@ export default function Hero() {
       <div className="relative z-20 w-full px-6 sm:px-12 max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center py-16">
         {/* Hero Headline and Call to Action */}
         <div className="lg:col-span-7 space-y-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-md" style={{ backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-default)' }}>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-md" style={heroGlass}>
             <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" />
             <span className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-[#E9C349]">
               Est. 2015 • Sheger, Burayu, Ethiopia
             </span>
           </div>
 
-          <h1 className={`font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] tracking-tight ${isLight ? 'text-[#111111]' : 'text-white'}`}>
+          <h1 className={`font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] tracking-tight text-white`}>
             Nurturing Creative <br />
             <span className="text-[#E9C349] italic font-medium serif relative inline-block">
               Talent
@@ -96,7 +113,7 @@ export default function Hero() {
             animate={{ opacity: 1, scale: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="relative w-full max-w-sm rounded-3xl border backdrop-blur-xl overflow-hidden shadow-2xl group"
-            style={{ backgroundColor: 'var(--bg-glass)', borderColor: 'var(--border-default)' }}
+            style={isLight ? { backgroundColor: 'rgba(20, 20, 24, 0.45)', borderColor: 'rgba(255, 255, 255, 0.15)' } : { backgroundColor: 'var(--bg-glass)', borderColor: 'var(--border-default)' }}
           >
             {/* Glow */}
             <div className="absolute -right-16 -top-16 w-48 h-48 bg-[#E9C349]/15 rounded-full blur-3xl group-hover:bg-[#E9C349]/25 transition-all duration-700 pointer-events-none" />

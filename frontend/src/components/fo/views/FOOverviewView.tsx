@@ -180,7 +180,7 @@ export const FOOverviewView: React.FC<FOOverviewViewProps> = ({ setActiveTab, pr
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-[11px] font-mono font-semibold text-(--brand-gold) uppercase tracking-wider">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" />
-              {currentProfile.currentSemester} · Finance Portal Active
+              {currentProfile.currentSemester}
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-(--text-primary) leading-tight">
               Good morning, {currentProfile.name.split(' ')[0] || currentProfile.name}.
@@ -208,7 +208,7 @@ export const FOOverviewView: React.FC<FOOverviewViewProps> = ({ setActiveTab, pr
                 onClick={() => setActiveTab('tuition_setup')}
                 icon={<Landmark className="w-4 h-4" />}
               >
-                Monthly Fee Setup
+                Student Fees
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setActiveTab('reports')} icon={<BarChart3 className="w-4 h-4" />}>
                 Reports

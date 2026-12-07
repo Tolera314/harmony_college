@@ -370,7 +370,7 @@ export const StudentAttendanceView: React.FC = () => {
                     </div>
                   </div>
                   <button onClick={() => { setQrOpen(false); setScanMsg(null); setQrToken(''); }}
-                    className="p-2 rounded-xl transition-colors"
+                    className="p-2 rounded-lg transition-colors"
                     style={{ color: 'var(--text-muted)' }}>
                     <X className="w-4 h-4" />
                   </button>

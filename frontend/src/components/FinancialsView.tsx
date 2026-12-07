@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { StudentProfile } from '../types';
+import { PaymentMethodPicker } from './payment/PaymentMethodPicker';
 import {
   MonthlyInstallmentItem,
   InstallmentScheduleResponse,
@@ -72,13 +73,6 @@ function formatDateTime(dateStr?: string | null) {
   });
 }
 
-// Exactly the 4 supported payment methods required
-const PAYMENT_METHODS = [
-  'Commercial Bank of Ethiopia (CBE)',
-  'Awash Bank',
-  'Cooperative Bank',
-  'Telebirr',
-];
 
 export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
   const [scheduleData, setScheduleData] = useState<InstallmentScheduleResponse | null>(null);
@@ -96,7 +90,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
   // Payment Submission Form State
   const [payAmount, setPayAmount] = useState<string>('');
   const [paymentDate, setPaymentDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS[0]);
+  const [paymentMethod, setPaymentMethod] = useState<string>('');
   const [refNumber, setRefNumber] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
@@ -173,7 +167,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
     setPayModalInstallment(inst);
     setPayAmount(String(inst.outstandingBalance || inst.expectedAmount));
     setPaymentDate(new Date().toISOString().split('T')[0]);
-    setPaymentMethod(PAYMENT_METHODS[0]);
+    setPaymentMethod('');
     setRefNumber('');
     setNote('');
     setEvidenceFile(null);
@@ -238,6 +232,11 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
   const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!payModalInstallment) return;
+
+    if (!paymentMethod) {
+      setSubmitError('Please choose the bank or wallet you paid with.');
+      return;
+    }
 
     if (!evidenceUrl) {
       setSubmitError('Please upload your payment screenshot or proof document.');
@@ -964,24 +963,13 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
               </div>
             )}
 
-            {/* 1. Payment Method Selection */}
-            <div className="space-y-1.5">
-              <label className="font-mono text-[11px] uppercase font-bold text-(--text-muted) block">
-                1. Select Payment Method <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-(--border-default) bg-(--card-bg) text-(--text-primary) text-xs font-sans outline-none focus:border-(--brand-gold)"
-                required
-              >
-                {PAYMENT_METHODS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* 1. Payment Method Selection — the account name is what gets submitted */}
+            <PaymentMethodPicker
+              label="1. Payment method"
+              value={paymentMethod || null}
+              valueBy="name"
+              onChange={(acc) => { setPaymentMethod(acc.name); setSubmitError(null); }}
+            />
 
             {/* 2. Amount Input */}
             <Input
@@ -1073,7 +1061,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-lg overflow-hidden border border-(--border-default) max-h-48 flex items-center justify-center bg-black/10">
+                    <div className="rounded-lg overflow-hidden border border-(--border-default) max-h-48 flex items-center justify-center bg-(--bg-input)">
                       <img
                         src={evidencePreview}
                         alt="Proof Preview"
@@ -1169,7 +1157,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
                   <p className="font-semibold">{evidenceModal.submission.evidenceFileName || 'PDF Document'}</p>
                 </div>
               ) : (
-                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-80 flex items-center justify-center bg-black/10">
+                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-80 flex items-center justify-center bg-(--bg-input)">
                   <img
                     src={evidenceModal.submission.evidenceUrl}
                     alt="Submitted proof"

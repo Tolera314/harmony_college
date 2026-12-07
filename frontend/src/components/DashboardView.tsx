@@ -148,7 +148,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* 1. Hero Card Banner */}
       <section
-        className="relative w-full min-h-80 rounded-3xl overflow-hidden shadow-2xl border"
+        className="theme-on-dark relative w-full min-h-80 rounded-3xl overflow-hidden shadow-2xl border"
         style={{ borderColor: 'var(--border-default)' }}
       >
         <div
@@ -334,7 +334,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Right: Calendar & Timetable */}
-        <div className="lg:col-span-4 space-y-6 rounded-2xl p-6 shadow-xl border" style={{ backgroundColor: 'var(--bg-card-solid)', borderColor: 'var(--border-default)' }}>
+        <div className="lg:col-span-4 space-y-6 rounded-2xl p-6 shadow-sm border" style={{ backgroundColor: 'var(--bg-card-solid)', borderColor: 'var(--border-default)' }}>
           {/* ── Mini Calendar ── */}
           <section className="space-y-3">
             <div className="flex justify-between items-center">

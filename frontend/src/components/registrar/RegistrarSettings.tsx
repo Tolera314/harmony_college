@@ -39,8 +39,8 @@ const TABS: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
 ];
 
 const labelCls = 'text-[11px] font-mono text-white/40 uppercase tracking-wider';
-const inputCls = 'w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder:text-white/20 focus:outline-none focus:border-[#D4AF37] transition-colors';
-const cardCls  = 'bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-md space-y-5';
+const inputCls = 'w-full px-3.5 py-2.5 bg-(--bg-input) border border-(--border-default) rounded-xl text-xs text-(--text-primary) placeholder:text-white/20 focus:outline-none focus:border-[#D4AF37] transition-colors';
+const cardCls  = 'bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-6 backdrop-blur-md space-y-5';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tiny feedback helpers
@@ -78,7 +78,7 @@ export const RegistrarSettings: React.FC<{ initialTab?: string }> = ({ initialTa
           <User className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="font-serif text-2xl font-bold text-white tracking-wide">Account &amp; Settings</h2>
+          <h2 className="font-serif text-2xl font-bold text-(--text-primary) tracking-wide">Account &amp; Settings</h2>
           <p className="text-xs text-white/50 mt-0.5">Profile, credentials, theme, sessions, and registration engine.</p>
         </div>
       </div>
@@ -89,10 +89,10 @@ export const RegistrarSettings: React.FC<{ initialTab?: string }> = ({ initialTa
           <nav className="space-y-1">
             {TABS.map(t => (
               <button key={t.id} onClick={() => setActiveTab(t.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-sans text-sm transition-all ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left font-sans text-sm transition-all ${
                   activeTab === t.id
                     ? 'bg-[#D4AF37]/12 text-[#D4AF37] border border-[#D4AF37]/20 font-semibold'
-                    : 'text-white/60 hover:bg-white/5 hover:text-white'
+                    : 'text-white/60 hover:bg-(--hover-overlay) hover:text-(--text-primary)'
                 }`}>
                 {t.icon}{t.label}
               </button>
@@ -152,14 +152,14 @@ function ProfileTab() {
 
   return (
     <div className={cardCls}>
-      <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2 border-b border-white/10 pb-4">
+      <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2 border-b border-(--border-default) pb-4">
         <User className="w-5 h-5 text-[#D4AF37]" /> Personal Profile Information
       </h3>
       <ErrMsg msg={err} />
       <form onSubmit={handleSave} className="space-y-5 font-sans">
         {/* Avatar row */}
-        <div className="flex items-center gap-4 pb-4 border-b border-white/5">
-          <div className="w-14 h-14 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center font-serif text-2xl text-[#D4AF37]">
+        <div className="flex items-center gap-4 pb-4 border-b border-(--border-subtle)">
+          <div className="w-14 h-14 rounded-xl border border-(--border-default) bg-(--hover-overlay) flex items-center justify-center font-serif text-2xl text-[#D4AF37]">
             {(data?.fullName ?? form.fullName).charAt(0).toUpperCase()}
           </div>
           <div className="space-y-1">
@@ -176,7 +176,7 @@ function ProfileTab() {
           <div className="space-y-1.5">
             <label className={labelCls}>Designation</label>
             <input type="text" disabled value="University Registrar Officer"
-              className="w-full px-3.5 py-2.5 bg-white/5 border border-white/5 rounded-xl text-xs text-white/40 cursor-not-allowed" />
+              className="w-full px-3.5 py-2.5 bg-(--hover-overlay) border border-(--border-subtle) rounded-xl text-xs text-white/40 cursor-not-allowed" />
           </div>
           <div className="space-y-1.5">
             <label className={labelCls}>Email Address</label>
@@ -233,7 +233,7 @@ function PasswordTab() {
 
   return (
     <div className={cardCls}>
-      <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2 border-b border-white/10 pb-4">
+      <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2 border-b border-(--border-default) pb-4">
         <Key className="w-5 h-5 text-[#D4AF37]" /> Change Account Password
       </h3>
       <ErrMsg msg={err} />
@@ -304,18 +304,18 @@ function SecurityTab() {
 
   return (
     <div className={cardCls}>
-      <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2 border-b border-white/10 pb-4">
+      <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2 border-b border-(--border-default) pb-4">
         <Shield className="w-5 h-5 text-[#D4AF37]" /> Security Preferences
       </h3>
       <div className="space-y-3 font-sans">
         {toggleItems.map((item, i) => (
-          <div key={i} className="flex items-center justify-between p-4 bg-black/20 border border-white/5 rounded-xl">
+          <div key={i} className="flex items-center justify-between p-4 bg-(--bg-input) border border-(--border-subtle) rounded-xl">
             <div className="min-w-0 flex-1 pr-4">
-              <p className="text-xs font-semibold text-white">{item.label}</p>
+              <p className="text-xs font-semibold text-(--text-primary)">{item.label}</p>
               <p className="text-[10px] text-white/40 mt-0.5">{item.desc}</p>
             </div>
             <button onClick={() => item.set(v => !v)}
-              className={`w-9 h-5 rounded-full shrink-0 relative transition-colors duration-200 focus:outline-none ${item.value ? 'bg-[#D4AF37]' : 'bg-white/10'}`}
+              className={`w-9 h-5 rounded-full shrink-0 relative transition-colors duration-200 focus:outline-none ${item.value ? 'bg-(--brand-gold)' : 'bg-(--active-overlay)'}`}
               role="switch" aria-checked={item.value}>
               <span className={`block w-4 h-4 rounded-full bg-[var(--bg-base)] shadow absolute top-0.5 transition-transform duration-200 ${item.value ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </button>
@@ -365,12 +365,12 @@ function SessionsTab() {
 
   return (
     <div className={cardCls}>
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+      <div className="flex items-center justify-between border-b border-(--border-default) pb-4">
+        <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2">
           <Clock className="w-5 h-5 text-[#D4AF37]" /> Active Login Sessions
         </h3>
         <div className="flex gap-2">
-          <button onClick={load} className="p-1.5 text-white/40 hover:text-white transition-colors" title="Refresh">
+          <button onClick={load} className="p-1.5 text-white/40 hover:text-(--text-primary) transition-colors" title="Refresh">
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
           {sessions.filter(s => !s.isCurrent).length > 0 && (
@@ -385,7 +385,7 @@ function SessionsTab() {
 
       {loading ? (
         <div className="space-y-3">
-          {[1,2].map(i => <div key={i} className="h-16 bg-white/5 rounded-xl animate-pulse" />)}
+          {[1,2].map(i => <div key={i} className="h-16 bg-(--hover-overlay) rounded-xl animate-pulse" />)}
         </div>
       ) : sessions.length === 0 ? (
         <p className="text-xs text-white/30 text-center py-8 font-mono">No active sessions found.</p>
@@ -393,10 +393,10 @@ function SessionsTab() {
         <div className="space-y-3 font-sans">
           {sessions.map(s => (
             <div key={s.id} className={`p-4 rounded-xl border flex items-start justify-between gap-3 ${
-              s.isCurrent ? 'border-[#D4AF37]/30 bg-[#D4AF37]/5' : 'border-white/8 bg-black/20'
+              s.isCurrent ? 'border-[#D4AF37]/30 bg-[#D4AF37]/5' : 'border-white/8 bg-(--bg-input)'
             }`}>
               <div className="flex items-start gap-3">
-                <div className="p-2.5 bg-white/5 border border-white/8 rounded-xl text-white/50 shrink-0">
+                <div className="p-2.5 bg-(--hover-overlay) border border-white/8 rounded-xl text-white/50 shrink-0">
                   {(s.deviceInfo ?? '').toLowerCase().includes('mobile') ||
                    (s.deviceInfo ?? '').toLowerCase().includes('iphone') ||
                    (s.deviceInfo ?? '').toLowerCase().includes('android')
@@ -404,7 +404,7 @@ function SessionsTab() {
                     : <Monitor className="w-4 h-4" />}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-white">
+                  <p className="text-xs font-semibold text-(--text-primary)">
                     {s.deviceInfo?.slice(0, 60) ?? 'Unknown device'}
                   </p>
                   <p className="text-[10px] font-mono text-white/40 mt-0.5">
@@ -419,7 +419,7 @@ function SessionsTab() {
                 ? <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] font-mono text-[10px] font-bold border border-[#D4AF37]/30 shrink-0">Current</span>
                 : (
                   <button onClick={() => revoke(s.id)} disabled={revoking === s.id}
-                    className="p-1.5 bg-white/5 border border-white/10 hover:border-red-500/40 rounded-lg text-white/40 hover:text-red-400 transition-all shrink-0"
+                    className="p-1.5 bg-(--hover-overlay) border border-(--border-default) hover:border-red-500/40 rounded-lg text-white/40 hover:text-red-400 transition-all shrink-0"
                     title="Revoke session">
                     {revoking === s.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
                   </button>
@@ -546,7 +546,7 @@ function RegistrationTab() {
         <div className={`p-4 rounded-xl border flex items-center gap-3 text-xs ${
           regData.registrationOpen
             ? 'bg-green-500/10 border-green-500/20 text-green-400'
-            : 'bg-white/5 border-white/10 text-white/50'
+            : 'bg-(--hover-overlay) border-(--border-default) text-white/50'
         }`}>
           <div className={`w-2 h-2 rounded-full ${regData.registrationOpen ? 'bg-green-400 animate-pulse' : 'bg-white/30'}`} />
           <span>
@@ -558,8 +558,8 @@ function RegistrationTab() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Registration Dates — real DB */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-md space-y-4">
-          <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+        <div className="bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-6 backdrop-blur-md space-y-4">
+          <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2">
             <Calendar className="w-5 h-5 text-[#D4AF37]" /> Registration Windows
           </h3>
           <p className="text-[10px] text-white/30 font-mono">
@@ -590,8 +590,8 @@ function RegistrationTab() {
         </div>
 
         {/* Feature switches */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-md space-y-4">
-          <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+        <div className="bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-6 backdrop-blur-md space-y-4">
+          <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2">
             <Settings className="w-5 h-5 text-[#D4AF37]" /> Feature Switches
           </h3>
           <div className="space-y-3 font-sans">
@@ -602,13 +602,13 @@ function RegistrationTab() {
               { key: 'advisorApproval',  label: 'Advisor Sign-off Required', desc: 'Require advisor approval to register.' },
               { key: 'gpaCapCheck',      label: 'GPA Overload Rule',         desc: 'Apply dynamic credit cap based on GPA.' },
             ] as { key: keyof typeof regToggles; label: string; desc: string }[]).map(item => (
-              <div key={item.key} className="flex items-center justify-between p-3 bg-black/20 border border-white/5 rounded-xl">
+              <div key={item.key} className="flex items-center justify-between p-3 bg-(--bg-input) border border-(--border-subtle) rounded-xl">
                 <div className="min-w-0 flex-1 pr-3">
-                  <p className="text-xs font-semibold text-white">{item.label}</p>
+                  <p className="text-xs font-semibold text-(--text-primary)">{item.label}</p>
                   <p className="text-[10px] text-white/40">{item.desc}</p>
                 </div>
                 <button onClick={() => updateToggle(item.key)}
-                  className={`w-9 h-5 rounded-full shrink-0 relative transition-colors focus:outline-none ${regToggles[item.key] ? 'bg-[#D4AF37]' : 'bg-white/10'}`}
+                  className={`w-9 h-5 rounded-full shrink-0 relative transition-colors focus:outline-none ${regToggles[item.key] ? 'bg-(--brand-gold)' : 'bg-(--active-overlay)'}`}
                   role="switch" aria-checked={regToggles[item.key]}>
                   <span className={`block w-4 h-4 rounded-full bg-[var(--bg-base)] shadow absolute top-0.5 transition-transform ${regToggles[item.key] ? 'translate-x-4' : 'translate-x-0.5'}`} />
                 </button>
@@ -620,9 +620,9 @@ function RegistrationTab() {
       </div>
 
       {/* Curriculum rules */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-md space-y-4">
+      <div className="bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-6 backdrop-blur-md space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-lg font-bold text-white">Curriculum Verification Rules</h3>
+          <h3 className="font-serif text-lg font-bold text-(--text-primary)">Curriculum Verification Rules</h3>
           <div className="flex items-center gap-2">
             <SavedBadge visible={rulesSaved} />
             <Button variant="gold" size="sm" onClick={handleSaveRules} icon={<Save className="w-3.5 h-3.5" />}>
@@ -634,15 +634,15 @@ function RegistrationTab() {
         <div className="space-y-3">
           {rules.map(rule => (
             <div key={rule.id} className={`p-3.5 border rounded-xl flex items-start gap-3 transition-colors ${
-              rule.enabled ? 'bg-[#D4AF37]/5 border-[#D4AF37]/20' : 'bg-white/[0.02] border-white/5 opacity-55'
+              rule.enabled ? 'bg-[#D4AF37]/5 border-[#D4AF37]/20' : 'bg-white/[0.02] border-(--border-subtle) opacity-55'
             }`}>
               <button onClick={() => persistRules(rules.map(r => r.id === rule.id ? { ...r, enabled: !r.enabled } : r))}
-                className={`p-1 rounded-lg border transition-colors ${rule.enabled ? 'bg-[#D4AF37]/15 border-[#D4AF37]/30 text-[#D4AF37]' : 'bg-white/5 border-white/10 text-white/40'}`}>
+                className={`p-1 rounded-lg border transition-colors ${rule.enabled ? 'bg-[#D4AF37]/15 border-[#D4AF37]/30 text-[#D4AF37]' : 'bg-(--hover-overlay) border-(--border-default) text-white/40'}`}>
                 <Power className="w-3.5 h-3.5" />
               </button>
               <div className="flex-1 space-y-1">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-white">{rule.name}</p>
+                  <p className="text-xs font-semibold text-(--text-primary)">{rule.name}</p>
                   <button onClick={() => persistRules(rules.filter(r => r.id !== rule.id))}
                     className="text-white/30 hover:text-red-400 transition-colors">
                     <Trash2 className="w-3.5 h-3.5" />
@@ -659,7 +659,7 @@ function RegistrationTab() {
           if (!newRule.name.trim()) return;
           persistRules([...rules, { id: `r${Date.now()}`, name: newRule.name, desc: newRule.desc || 'No description.', enabled: true }]);
           setNewRule({ name: '', desc: '' });
-        }} className="border-t border-white/5 pt-4 space-y-3">
+        }} className="border-t border-(--border-subtle) pt-4 space-y-3">
           <p className={labelCls}>Add New Rule</p>
           <input type="text" required placeholder="Rule name…"
             value={newRule.name} onChange={e => setNewRule(p => ({ ...p, name: e.target.value }))} className={inputCls} />
@@ -772,8 +772,8 @@ function GradeScaleTab() {
 
   return (
     <div className={cardCls}>
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+      <div className="flex items-center justify-between border-b border-(--border-default) pb-4">
+        <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2">
           <GraduationCap className="w-5 h-5 text-[#D4AF37]" /> Grade Scale Management
         </h3>
         <div className="flex items-center gap-3">
@@ -793,7 +793,7 @@ function GradeScaleTab() {
 
       {/* Add form */}
       {showAdd && (
-        <form onSubmit={handleAdd} className="p-4 bg-black/30 border border-white/10 rounded-xl space-y-3 font-sans">
+        <form onSubmit={handleAdd} className="p-4 bg-(--bg-input) border border-(--border-default) rounded-xl space-y-3 font-sans">
           <p className={labelCls}>New Grade Scale Entry</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
@@ -823,7 +823,7 @@ function GradeScaleTab() {
             <div className="flex items-center gap-3 pt-4">
               <label className="text-xs text-white/60">Passing?</label>
               <button type="button" onClick={() => setAddForm(f => ({ ...f, isPassing: !f.isPassing }))}
-                className={`w-9 h-5 rounded-full relative transition-colors focus:outline-none ${addForm.isPassing ? 'bg-[#D4AF37]' : 'bg-white/10'}`}
+                className={`w-9 h-5 rounded-full relative transition-colors focus:outline-none ${addForm.isPassing ? 'bg-(--brand-gold)' : 'bg-(--active-overlay)'}`}
                 role="switch" aria-checked={addForm.isPassing}>
                 <span className={`block w-4 h-4 rounded-full bg-[var(--bg-base)] shadow absolute top-0.5 transition-transform ${addForm.isPassing ? 'translate-x-4' : 'translate-x-0.5'}`} />
               </button>
@@ -861,29 +861,29 @@ function GradeScaleTab() {
                     <td className="px-3 py-2">
                       <input type="number" step="0.01" min="0" max="5"
                         value={editForm.gradePoints ?? ''} onChange={e => setEditForm(f => ({ ...f, gradePoints: Number(e.target.value) }))}
-                        className="w-16 bg-black/40 border border-white/20 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-[#D4AF37]" />
+                        className="w-16 bg-(--bg-input) border border-(--border-strong) rounded-lg px-2 py-1 text-(--text-primary) text-xs focus:outline-none focus:border-[#D4AF37]" />
                     </td>
                     <td className="px-3 py-2">
                       <input type="text" value={editForm.description ?? ''}
                         onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))}
-                        className="w-28 bg-black/40 border border-white/20 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-[#D4AF37]" />
+                        className="w-28 bg-(--bg-input) border border-(--border-strong) rounded-lg px-2 py-1 text-(--text-primary) text-xs focus:outline-none focus:border-[#D4AF37]" />
                     </td>
                     <td className="px-3 py-2">
                       <button onClick={() => setEditForm(f => ({ ...f, isPassing: !f.isPassing }))}
-                        className={`w-8 h-4 rounded-full relative transition-colors ${editForm.isPassing ? 'bg-[#D4AF37]' : 'bg-white/10'}`}>
+                        className={`w-8 h-4 rounded-full relative transition-colors ${editForm.isPassing ? 'bg-(--brand-gold)' : 'bg-(--active-overlay)'}`}>
                         <span className={`block w-3 h-3 rounded-full bg-[var(--bg-base)] absolute top-0.5 transition-transform ${editForm.isPassing ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </button>
                     </td>
                     <td className="px-3 py-2">
                       <button onClick={() => setEditForm(f => ({ ...f, isActive: !f.isActive }))}
-                        className={`w-8 h-4 rounded-full relative transition-colors ${editForm.isActive ? 'bg-[#D4AF37]' : 'bg-white/10'}`}>
+                        className={`w-8 h-4 rounded-full relative transition-colors ${editForm.isActive ? 'bg-(--brand-gold)' : 'bg-(--active-overlay)'}`}>
                         <span className={`block w-3 h-3 rounded-full bg-[var(--bg-base)] absolute top-0.5 transition-transform ${editForm.isActive ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </button>
                     </td>
                     <td className="px-3 py-2">
                       <input type="number" min="0" value={editForm.displayOrder ?? ''}
                         onChange={e => setEditForm(f => ({ ...f, displayOrder: Number(e.target.value) }))}
-                        className="w-14 bg-black/40 border border-white/20 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-[#D4AF37]" />
+                        className="w-14 bg-(--bg-input) border border-(--border-strong) rounded-lg px-2 py-1 text-(--text-primary) text-xs focus:outline-none focus:border-[#D4AF37]" />
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex gap-1.5">
@@ -892,7 +892,7 @@ function GradeScaleTab() {
                           <CheckCheck className="w-3 h-3" />
                         </button>
                         <button onClick={cancelEdit}
-                          className="p-1 bg-white/5 border border-white/10 rounded-lg text-white/40 hover:text-white transition-colors">
+                          className="p-1 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-white/40 hover:text-(--text-primary) transition-colors">
                           <XIcon className="w-3 h-3" />
                         </button>
                       </div>
@@ -902,7 +902,7 @@ function GradeScaleTab() {
                   // Read row
                   <>
                     <td className="px-3 py-2.5 font-mono font-bold text-[#D4AF37]">{entry.letterGrade}</td>
-                    <td className="px-3 py-2.5 font-mono font-semibold text-white">{entry.gradePoints.toFixed(2)}</td>
+                    <td className="px-3 py-2.5 font-mono font-semibold text-(--text-primary)">{entry.gradePoints.toFixed(2)}</td>
                     <td className="px-3 py-2.5 text-white/60">{entry.description ?? '—'}</td>
                     <td className="px-3 py-2.5">
                       <span className={`font-mono text-[10px] font-bold ${entry.isPassing ? 'text-green-400' : 'text-red-400'}`}>
@@ -918,11 +918,11 @@ function GradeScaleTab() {
                     <td className="px-3 py-2.5">
                       <div className="flex gap-1.5">
                         <button onClick={() => startEdit(entry)}
-                          className="p-1 bg-white/5 border border-white/10 rounded-lg text-white/40 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-colors">
+                          className="p-1 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-white/40 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-colors">
                           <Pencil className="w-3 h-3" />
                         </button>
                         <button onClick={() => handleDelete(entry.id)} disabled={deleting === entry.id}
-                          className="p-1 bg-white/5 border border-white/10 rounded-lg text-white/40 hover:text-red-400 hover:border-red-500/30 transition-colors">
+                          className="p-1 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-white/40 hover:text-red-400 hover:border-red-500/30 transition-colors">
                           <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
@@ -1016,9 +1016,9 @@ function GradePortalTab() {
     <div className="space-y-6 font-sans">
       {/* Master Toggle Card */}
       <div className={`${cardCls} border ${isOpen ? 'border-emerald-500/30' : 'border-amber-500/30'}`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-(--border-default) pb-4">
           <div>
-            <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="font-serif text-lg font-bold text-(--text-primary) flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-[#D4AF37]" /> Student Grade Portal Master Control
             </h3>
             <p className="text-xs text-white/50 mt-0.5">
@@ -1047,7 +1047,7 @@ function GradePortalTab() {
           </div>
         )}
 
-        <div className="p-4 rounded-xl bg-black/40 border border-white/5 space-y-3">
+        <div className="p-4 rounded-xl bg-(--bg-input) border border-(--border-subtle) space-y-3">
           <p className="text-xs text-zinc-300 leading-relaxed">
             {isOpen ? (
               <span className="text-emerald-300">
@@ -1060,7 +1060,7 @@ function GradePortalTab() {
             )}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-white/5 text-[11px] font-mono text-white/40">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-(--border-subtle) text-[11px] font-mono text-white/40">
             <div>
               {isOpen ? (
                 <span>Opened At: {status?.openedAt ? new Date(status.openedAt).toLocaleString() : 'System default'}</span>
@@ -1083,9 +1083,9 @@ function GradePortalTab() {
 
       {/* Submitted Grades Awaiting Publication Card */}
       <div className={cardCls}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-(--border-default) pb-4">
           <div>
-            <h3 className="font-serif text-base font-bold text-white flex items-center gap-2">
+            <h3 className="font-serif text-base font-bold text-(--text-primary) flex items-center gap-2">
               <CheckCheck className="w-5 h-5 text-[#D4AF37]" /> Submitted Grades Awaiting Publication
             </h3>
             <p className="text-xs text-white/50 mt-0.5">
@@ -1098,13 +1098,13 @@ function GradePortalTab() {
         </div>
 
         {submittedList.length === 0 ? (
-          <div className="p-8 text-center rounded-xl bg-black/20 border border-white/5 text-xs text-zinc-400">
+          <div className="p-8 text-center rounded-xl bg-(--bg-input) border border-(--border-subtle) text-xs text-zinc-400">
             No course grades are currently awaiting Registrar publication. All submitted courses have been processed or teachers have not yet submitted.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs font-sans">
-              <thead className="bg-black/30 border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <thead className="bg-(--bg-input) border-b border-(--border-default) text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                 <tr>
                   <th className="px-3.5 py-2.5 text-left">Course</th>
                   <th className="px-2 py-2.5 text-center">Section</th>
@@ -1115,10 +1115,10 @@ function GradePortalTab() {
                   <th className="px-3 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-(--border-subtle)">
                 {submittedList.map((item) => (
-                  <tr key={item.id} className="hover:bg-white/5 transition-colors">
-                    <td className="px-3.5 py-3 font-semibold text-white">
+                  <tr key={item.id} className="hover:bg-(--hover-overlay) transition-colors">
+                    <td className="px-3.5 py-3 font-semibold text-(--text-primary)">
                       <div>{item.course.code}</div>
                       <div className="text-[11px] text-zinc-400 font-normal truncate max-w-xs">{item.course.name}</div>
                     </td>

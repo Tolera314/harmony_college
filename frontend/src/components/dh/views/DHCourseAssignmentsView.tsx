@@ -33,7 +33,7 @@ const InstructorOption: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className={`w-full text-left px-4 py-3 rounded-xl border transition-all flex items-start justify-between gap-3 ${
+    className={`w-full text-left px-4 py-3 rounded-lg border transition-all flex items-start justify-between gap-3 ${
       selected
         ? 'border-(--brand-gold) bg-(--accent-gold-subtle)'
         : 'border-(--border-subtle) bg-(--bg-modal) hover:bg-(--hover-overlay) hover:border-(--border-default)'
@@ -107,7 +107,7 @@ const AssignPanel: React.FC<AssignPanelProps> = ({
         </div>
         <button
           onClick={onClose}
-          className="p-2 rounded-xl hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"
+          className="p-2 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

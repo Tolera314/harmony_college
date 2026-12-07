@@ -128,7 +128,7 @@ export const AdminAdmissionsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
       <div className="flex gap-2 flex-wrap">
         <button
           onClick={() => { setStatusFilter(''); setPage(1); }}
-          className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${
+          className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${
             statusFilter === '' ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'
           }`}
         >
@@ -138,7 +138,7 @@ export const AdminAdmissionsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
           <button
             key={s}
             onClick={() => { setStatusFilter(s); setPage(1); }}
-            className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${
+            className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${
               statusFilter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'
             }`}
           >

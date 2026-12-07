@@ -267,7 +267,7 @@ export const MyCoursesView: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="relative px-4 py-3 font-sans text-sm font-semibold transition-colors flex items-center gap-2"
+              className="relative px-4 py-2.5 font-sans text-sm font-semibold transition-colors flex items-center gap-2"
               style={{
                 color: isActive ? 'var(--brand-gold)' : 'var(--text-muted)',
               }}

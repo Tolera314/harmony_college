@@ -239,7 +239,7 @@ export function RegistrarOnboardingsView() {
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono"
                           style={{
                             backgroundColor: r.programType === 'TVET' ? 'rgba(96,165,250,0.12)' : 'rgba(233,195,73,0.12)',
-                            color: r.programType === 'TVET' ? '#60a5fa' : 'var(--brand-gold)',
+                            color: r.programType === 'TVET' ? 'var(--status-info)' : 'var(--brand-gold)',
                             border: `1px solid ${r.programType === 'TVET' ? 'rgba(96,165,250,0.3)' : 'var(--accent-gold-border)'}`,
                           }}>
                           {r.programType}
@@ -280,7 +280,7 @@ export function RegistrarOnboardingsView() {
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                         style={{
                           background: canNotify ? 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))' : 'var(--hover-overlay)',
-                          color: canNotify ? 'var(--bg-base)' : 'var(--text-faint)',
+                          color: canNotify ? 'var(--text-inverse)' : 'var(--text-faint)',
                           border: canNotify ? 'none' : '1px solid var(--border-subtle)',
                         }}
                         title={!canNotify ? 'Student was recently notified. Wait 24 hours.' : 'Send payment reminder notification'}

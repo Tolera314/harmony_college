@@ -22,14 +22,14 @@ import { SignJWT, jwtVerify } from 'jose';
 function getGoogleConfig() {
   const clientId = process.env.GOOGLE_CLIENT_ID ?? '';
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET ?? '';
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI ?? 'http://localhost:3000/api/auth/oauth/google/callback';
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI ?? 'http://localhost:3001/api/auth/oauth/google/callback';
   return { clientId, clientSecret, redirectUri };
 }
 
 function getFacebookConfig() {
   const appId       = process.env.FACEBOOK_APP_ID       ?? '';
   const appSecret   = process.env.FACEBOOK_APP_SECRET   ?? '';
-  const redirectUri = process.env.FACEBOOK_REDIRECT_URI ?? 'http://localhost:3000/api/auth/oauth/facebook/callback';
+  const redirectUri = process.env.FACEBOOK_REDIRECT_URI ?? 'http://localhost:3001/api/auth/oauth/facebook/callback';
   return { appId, appSecret, redirectUri };
 }
 

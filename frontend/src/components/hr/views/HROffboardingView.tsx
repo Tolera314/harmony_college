@@ -189,7 +189,7 @@ const InitiateOffboardingView: React.FC<InitiateOffboardingViewProps> = ({ onBac
                 const isSelected = selectedEmp?.id === emp.id;
                 return (
                   <button key={emp.id} onClick={() => setSelectedEmp(isSelected ? null : emp)}
-                    className={`w-full text-left p-3.5 rounded-xl border flex items-center gap-3 transition-all ${
+                    className={`w-full text-left p-3.5 rounded-lg border flex items-center gap-3 transition-all ${
                       isSelected
                         ? 'bg-(--accent-gold-subtle) border-(--brand-gold)'
                         : 'bg-(--hover-overlay) border-(--border-default) hover:border-(--border-strong)'

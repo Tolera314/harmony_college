@@ -1379,7 +1379,7 @@ router.post('/forgot-password/phone-otp', async (req: Request, res: Response): P
 
 /** GET /api/auth/oauth/google — Redirects browser to Google authorization screen */
 router.get('/oauth/google', (req: Request, res: Response): void => {
-  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3001';
   if (!process.env.GOOGLE_CLIENT_ID) {
     res.redirect(`${FRONTEND_URL}/signin?error=${encodeURIComponent('Google sign-in is not configured yet. Please set GOOGLE_CLIENT_ID in backend/.env')}`);
     return;
@@ -1397,7 +1397,7 @@ router.get('/oauth/google', (req: Request, res: Response): void => {
 
 /** GET /api/auth/oauth/google/callback — OAuth authorization-code callback for Google */
 router.get('/oauth/google/callback', async (req: Request, res: Response): Promise<void> => {
-  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3001';
   const { code, state, error: providerError } = req.query;
   const savedState = req.cookies?.oauth_state;
   const savedVerifier = req.cookies?.oauth_verifier;
@@ -1484,7 +1484,7 @@ router.get('/oauth/google/callback', async (req: Request, res: Response): Promis
 
 /** GET /api/auth/oauth/facebook — Redirects browser to Facebook authorization screen */
 router.get('/oauth/facebook', (req: Request, res: Response): void => {
-  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+  const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3001';
   if (!process.env.FACEBOOK_APP_ID) {
     res.redirect(`${FRONTEND_URL}/signin?error=${encodeURIComponent('Facebook sign-in is not configured yet. Please set FACEBOOK_APP_ID in backend/.env')}`);
     return;
@@ -1502,7 +1502,7 @@ router.get('/oauth/facebook', (req: Request, res: Response): void => {
 
 /** GET /api/auth/oauth/facebook/callback — OAuth authorization-code callback for Facebook */
 router.get('/oauth/facebook/callback', async (req: Request, res: Response): Promise<void> => {
-  const FRONTEND_URL  = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+  const FRONTEND_URL  = process.env.FRONTEND_URL ?? 'http://localhost:3001';
   const { code, state, error: providerError } = req.query;
   const savedState    = req.cookies?.oauth_state;
   const savedVerifier = req.cookies?.oauth_verifier;

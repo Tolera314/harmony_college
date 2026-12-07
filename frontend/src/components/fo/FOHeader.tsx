@@ -23,9 +23,10 @@ interface FOHeaderProps {
 
 const tabLabels: Record<FONavTab, string> = {
   overview:            'Dashboard Overview',
-  tuition_setup:       'Monthly Fee Setup',
+  tuition_setup:       'Student Fees',
   payment_submissions: 'Payment Submissions',
   registration_payments: 'Reg. Fee Verification',
+  payment_accounts: 'Payment Accounts',
   outstanding:         'Student Payments',
   staff_payments:      'Staff Payments',
   reports:             'Financial Reports',
@@ -59,23 +60,23 @@ export const FOHeader: React.FC<FOHeaderProps> = ({
           {onMobileMenuToggle && (
             <button
               onClick={onMobileMenuToggle}
-              className="p-2 md:hidden bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-primary) hover:text-[#E9C349] transition-colors"
+              className="inline-flex lg:hidden items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-primary) hover:text-(--brand-gold) transition-colors cursor-pointer"
               aria-label="Toggle Navigation Menu"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
           )}
 
           <button
             onClick={() => setActiveTab('overview')}
-            className="font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity"
+            className="whitespace-nowrap lg:hidden font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity"
             style={{ color: 'var(--text-primary)' }}
           >
             Harmony <span className="text-(--brand-gold)">Finance</span>
           </button>
-          <div className="hidden sm:block h-4 w-px bg-(--active-overlay) mx-1" />
+          <div className="hidden sm:block lg:hidden h-4 w-px bg-(--active-overlay) mx-1" />
           <nav className="hidden sm:flex items-center gap-1.5 text-xs lg:text-sm " style={{ color: "var(--text-muted)" }} aria-label="Breadcrumb">
-            <button onClick={() => setActiveTab('overview')} className="hover:text-[--brand-gold] transition-colors font-medium">
+            <button onClick={() => setActiveTab('overview')} className="hover:text-(--brand-gold) transition-colors font-medium">
               Portal
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-(--text-faint)" />

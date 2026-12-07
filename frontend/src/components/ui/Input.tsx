@@ -39,7 +39,7 @@ export const Input: React.FC<InputProps> = ({
           {label}
           {required && (
             <span
-              className="ml-1 text-[--status-danger]"
+              className="ml-1 text-(--status-danger)"
               aria-hidden="true"
               title="Required"
             >
@@ -64,7 +64,7 @@ export const Input: React.FC<InputProps> = ({
           aria-required={required}
           className={`ds-input w-full py-3 rounded-xl border focus:outline-none transition-colors ${
             icon ? 'pl-10 pr-4' : 'px-4'
-          } ${error ? 'border-[--status-danger]' : ''} ${className}`}
+          } ${error ? 'border-(--status-danger)' : ''} ${className}`}
           required={required}
           {...props}
         />

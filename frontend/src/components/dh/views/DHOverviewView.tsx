@@ -72,7 +72,7 @@ export const DHOverviewView: React.FC<DHOverviewViewProps> = ({ profile, setActi
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-[11px] font-mono font-semibold text-(--brand-gold) uppercase tracking-wider">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" />
-              {dept?.name ?? 'Department Head Portal'} · Active
+              {dept?.name ?? 'Department Head'}
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-(--text-primary) leading-tight">
               Welcome back{profile ? `, ${profile.fullName.split(' ')[0] ?? profile.fullName}.` : '.'}
@@ -255,7 +255,7 @@ export const DHOverviewView: React.FC<DHOverviewViewProps> = ({ profile, setActi
                 <button
                   key={s.id}
                   onClick={() => setActiveTab('students')}
-                  className="w-full text-left flex items-center gap-3 py-3 hover:bg-(--hover-overlay) transition-colors rounded-xl px-2 group"
+                  className="w-full text-left flex items-center gap-3 py-3 hover:bg-(--hover-overlay) transition-colors rounded-lg px-2 group"
                 >
                   <div className="w-9 h-9 rounded-full bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center shrink-0">
                     <span className="font-serif font-bold text-sm text-(--brand-gold)">{s.fullName.charAt(0)}</span>
@@ -303,7 +303,7 @@ export const DHOverviewView: React.FC<DHOverviewViewProps> = ({ profile, setActi
                 <button
                   key={n.id}
                   onClick={() => setActiveTab('notifications')}
-                  className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all hover:translate-x-0.5 ${
+                  className={`w-full text-left flex items-start gap-3 p-3 rounded-lg border transition-all hover:translate-x-0.5 ${
                     n.isRead ? 'border-(--border-subtle) bg-transparent hover:bg-(--hover-overlay)' : 'border-[#E9C349]/25 bg-[#E9C349]/10 hover:bg-[#E9C349]/15'
                   }`}
                 >

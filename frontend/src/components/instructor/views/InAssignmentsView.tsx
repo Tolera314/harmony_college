@@ -540,7 +540,7 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
             <button
               type="button"
               onClick={() => setViewMode('assignments')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 viewMode === 'assignments'
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border) font-semibold'
                   : 'text-(--text-secondary) hover:text-(--text-primary) bg-(--hover-overlay)'
@@ -551,7 +551,7 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
             <button
               type="button"
               onClick={() => setViewMode('submissions')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 viewMode === 'submissions'
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border) font-semibold'
                   : 'text-(--text-secondary) hover:text-(--text-primary) bg-(--hover-overlay)'
@@ -1143,7 +1143,7 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
                     key={p.label}
                     type="button"
                     onClick={() => setForm(f => ({ ...f, dueDate: getDefaultDueDate(p.days) }))}
-                    className="px-2 py-0.5 rounded-lg text-[10px] font-mono bg-(--hover-overlay) border border-(--border-subtle) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold) transition-colors"
+                    className="px-2 py-0.5 rounded-lg text-xs font-mono bg-(--hover-overlay) border border-(--border-subtle) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold) transition-colors"
                   >
                     {p.label}
                   </button>

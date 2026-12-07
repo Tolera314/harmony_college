@@ -56,18 +56,30 @@ export default function Navbar({ onOpenSearch, onOpenApply }: NavbarProps) {
     }
   };
 
+  // At the top of the page the navbar sits over the dark hero image (in both themes),
+  // so use dark-theme text colours there. Once scrolled, it uses the normal theme colours.
+  const overHero = !isScrolled && !isMobileMenuOpen;
+  const overHeroVars = overHero
+    ? ({
+        '--text-primary': '#ffffff',
+        '--text-muted': '#9ca3af',
+        '--border-default': 'rgba(255, 255, 255, 0.1)',
+      } as React.CSSProperties)
+    : {};
+
   return (
     <nav
       role="banner"
       aria-label="Harmony College main navigation"
-      className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 border-b ${
+      className={`${overHero ? 'theme-on-dark ' : ''}fixed top-0 left-0 w-full z-40 transition-all duration-300 border-b ${
         isScrolled
-          ? 'bg-[--bg-base]/90 backdrop-blur-xl py-3 border-[--border-default] shadow-xl'
+          ? 'bg-(--bg-base)/90 backdrop-blur-xl py-3 border-(--border-default) shadow-xl'
           : 'bg-transparent py-5 border-transparent'
       }`}
       style={{
         backgroundColor: isScrolled ? undefined : 'transparent',
         borderBottomColor: isScrolled ? 'var(--border-default)' : 'transparent',
+        ...overHeroVars,
       }}
     >
       <div className="w-full px-6 sm:px-12 max-w-7xl mx-auto flex justify-between items-center">
@@ -129,7 +141,7 @@ export default function Navbar({ onOpenSearch, onOpenApply }: NavbarProps) {
             >
               <Search className="w-4 h-4" />
             </button>
-            <ThemeToggle />
+            <ThemeToggle className={overHero ? '!bg-white/10 !text-gray-300 hover:!text-white' : ''} />
             <Link
               href="/marketplace"
               className="border border-[#E9C349]/50 text-[#E9C349] px-5 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#E9C349]/10 transition-all cursor-pointer hidden lg:inline-flex items-center gap-1.5"
@@ -161,7 +173,7 @@ export default function Navbar({ onOpenSearch, onOpenApply }: NavbarProps) {
           >
             <Search className="w-4 h-4" />
           </button>
-          <ThemeToggle />
+          <ThemeToggle className={overHero ? '!bg-white/10 !text-gray-300 hover:!text-white' : ''} />
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}

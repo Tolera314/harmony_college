@@ -25,6 +25,8 @@ import aiRouter             from './routes/ai';
 import adminRouter          from './routes/admin';
 import { adminInvitationsRouter } from './routes/adminInvitations';
 import notificationsRouter  from './routes/notifications';
+import paymentAccountsRouter from './routes/paymentAccounts';
+import { foFeesRouter, studentFeesRouter } from './routes/fees';
 import { initSocket }       from './lib/socket';
 import { startContractExpiryJob } from './services/hr/hrContractExpiryJob';
 import {
@@ -36,8 +38,9 @@ import {
 import { authenticate } from './middleware/auth';
 
 const app          = express();
-const PORT         = parseInt(process.env.PORT ?? '4000', 10);
-const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+// const PORT         = parseInt(process.env.PORT ?? '4000', 10);
+const PORT = parseInt(process.env.PORT ?? '5000', 10);
+const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:3001';
 const UPLOAD_DIR   = path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads');
 
 // ── Security headers ──────────────────────────────────────────────────────────
@@ -51,6 +54,8 @@ app.use(
 // ── Core middleware ───────────────────────────────────────────────────────────
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(cookieParser());
+// Payment-account logos travel as small data URLs, so this route accepts larger bodies.
+app.use('/api/payment-accounts', express.json({ limit: '300kb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -78,6 +83,7 @@ app.use('/api/upload',             authenticate, uploadRouter);
 app.use('/api/advisor',            authenticate, advisorRouter);
 app.use('/api/chat',               chatRouter);
 app.use('/api/messages',           messagesRouter);
+app.use('/api/student/fees',       studentFeesRouter);
 app.use('/api/student',            studentRouter);
 app.use('/api/student/onboarding', studentOnboarding);
 app.use('/api/student/dashboard',  studentDashRouter);
@@ -87,7 +93,9 @@ app.use('/api/department-head',   departmentHeadRouter);
 app.use('/api/hr',                 hrRouter);
 app.use('/api/admin/invitations',  adminInvitationsRouter);
 app.use('/api/admin',              adminRouter);
+app.use('/api/finance-officer/fees', foFeesRouter);
 app.use('/api/finance-officer',    financeOfficerRouter);
+app.use('/api/payment-accounts',   paymentAccountsRouter);
 app.use('/api/staff-payments',     staffPaymentsRouter);
 app.use('/api/attendance',         attendanceRouter);
 app.use('/api/ai',                 aiRouter);
