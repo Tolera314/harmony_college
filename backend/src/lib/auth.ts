@@ -4,7 +4,7 @@
  * Provides separate signing functions for access tokens and refresh tokens,
  * plus a shared verifier.  All tokens use HS256.
  *
- * Access tokens  → short-lived (env: ACCESS_TOKEN_EXPIRES_IN, default 15m)
+ * Access tokens  → env: ACCESS_TOKEN_EXPIRES_IN, default 24h
  * Refresh tokens → long-lived  (env: REFRESH_TOKEN_EXPIRES_IN, default 30d)
  *
  * The JWT_SECRET MUST be set in the environment.  The server refuses to start
@@ -30,7 +30,7 @@ function getKey(): Uint8Array {
 // ── Token expiry (read from env, sensible defaults) ───────────────────────────
 
 function accessTokenExpiry(): string {
-  return process.env.ACCESS_TOKEN_EXPIRES_IN ?? '15m';
+  return process.env.ACCESS_TOKEN_EXPIRES_IN ?? '24h';
 }
 
 function refreshTokenExpiry(): string {

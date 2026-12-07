@@ -11,15 +11,15 @@ import {
 import { Button } from '@/src/components/ui/Button';
 import { newsData } from '@/src/data/news';
 import { schoolsData } from '@/src/data/schools';
-import type { PortalTab } from './WelcomePortalLayout';
+import { PORTAL_PAGE_CLASS, type PortalTab } from './WelcomePortalLayout';
 import type { OnboardingState } from '@/src/lib/onboardingStore';
 
 // ── Shared section wrapper ────────────────────────────────────────────────────
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-6 max-w-5xl">
+    <div className={`${PORTAL_PAGE_CLASS} space-y-6`}>
       <div>
-        <h1 className="font-serif text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h1>
+        <h1 className="font-serif text-xl sm:text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h1>
         {subtitle && <p className="text-sm font-sans mt-1" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
       </div>
       {children}
@@ -31,11 +31,11 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 export function ProgramsTab({ onNavigate }: { onNavigate: (t: PortalTab) => void }) {
   return (
     <Section title="Programs & Departments" subtitle="Explore all 16+ programs offered at Harmony College.">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {schoolsData.map((school, idx) => (
           <motion.div key={school.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.04 }}
             whileHover={{ y: -2 }}
-            className="p-5 rounded-2xl transition-all"
+            className="p-5 rounded-2xl transition-all flex flex-col"
             style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
             <div className="flex items-start gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-gold-subtle)', border: '1px solid var(--accent-gold-border)' }}>
@@ -50,7 +50,7 @@ export function ProgramsTab({ onNavigate }: { onNavigate: (t: PortalTab) => void
             <div className="flex flex-wrap gap-1.5 mb-3">
               {school.degrees.map(d => <Badge key={d.name} variant="glass" className="text-[10px]">{d.duration} · {d.level}</Badge>)}
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 mt-auto">
               <span className="text-[11px] font-mono font-bold" style={{ color: 'var(--brand-gold)' }}>ETB {school.tuitionPerCredit.toLocaleString()} / credit</span>
               <Button variant="ghost" size="xs" onClick={() => onNavigate('admission')} icon={<ArrowRight className="w-3 h-3" />}>Apply</Button>
             </div>
@@ -65,7 +65,7 @@ export function ProgramsTab({ onNavigate }: { onNavigate: (t: PortalTab) => void
 export function NewsTab() {
   return (
     <Section title="Latest News" subtitle="Stay up to date with everything happening at Harmony College.">
-      <div className="space-y-5">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {newsData.map((article, idx) => (
           <motion.div key={article.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.06 }}
             whileHover={{ y: -2 }}
@@ -101,10 +101,10 @@ const ANNOUNCEMENTS = [
 export function AnnouncementsTab() {
   return (
     <Section title="Announcements" subtitle="Official notices from the Harmony College admissions office.">
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {ANNOUNCEMENTS.map((item, idx) => (
           <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
-            className="flex items-start gap-4 p-5 rounded-2xl"
+            className="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl"
             style={{
               backgroundColor: item.type === 'urgent' ? 'var(--accent-gold-subtle)' : 'var(--bg-card)',
               border: `1px solid ${item.type === 'urgent' ? 'var(--accent-gold-border)' : 'var(--border-card)'}`,
@@ -112,7 +112,7 @@ export function AnnouncementsTab() {
             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: item.type === 'urgent' ? 'var(--brand-gold)' : 'var(--hover-overlay)' }}>
               <Megaphone className="w-4 h-4" style={{ color: item.type === 'urgent' ? 'var(--text-inverse)' : 'var(--text-muted)' }} />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <p className="text-sm font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{item.title}</p>
                 {item.type === 'urgent' && <Badge variant="gold" className="text-[10px]">Important</Badge>}
@@ -139,11 +139,11 @@ const EVENTS = [
 export function EventsTab() {
   return (
     <Section title="Events & Activities" subtitle="Important dates, campus events, and deadlines.">
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {EVENTS.map((event, idx) => (
           <motion.div key={event.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
             whileHover={{ y: -1 }}
-            className="flex items-center gap-4 p-4 rounded-2xl transition-all"
+            className="flex items-center gap-3 sm:gap-4 p-4 rounded-2xl transition-all"
             style={{ backgroundColor: 'var(--bg-card)', border: `1px solid ${event.category === 'Deadline' ? 'var(--status-danger-border)' : 'var(--border-card)'}` }}>
             <div className="w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 text-center" style={{ backgroundColor: event.category === 'Deadline' ? 'var(--status-danger-bg)' : 'var(--accent-gold-subtle)', border: '1px solid var(--accent-gold-border)' }}>
               <Calendar className="w-4 h-4 mb-0.5" style={{ color: event.category === 'Deadline' ? 'var(--status-danger)' : 'var(--brand-gold)' }} />
@@ -153,7 +153,7 @@ export function EventsTab() {
                 <p className="text-sm font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{event.title}</p>
                 <Badge variant={event.category === 'Deadline' ? 'danger' : event.category === 'Academic' ? 'info' : 'glass'} className="text-[10px]">{event.category}</Badge>
               </div>
-              <div className="flex items-center gap-3 mt-1 text-[10px] font-mono" style={{ color: 'var(--text-faint)' }}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[10px] font-mono" style={{ color: 'var(--text-faint)' }}>
                 <span>{event.date} · {event.time}</span>
                 <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{event.location}</span>
               </div>
@@ -178,15 +178,15 @@ const GALLERY_IMAGES = [
 export function GalleryTab() {
   return (
     <Section title="Campus Gallery" subtitle="A glimpse into life at Harmony College, Burayu.">
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
         {GALLERY_IMAGES.map((img, idx) => (
           <motion.div key={idx} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: idx * 0.06 }}
             whileHover={{ scale: 1.02 }}
             className="relative rounded-2xl overflow-hidden group" style={{ aspectRatio: '4/3' }}>
             <img src={img.src} alt={img.caption} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-4 group-hover:translate-y-0 transition-transform">
-              <p className="text-xs font-semibold text-(--text-primary)">{img.caption}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
+            <div className="absolute bottom-0 left-0 right-0 p-2.5 sm:p-3 sm:translate-y-4 sm:group-hover:translate-y-0 sm:opacity-0 sm:group-hover:opacity-100 transition-all">
+              <p className="text-[11px] sm:text-xs font-semibold text-white truncate">{img.caption}</p>
               <p className="text-[10px] font-mono" style={{ color: 'var(--brand-gold)' }}>{img.category}</p>
             </div>
           </motion.div>
@@ -228,6 +228,7 @@ export function AdmissionTab({ onNavigate }: { onNavigate: (t: PortalTab) => voi
 
   return (
     <Section title="Admission Guide" subtitle="Everything you need to know about joining Harmony College.">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
       {/* Process */}
       <div>
         <h2 className="font-serif text-base font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Application Process</h2>
@@ -249,7 +250,7 @@ export function AdmissionTab({ onNavigate }: { onNavigate: (t: PortalTab) => voi
       {/* Requirements */}
       <div>
         <h2 className="font-serif text-base font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Requirements</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
           {REQUIREMENTS.map((req, idx) => (
             <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
               <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--brand-gold)' }} />
@@ -259,10 +260,12 @@ export function AdmissionTab({ onNavigate }: { onNavigate: (t: PortalTab) => voi
         </div>
       </div>
 
+      </div>
+
       {/* FAQs */}
       <div>
         <h2 className="font-serif text-base font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Frequently Asked Questions</h2>
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 items-start">
           {FAQS.map((faq, idx) => (
             <div key={idx} className="rounded-2xl overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
               <button
@@ -292,9 +295,9 @@ export function AdmissionTab({ onNavigate }: { onNavigate: (t: PortalTab) => voi
             { icon: Mail, text: 'admissions@harmonycollege.edu.et' },
             { icon: Clock, text: 'Office Hours: Monday – Friday, 8:00 AM – 5:00 PM' },
           ].map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-center gap-2.5">
-              <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-gold)' }} />
-              <span style={{ color: 'var(--text-secondary)' }}>{text}</span>
+            <div key={text} className="flex items-start gap-2.5">
+              <Icon className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--brand-gold)' }} />
+              <span className="min-w-0 break-words" style={{ color: 'var(--text-secondary)' }}>{text}</span>
             </div>
           ))}
         </div>
@@ -389,7 +392,7 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
   ];
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-12 max-w-3xl">
+    <div className={PORTAL_PAGE_CLASS}>
       <div className="mb-6">
         <h1 className="font-serif text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Settings</h1>
         <p className="text-sm font-sans mt-1" style={{ color: 'var(--text-muted)' }}>Manage your profile, verification, and preferences.</p>

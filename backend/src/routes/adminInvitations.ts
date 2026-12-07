@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { AuthRequest, requireAuth, requireRole } from '../middleware/auth';
-import { Role } from '@prisma/client';
+import { Role, InvitationDeliveryMethod } from '@prisma/client';
 import {
   createStaffInvitation,
   listStaffInvitations,
@@ -43,6 +43,12 @@ const createInvitationSchema = z.object({
   // Optional legacy fields
   employeeId:        z.string().max(50).optional(),
   specialization:    z.string().max(200).optional(),
+  // EMAIL (default) sends the invitation email; LINK only returns the link to copy.
+  deliveryMethod:    z.nativeEnum(InvitationDeliveryMethod).default(InvitationDeliveryMethod.EMAIL),
+});
+
+const regenerateSchema = z.object({
+  deliveryMethod: z.nativeEnum(InvitationDeliveryMethod).default(InvitationDeliveryMethod.EMAIL),
 });
 
 // POST /api/admin/invitations
@@ -58,18 +64,22 @@ adminInvitationsRouter.post('/', async (req: AuthRequest, res) => {
       return;
     }
 
+    const { deliveryMethod, ...input } = parsed.data;
     const result = await createStaffInvitation(
-      parsed.data,
+      input,
       req.user!.userId,
       req.user!.role,
-      ip(req)
+      ip(req),
+      deliveryMethod,
     );
 
     const emailWarning = result.emailResult && !result.emailResult.success ? result.emailResult.error : undefined;
 
     res.status(201).json({
       success: true,
-      message: emailWarning
+      message: deliveryMethod === InvitationDeliveryMethod.LINK
+        ? `Invitation link created for ${result.invitation.email}`
+        : emailWarning
         ? `Invitation created for ${result.invitation.email}. (Email provider note: ${emailWarning})`
         : `Invitation successfully sent to ${result.invitation.email}`,
       invitation: result.invitation,
@@ -110,18 +120,27 @@ adminInvitationsRouter.get('/', async (req: AuthRequest, res) => {
 adminInvitationsRouter.post('/:id/resend', async (req: AuthRequest, res) => {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const parsed = regenerateSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'deliveryMethod must be EMAIL or LINK' });
+      return;
+    }
+    const { deliveryMethod } = parsed.data;
     const result = await resendStaffInvitation(
       id,
       req.user!.userId,
       req.user!.role,
-      ip(req)
+      ip(req),
+      deliveryMethod,
     );
 
     const emailWarning = result.emailResult && !result.emailResult.success ? result.emailResult.error : undefined;
 
     res.json({
       success: true,
-      message: emailWarning
+      message: deliveryMethod === InvitationDeliveryMethod.LINK
+        ? `New invitation link generated for ${result.invitation.email}. The previous link no longer works.`
+        : emailWarning
         ? `Invitation resent for ${result.invitation.email}. (Email provider note: ${emailWarning})`
         : `Invitation successfully resent to ${result.invitation.email}`,
       invitation: result.invitation,

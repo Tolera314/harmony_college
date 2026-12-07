@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
+import { InvitationEmailVerificationCard } from '@/src/components/onboarding/InvitationEmailVerificationCard';
 import { GraduationCap, CheckCircle2, AlertCircle, Lock, Eye, EyeOff, Building2, User, Mail, ShieldAlert, ArrowRight, Clock } from 'lucide-react';
 
 interface InvitationValidation {
@@ -41,6 +42,7 @@ function AcceptInvitationContent() {
   const [errorMsg, setErrorMsg]     = useState('');
   const [success, setSuccess]       = useState(false);
   const [redirectUrl, setRedirectUrl] = useState('');
+  const [pendingVerification, setPendingVerification] = useState<{ userId: string; email: string } | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -97,6 +99,12 @@ function AcceptInvitationContent() {
         throw new Error(data.error ?? 'Failed to complete account registration.');
       }
 
+      // Invitations shared as a copied link must verify the assigned email first.
+      if (data.requiresEmailVerification) {
+        setPendingVerification({ userId: data.user.id, email: data.user.email });
+        return;
+      }
+
       setSuccess(true);
       setRedirectUrl(data.redirectUrl ?? '/signin');
 
@@ -120,6 +128,10 @@ function AcceptInvitationContent() {
         </div>
       </div>
     );
+  }
+
+  if (pendingVerification) {
+    return <InvitationEmailVerificationCard userId={pendingVerification.userId} email={pendingVerification.email} />;
   }
 
   if (success) {
@@ -152,7 +164,7 @@ function AcceptInvitationContent() {
 
     if (reason === 'EXPIRED') {
       title = 'Invitation Expired';
-      description = `The invitation for ${invState?.email ?? 'this account'} has expired (valid for 48 hours). Please request a new invitation from your administrator.`;
+      description = `The invitation for ${invState?.email ?? 'this account'} has expired. Please request a new invitation from your administrator.`;
     } else if (reason === 'REVOKED') {
       title = 'Invitation Revoked';
       description = 'This invitation has been revoked by an administrator. Please contact your department or administrator.';

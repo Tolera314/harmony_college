@@ -47,7 +47,7 @@
 import { Router, Response } from 'express';
 import { z } from 'zod';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
-import { Role } from '@prisma/client';
+import { Role, InvitationDeliveryMethod } from '@prisma/client';
 import * as dashboard     from '../services/hr/hrDashboardService';
 import * as employees     from '../services/hr/hrEmployeeService';
 import * as leave         from '../services/hr/hrLeaveService';
@@ -251,13 +251,22 @@ router.delete('/employees/:id', async (req: AuthRequest, res) => {
   } catch (e) { fail(res, e, 400); }
 });
 
+/** EMAIL unless the caller explicitly asks for LINK delivery. */
+function parseDeliveryMethod(value: unknown): InvitationDeliveryMethod {
+  return value === InvitationDeliveryMethod.LINK ? InvitationDeliveryMethod.LINK : InvitationDeliveryMethod.EMAIL;
+}
+
 router.post('/employees/:id/invite', async (req: AuthRequest, res) => {
   try {
     const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ?? req.socket.remoteAddress ?? null;
-    const result = await employees.inviteEmployee(pid(req), req.user!.userId, ip);
+    const deliveryMethod = parseDeliveryMethod(req.body?.deliveryMethod);
+    const result = await employees.inviteEmployee(pid(req), req.user!.userId, ip, deliveryMethod);
     res.status(200).json({
       success:      true,
-      message:      result.emailWarning
+      deliveryMethod,
+      message:      deliveryMethod === InvitationDeliveryMethod.LINK
+        ? `Invitation link created for ${result.email}`
+        : result.emailWarning
         ? `Invitation created for ${result.email}. (Email provider note: ${result.emailWarning})`
         : `Activation invitation sent to ${result.email}`,
       email:        result.email,
@@ -270,16 +279,31 @@ router.post('/employees/:id/invite', async (req: AuthRequest, res) => {
 
 router.post('/employees/:id/resend-invite', async (req: AuthRequest, res) => {
   try {
-    const result = await employees.resendEmployeeInvite(pid(req), req.user!.userId);
+    const deliveryMethod = parseDeliveryMethod(req.body?.deliveryMethod);
+    const result = await employees.resendEmployeeInvite(pid(req), req.user!.userId, deliveryMethod);
     res.status(200).json({
       success:      true,
-      message:      result.emailWarning
+      deliveryMethod,
+      message:      deliveryMethod === InvitationDeliveryMethod.LINK
+        ? `New invitation link generated for ${result.email}. The previous link no longer works.`
+        : result.emailWarning
         ? `Invitation resent for ${result.email}. (Email provider note: ${result.emailWarning})`
         : `Activation invitation resent to ${result.email}`,
       email:        result.email,
       activationLink: result.activationLink,
       expiresInHours: result.expiresInHours,
       emailWarning: result.emailWarning ?? null,
+    });
+  } catch (e) { fail(res, e, 400); }
+});
+
+router.post('/employees/:id/revoke-invite', async (req: AuthRequest, res) => {
+  try {
+    const result = await employees.revokeEmployeeInvite(pid(req), req.user!.userId);
+    res.status(200).json({
+      success: true,
+      message: `Pending invitation for ${result.email} has been revoked`,
+      email:   result.email,
     });
   } catch (e) { fail(res, e, 400); }
 });
@@ -315,6 +339,7 @@ router.post('/invitations', async (req: AuthRequest, res) => {
       emergencyRelation: z.string().max(50).optional(),
       employeeId:        z.string().max(50).optional(),
       specialization:    z.string().max(200).optional(),
+      deliveryMethod:    z.nativeEnum(InvitationDeliveryMethod).default(InvitationDeliveryMethod.EMAIL),
     });
 
     const parsed = schema.safeParse(req.body);
@@ -342,11 +367,13 @@ router.post('/invitations', async (req: AuthRequest, res) => {
     // validateRolePermission (since HR is an authorised staff manager).
     const callerRole = Role.ADMIN;
 
+    const { deliveryMethod, ...input } = parsed.data;
     const result = await createStaffInvitation(
-      parsed.data as any,
+      input as any,
       req.user!.userId,
       callerRole,
       ipAddr,
+      deliveryMethod,
     );
 
     const emailWarning = result.emailResult && !result.emailResult.success
@@ -355,7 +382,9 @@ router.post('/invitations', async (req: AuthRequest, res) => {
 
     res.status(201).json({
       success: true,
-      message: emailWarning
+      message: deliveryMethod === InvitationDeliveryMethod.LINK
+        ? `Invitation link created for ${result.invitation.email}`
+        : emailWarning
         ? `Invitation created for ${result.invitation.email}. (Email note: ${emailWarning})`
         : `Invitation successfully sent to ${result.invitation.email}`,
       invitation: result.invitation,

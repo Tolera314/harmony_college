@@ -6,6 +6,8 @@ import { Search, Bell, ChevronRight, Command, X, Menu, Settings, LogOut, ArrowLe
 import { motion, AnimatePresence } from 'motion/react';
 import { Badge } from '../ui/Badge';
 import ThemeToggle from '../ThemeToggle';
+import { RoleSwitcher } from '../ui/RoleSwitcher';
+import type { SwitchableRole } from '@/src/hooks/useRoleSwitch';
 
 interface DHHeaderProps {
   activeTab: DHNavTab;
@@ -21,7 +23,9 @@ interface DHHeaderProps {
   /** Roles the current user is authorized for (multi-role support) */
   availableRoles?: string[];
   /** Called when the user wants to switch to a different role portal */
-  onSwitchRole?: (role: string) => void;
+  onSwitchRole?: (role: SwitchableRole) => void;
+  /** Role currently being switched to (shows a spinner on the switcher) */
+  switchingRole?: SwitchableRole | null;
 }
 
 const tabLabels: Record<DHNavTab, string> = {
@@ -34,6 +38,7 @@ const tabLabels: Record<DHNavTab, string> = {
   course_assignments:   'Course Assignments',
   academic_performance: 'Academic Performance',
   academic_monitoring:  'Academic Monitoring',
+  attendance:           'Attendance',
   reports:              'Department Reports',
   notifications:        'Notification Center',
   audit_log:            'Audit Log',
@@ -42,7 +47,7 @@ const tabLabels: Record<DHNavTab, string> = {
 };
 
 export const DHHeader: React.FC<DHHeaderProps> = ({
-  activeTab, setActiveTab, profile, notifications, unreadCount, onMarkRead, onOpenSearch, semesterLabel, onMobileMenuToggle, onLogout, availableRoles, onSwitchRole,
+  activeTab, setActiveTab, profile, notifications, unreadCount, onMarkRead, onOpenSearch, semesterLabel, onMobileMenuToggle, onLogout, availableRoles, onSwitchRole, switchingRole,
 }) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -161,6 +166,12 @@ export const DHHeader: React.FC<DHHeaderProps> = ({
 
           {/* Theme Toggle */}
           <ThemeToggle />
+
+          {/* Role Switcher — HOD ⇄ Instructor for users holding both roles */}
+          {availableRoles && onSwitchRole && (
+            <RoleSwitcher current="DEPARTMENT_HEAD" roles={availableRoles} switching={switchingRole ?? null}
+              onSwitch={r => onSwitchRole(r)} />
+          )}
 
           {/* Avatar & Profile Menu */}
           <div className="relative">

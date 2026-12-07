@@ -2,11 +2,27 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma';
 import { getEmailProvider } from '../lib/providers';
-import { Role, AccountStatus, AuditAction, StaffInvitation } from '@prisma/client';
+import { Role, AccountStatus, AuditAction, StaffInvitation, InvitationDeliveryMethod } from '@prisma/client';
 import { STAFF_ROLES } from '../types/auth';
+import { sendVerificationCode } from './verification';
 
 const PASSWORD_BCRYPT_ROUNDS = 12;
-export const INVITATION_LIFETIME_HOURS = 48;
+const DEFAULT_INVITATION_LIFETIME_HOURS = 48;
+
+/**
+ * Invitation lifetime in hours. Configurable via STAFF_INVITATION_EXPIRY_HOURS;
+ * falls back to 48h when unset or invalid. Read on every call so a config
+ * change applies to the next invitation without code changes.
+ */
+export function getInvitationLifetimeHours(): number {
+  const configured = Number(process.env.STAFF_INVITATION_EXPIRY_HOURS);
+  return Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_INVITATION_LIFETIME_HOURS;
+}
+
+/** @deprecated Snapshot taken at startup — prefer getInvitationLifetimeHours(). */
+export const INVITATION_LIFETIME_HOURS = getInvitationLifetimeHours();
+
+export { InvitationDeliveryMethod };
 
 export interface CreateInvitationInput {
   employeeCode?:     string;
@@ -46,6 +62,43 @@ function hashToken(rawToken: string): string {
 
 function getAppBaseUrl(): string {
   return process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001';
+}
+
+/**
+ * Issues a fresh single-use invitation token. Only the SHA-256 hash is stored;
+ * the raw token exists solely inside the link handed back to the inviter.
+ */
+export function issueInvitationToken() {
+  const rawToken      = crypto.randomBytes(32).toString('hex');
+  const lifetimeHours = getInvitationLifetimeHours();
+  return {
+    rawToken,
+    tokenHash: hashToken(rawToken),
+    expiresAt: new Date(Date.now() + lifetimeHours * 3600 * 1000),
+    lifetimeHours,
+  };
+}
+
+export function buildInvitationLink(rawToken: string, path = '/accept-invitation'): string {
+  return `${getAppBaseUrl()}${path}?token=${rawToken}`;
+}
+
+/**
+ * Emails the invitation for EMAIL delivery; LINK delivery sends nothing
+ * (the inviter copies the link) and returns null.
+ */
+async function deliverInvitation(
+  deliveryMethod: InvitationDeliveryMethod,
+  email: string,
+  details: { fullName: string; role: Role; departmentName: string; invitationLink: string; expiresInHours: number },
+) {
+  if (deliveryMethod === InvitationDeliveryMethod.LINK) return null;
+  return getEmailProvider().sendStaffInvitationEmail(email, details);
+}
+
+function mailerLogLine(emailRes: { success: boolean; error?: string } | null): string {
+  if (!emailRes) return 'SKIPPED (link copied by inviter)';
+  return emailRes.success ? 'SENT SUCCESSFUL' : 'WARNING: ' + emailRes.error;
 }
 
 async function writeAuditLog(
@@ -111,7 +164,8 @@ export async function createStaffInvitation(
   input: CreateInvitationInput,
   callerId: string,
   callerRole: Role,
-  ipAddress: string | null = null
+  ipAddress: string | null = null,
+  deliveryMethod: InvitationDeliveryMethod = InvitationDeliveryMethod.EMAIL,
 ) {
   // 1. Authorize role permission
   validateRolePermission(callerRole, input.role);
@@ -168,9 +222,7 @@ export async function createStaffInvitation(
   });
 
   // 6. Generate cryptographically random token & hash
-  const rawToken = crypto.randomBytes(32).toString('hex');
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + INVITATION_LIFETIME_HOURS * 3600 * 1000);
+  const { rawToken, tokenHash, expiresAt, lifetimeHours } = issueInvitationToken();
 
   // 7. Store invitation record
   const invitation = await prisma.staffInvitation.create({
@@ -183,6 +235,7 @@ export async function createStaffInvitation(
       employeeId:      input.employeeCode?.trim() || null,  // Store the employee code if provided
       phone:           input.phone.trim(),
       specialization:  input.specialization?.trim() ?? null,
+      deliveryMethod,
       tokenHash,
       expiresAt,
       invitedByUserId: callerId,
@@ -193,14 +246,14 @@ export async function createStaffInvitation(
     },
   });
 
-  // 8. Construct link & send email
-  const invitationLink = `${getAppBaseUrl()}/accept-invitation?token=${rawToken}`;
-  const emailRes = await getEmailProvider().sendStaffInvitationEmail(normalizedEmail, {
+  // 8. Construct link & deliver (email only for EMAIL delivery)
+  const invitationLink = buildInvitationLink(rawToken);
+  const emailRes = await deliverInvitation(deliveryMethod, normalizedEmail, {
     fullName:       invitation.fullName,
     role:           invitation.role,
     departmentName: resolvedDeptName,
     invitationLink,
-    expiresInHours: INVITATION_LIFETIME_HOURS,
+    expiresInHours: lifetimeHours,
   });
 
   console.log(`
@@ -211,11 +264,11 @@ export async function createStaffInvitation(
 │ Role:      ${invitation.role}
 │ Department:${resolvedDeptName}
 │ Link:      ${invitationLink}
-│ Mailer:    ${emailRes.success ? 'SENT SUCCESSFUL' : 'WARNING: ' + emailRes.error}
+│ Mailer:    ${mailerLogLine(emailRes)}
 └─────────────────────────────────────────────────────────────────────────────┘
 `);
 
-  if (!emailRes.success) {
+  if (emailRes && !emailRes.success) {
     console.warn(`[StaffInvitation] Email provider warning for ${normalizedEmail}: ${emailRes.error}`);
   }
 
@@ -225,6 +278,7 @@ export async function createStaffInvitation(
     invitedEmail: normalizedEmail,
     assignedRole: invitation.role,
     departmentId: resolvedDeptId,
+    deliveryMethod,
   });
 
   // 10. Automatically create or update HREmployee record so the invited staff member appears in HR directory
@@ -390,6 +444,7 @@ export async function validateInvitationToken(rawToken: string) {
     departmentName: inv.department?.name ?? null,
     departmentCode: inv.department?.code ?? null,
     expiresAt:      inv.expiresAt,
+    deliveryMethod: inv.deliveryMethod,
   };
 }
 
@@ -414,7 +469,7 @@ export async function acceptStaffInvitation(
 
   const tokenHash = hashToken(rawToken);
 
-  return prisma.$transaction(async (tx) => {
+  const user = await prisma.$transaction(async (tx) => {
     // 1. Lock and load invitation
     const inv = await tx.staffInvitation.findUnique({
       where: { tokenHash },
@@ -449,6 +504,10 @@ export async function acceptStaffInvitation(
     // 3. Hash password securely
     const passwordHash = await bcrypt.hash(password, PASSWORD_BCRYPT_ROUNDS);
 
+    // A copied link proves possession of the link, not of the mailbox, so
+    // LINK invitees must still verify their assigned email before signing in.
+    const requiresEmailVerification = inv.deliveryMethod === InvitationDeliveryMethod.LINK;
+
     // 4. Create User
     const user = await tx.user.create({
       data: {
@@ -457,8 +516,8 @@ export async function acceptStaffInvitation(
         phone:               inv.phone ?? null,
         passwordHash,
         role:                inv.role,
-        status:              AccountStatus.ACTIVE,
-        emailVerified:       true,
+        status:              requiresEmailVerification ? AccountStatus.PENDING_VERIFICATION : AccountStatus.ACTIVE,
+        emailVerified:       !requiresEmailVerification,
         phoneVerified:       !!inv.phone,
         profileCompleted:    true,
         profileCompletion:   100,
@@ -575,12 +634,34 @@ export async function acceptStaffInvitation(
         action:    AuditAction.STAFF_INVITATION_ACCEPTED,
         userId:    user.id,
         ipAddress: ipAddress ?? undefined,
-        metadata:  JSON.stringify({ invitationId: inv.id, role: user.role }),
+        metadata:  JSON.stringify({ invitationId: inv.id, role: user.role, deliveryMethod: inv.deliveryMethod }),
       },
     });
 
     return user;
   });
+
+  // Send the email verification link outside the transaction (network I/O).
+  if (user.status === AccountStatus.PENDING_VERIFICATION && !user.emailVerified) {
+    const sent = await sendVerificationCode(user.id, 'email');
+    if (!sent.ok) {
+      console.warn(`[StaffInvitation] Could not send verification email to ${user.email}: ${sent.message}`);
+    }
+  }
+
+  return user;
+}
+
+/** True when a user accepted a LINK invitation and has not yet verified their email. */
+export async function requiresInvitationEmailVerification(user: {
+  id: string; status: AccountStatus; emailVerified: boolean;
+}): Promise<boolean> {
+  if (user.emailVerified || user.status !== AccountStatus.PENDING_VERIFICATION) return false;
+  const linkInvitation = await prisma.staffInvitation.findFirst({
+    where:  { acceptedByUserId: user.id, deliveryMethod: InvitationDeliveryMethod.LINK },
+    select: { id: true },
+  });
+  return !!linkInvitation;
 }
 
 /**
@@ -656,13 +737,15 @@ export async function listStaffInvitations(params: ListInvitationsParams) {
 }
 
 /**
- * Resends a pending invitation with a new 48h token.
+ * Regenerates an invitation with a fresh token (the old link stops working).
+ * EMAIL delivery re-sends the email; LINK delivery only returns the new link.
  */
 export async function resendStaffInvitation(
   invitationId: string,
   callerId: string,
   callerRole: Role,
-  ipAddress: string | null = null
+  ipAddress: string | null = null,
+  deliveryMethod: InvitationDeliveryMethod = InvitationDeliveryMethod.EMAIL,
 ) {
   const inv = await prisma.staffInvitation.findUnique({
     where: { id: invitationId },
@@ -675,9 +758,7 @@ export async function resendStaffInvitation(
   validateRolePermission(callerRole, inv.role);
 
   // Generate new token & hash
-  const rawToken = crypto.randomBytes(32).toString('hex');
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + INVITATION_LIFETIME_HOURS * 3600 * 1000);
+  const { rawToken, tokenHash, expiresAt, lifetimeHours } = issueInvitationToken();
 
   const updated = await prisma.staffInvitation.update({
     where: { id: invitationId },
@@ -685,6 +766,7 @@ export async function resendStaffInvitation(
       tokenHash,
       expiresAt,
       revokedAt: null,
+      deliveryMethod,
     },
     include: {
       department: { select: { id: true, name: true, code: true } },
@@ -692,31 +774,32 @@ export async function resendStaffInvitation(
     },
   });
 
-  const invitationLink = `${getAppBaseUrl()}/accept-invitation?token=${rawToken}`;
+  const invitationLink = buildInvitationLink(rawToken);
   const deptDisplayName = inv.department?.name ?? 'Institutional Staff';
-  const emailRes = await getEmailProvider().sendStaffInvitationEmail(inv.email, {
+  const emailRes = await deliverInvitation(deliveryMethod, inv.email, {
     fullName:       inv.fullName,
     role:           inv.role,
     departmentName: deptDisplayName,
     invitationLink,
-    expiresInHours: INVITATION_LIFETIME_HOURS,
+    expiresInHours: lifetimeHours,
   });
 
   console.log(`
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ✉️  STAFF INVITATION RESENT (${inv.email})
+│ ✉️  STAFF INVITATION REGENERATED (${inv.email})
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ Recipient: ${inv.fullName} <${inv.email}>
 │ Role:      ${inv.role}
 │ Department:${deptDisplayName}
 │ Link:      ${invitationLink}
-│ Mailer:    ${emailRes.success ? 'SENT SUCCESSFUL' : 'WARNING: ' + emailRes.error}
+│ Mailer:    ${mailerLogLine(emailRes)}
 └─────────────────────────────────────────────────────────────────────────────┘
 `);
 
   await writeAuditLog(AuditAction.STAFF_INVITATION_RESENT, callerId, ipAddress, {
     invitationId: inv.id,
     email:        inv.email,
+    deliveryMethod,
   });
 
   return {
@@ -839,10 +922,8 @@ export async function updateStaffInvitation(
     }
   }
 
-  // Issue a fresh secure token & reset 48h timer
-  const rawToken = crypto.randomBytes(32).toString('hex');
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + INVITATION_LIFETIME_HOURS * 3600 * 1000);
+  // Issue a fresh secure token & reset the expiry timer
+  const { rawToken, tokenHash, expiresAt, lifetimeHours } = issueInvitationToken();
 
   const updated = await prisma.staffInvitation.update({
     where: { id: invitationId },
@@ -858,6 +939,7 @@ export async function updateStaffInvitation(
       tokenHash,
       expiresAt,
       revokedAt:      null,
+      deliveryMethod: InvitationDeliveryMethod.EMAIL, // edit & re-invite always emails
     },
     include: {
       department: { select: { id: true, name: true, code: true } },
@@ -865,13 +947,13 @@ export async function updateStaffInvitation(
     },
   });
 
-  const invitationLink = `${getAppBaseUrl()}/accept-invitation?token=${rawToken}`;
+  const invitationLink = buildInvitationLink(rawToken);
   const emailRes = await getEmailProvider().sendStaffInvitationEmail(updated.email, {
     fullName:       updated.fullName,
     role:           updated.role,
     departmentName: deptName,
     invitationLink,
-    expiresInHours: INVITATION_LIFETIME_HOURS,
+    expiresInHours: lifetimeHours,
   });
 
   console.log(`

@@ -1,5 +1,6 @@
 'use client';
 
+import { StudentDailyAttendance } from '@/src/components/attendance/DailyAttendanceViews';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   NavTab, StudentProfile, Course,
@@ -37,6 +38,8 @@ import {
 } from '@/src/lib/studentApi';
 import { useSocket } from '@/src/context/SocketContext';
 import { toEthiopianTimeRange } from '@/src/lib/utils';
+import { onSessionExpired } from '@/src/lib/sessionEvents';
+import { RegistrationReminderPopup } from '@/src/components/welcome/RegistrationReminderPopup';
 
 // ── Tabs that require a complete profile ──────────────────────────────────────
 const LOCKED_TABS: NavTab[] = [
@@ -170,10 +173,13 @@ export default function StudentDashboardPage() {
   const [profile, setProfile]                 = useState<StudentProfile>(EMPTY_STUDENT_PROFILE);
   const [searchQuery, setSearchQuery]         = useState('');
   const [tabLoading, setTabLoading]           = useState(false);
-  const [sessionExpired]                      = useState(false);
+  const [sessionExpired, setSessionExpired]   = useState(false);
+  // Any student API call that gets a 401 (e.g. inactivity timeout) raises the overlay.
+  useEffect(() => onSessionExpired(() => setSessionExpired(true)), []);
   const [mobileMenuOpen, setMobileMenuOpen]   = useState(false);
   const [onboardingCompletion, setOnboardingCompletion] = useState(0);
   const [applicationNumber, setApplicationNumber]       = useState('');
+  const [studentUserId, setStudentUserId]               = useState<string | null>(null);
   const { toast, show: showToast, hide: hideToast } = useToast();
 
   // ── Realtime socket ───────────────────────────────────────────────────────
@@ -227,6 +233,7 @@ export default function StudentDashboardPage() {
           }
         }
         setOnboardingCompletion(u.profileCompletion ?? 0);
+        setStudentUserId(u.id);
         setApplicationNumber(`HC-${new Date().getFullYear()}-${u.id.slice(0, 6).toUpperCase()}`);
         if (u.fullName) setProfile(p => ({ ...p, name: u.fullName, email: u.email ?? p.email }));
         loadDashboard();
@@ -412,7 +419,7 @@ export default function StudentDashboardPage() {
       case 'quizzes':
         return <StudentQuizzesView enrolledCourses={enrolledCourses} />;
       case 'attendance':
-        return <StudentAttendanceView />;
+        return <StudentDailyAttendance classSessions={<StudentAttendanceView />} />;
       case 'financials':
         return <StudentFeesView />;
       case 'notifications':
@@ -433,6 +440,15 @@ export default function StudentDashboardPage() {
   return (
     <>
       <ToastContainer variant={toast.variant} message={toast.message} visible={toast.visible} onDismiss={hideToast} />
+      {/* Registrar "Notify" reminder — forced popup until the profile is complete */}
+      {studentUserId && (
+        <RegistrationReminderPopup
+          userId={studentUserId}
+          fullName={profile.name}
+          profileCompletion={onboardingCompletion}
+          onFinish={() => handleTabChange('profile')}
+        />
+      )}
       <SessionExpiredOverlay isVisible={sessionExpired} onSignIn={() => { window.location.href = '/signin'; }} />
 
       <div className="min-h-screen flex overflow-hidden" style={{ backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>

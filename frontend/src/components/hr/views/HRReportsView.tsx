@@ -185,7 +185,7 @@ export const HRReportsView: React.FC = () => {
               <tr key={d.id} className="hover:bg-(--hover-overlay) transition-colors">
                 <td className="py-3 font-semibold text-(--text-primary)">{d.name}</td>
                 <td className="py-3 font-mono text-(--text-secondary)">{d.employeeCount}</td>
-                <td className="py-3 font-mono text-(--text-secondary)">{d.budget.toLocaleString()}</td>
+                <td className="py-3 font-mono text-(--text-secondary)">{d.budget != null ? d.budget.toLocaleString() : '—'}</td>
               </tr>
             ))}
           </tbody>

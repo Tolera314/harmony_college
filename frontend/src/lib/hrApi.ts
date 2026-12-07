@@ -6,6 +6,8 @@
 
 const BASE = '/api/hr';
 
+import type { InvitationDeliveryMethod } from './adminApi';
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -102,7 +104,7 @@ export interface HREmployeeApi {
   systemRole?: string | null;
   courseId?:   string | null;
   // Invitation status for account activation
-  invitationStatus?: 'NONE' | 'PENDING' | 'ACCEPTED' | 'EXPIRED';
+  invitationStatus?: 'NONE' | 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
   // Document URLs (sensitive — only in /full endpoint)
   faydaIdUrl?: string | null;      faydaIdFileSize?: string | null;
   certificateUrl?: string | null;  certificateFileSize?: string | null;
@@ -221,7 +223,7 @@ export interface HRDashboardData {
     pendingLeaveRequests: number; expiringContracts: number; reviewsDue: number; newHiresThisMonth: number;
   };
   currentPayroll: { id: string; month: string; year: number; stage: HRPayrollStage; totalGross: number; totalNet: number; employeeCount: number } | null;
-  departmentBreakdown: { id: string; name: string; budget: number; employeeCount: number }[];
+  departmentBreakdown: { id: string; name: string; budget: number | null; employeeCount: number }[];
   employmentTypeBreakdown: { type: HREmploymentType; count: number }[];
   statusBreakdown: { status: HREmployeeStatus; count: number }[];
   pendingLeaveRequests: HRLeaveRequestApi[];
@@ -299,11 +301,18 @@ export const hrEmployeesApi = {
   deactivate: (id: string) =>
     apiFetch<HREmployeeApi>(`/employees/${id}/deactivate`, { method: 'PATCH' }),
 
-  invite: (id: string) =>
-    apiFetch<{ success: boolean; email: string; activationLink: string; expiresInHours: number }>(`/employees/${id}/invite`, { method: 'POST' }),
+  invite: (id: string, deliveryMethod: InvitationDeliveryMethod = 'EMAIL') =>
+    apiFetch<{ success: boolean; message: string; email: string; activationLink: string; expiresInHours: number }>(`/employees/${id}/invite`, {
+      method: 'POST', body: JSON.stringify({ deliveryMethod }),
+    }),
 
-  resendInvite: (id: string) =>
-    apiFetch<{ success: boolean; email: string; activationLink: string; expiresInHours: number }>(`/employees/${id}/resend-invite`, { method: 'POST' }),
+  resendInvite: (id: string, deliveryMethod: InvitationDeliveryMethod = 'EMAIL') =>
+    apiFetch<{ success: boolean; message: string; email: string; activationLink: string; expiresInHours: number }>(`/employees/${id}/resend-invite`, {
+      method: 'POST', body: JSON.stringify({ deliveryMethod }),
+    }),
+
+  revokeInvite: (id: string) =>
+    apiFetch<{ success: boolean; message: string; email: string }>(`/employees/${id}/revoke-invite`, { method: 'POST' }),
 };
 
 // ── Leave ─────────────────────────────────────────────────────────────────────

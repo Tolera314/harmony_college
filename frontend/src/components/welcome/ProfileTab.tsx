@@ -1,5 +1,6 @@
 'use client';
 
+import { PORTAL_PAGE_CLASS } from './WelcomePortalLayout';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
@@ -102,7 +103,7 @@ export function ProfileTab({ state }: ProfileTabProps) {
   );
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-8 max-w-3xl">
+    <div className={`${PORTAL_PAGE_CLASS} space-y-6 sm:space-y-8`}>
 
       {/* Header */}
       <div>
@@ -126,7 +127,7 @@ export function ProfileTab({ state }: ProfileTabProps) {
           border: '1px solid var(--accent-gold-border)',
         }}
       >
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <div className="relative shrink-0">
             <CircularProgress value={completion} size={80} strokeWidth={6} />
             <div className="absolute inset-0 flex items-center justify-center">

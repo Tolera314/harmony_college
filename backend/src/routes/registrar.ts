@@ -3,6 +3,8 @@
  * All routes require: authenticate + requireRole([REGISTRAR, ADMIN, SUPER_ADMIN])
  */
 import { Router, Response, Request } from 'express';
+import { calculateProfileCompletion, getMissingFieldLabels } from '../services/profileCompletion';
+import { awaitingFinanceVerificationWhere } from '../services/finance/foPaymentService';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
@@ -302,14 +304,21 @@ router.get('/admissions', async (req: AuthRequest, res) => {
     const { page, limit } = pageParams(qp);
     const skip = (page - 1) * limit;
 
-    // Filter students who have payment verified by Finance Officer
-    const where: any = { paymentVerifiedByFinance: true };
+    // stage=awaiting_finance → students who paid but Finance has not verified yet
+    // (read-only for the Registrar; approval still requires Finance verification).
+    // Default → students whose payment the Finance Officer has verified.
+    const awaitingFinance = qp.stage === 'awaiting_finance';
+    const where: any = awaitingFinance
+      ? awaitingFinanceVerificationWhere()
+      : { paymentVerifiedByFinance: true };
     
     // Filter by approval status (profileCompleted in User table)
     // approved=true means User.profileCompleted=true (Registrar already approved)
     // approved=false means User.profileCompleted=false (pending Registrar approval)
     const userWhere: any = {};
-    if (qp.approved === 'true') {
+    if (awaitingFinance) {
+      userWhere.profileCompleted = false;
+    } else if (qp.approved === 'true') {
       userWhere.profileCompleted = true;
     } else if (qp.approved === 'false') {
       userWhere.profileCompleted = false;
@@ -336,7 +345,7 @@ router.get('/admissions', async (req: AuthRequest, res) => {
       prisma.studentProfile.count({ where }),
       prisma.studentProfile.findMany({
         where, skip, take: limit,
-        orderBy: { paymentVerifiedAt: 'desc' },
+        orderBy: awaitingFinance ? { createdAt: 'desc' } : { paymentVerifiedAt: 'desc' },
         select: {
           userId:                   true,
           registrationFeePaid:      true,
@@ -357,18 +366,27 @@ router.get('/admissions', async (req: AuthRequest, res) => {
           profilePictureUrl:        true,
           nationalId:               true,
           createdAt:                true,
+          // Fields needed to compute profile completion
+          nationality: true, dob: true, gender: true, city: true,
+          academicYear: true, semester: true, emergencyName: true, emergencyPhone: true,
           user: { select: { id: true, fullName: true, email: true, phone: true, createdAt: true, profileCompleted: true } },
           selectedDepartment: { select: { id: true, name: true, code: true } },
         },
       }),
     ]);
 
-    ok(res, { 
-      total, 
-      page, 
-      limit, 
-      totalPages: Math.ceil(total / limit), 
-      admissions: profiles 
+    const admissions = profiles.map(p => ({
+      ...p,
+      profileCompletion: calculateProfileCompletion(p as any),
+      missingFields:     getMissingFieldLabels(p as any),
+    }));
+
+    ok(res, {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      admissions,
     });
   } catch (e) { fail(res, e); }
 });
@@ -2778,17 +2796,22 @@ router.get('/onboardings', async (req: AuthRequest, res) => {
     } : {};
 
     const programType = qp.programType as 'TVET' | 'SHORT_PROGRAM' | undefined;
+    // Program filter: students of the selected program, plus students who have
+    // not chosen a program yet (they belong to neither, so they stay visible).
+    // Without a filter: every student not yet Finance-verified.
+    const programFilter: any = {
+      OR: [
+        { studentProfile: programType
+            ? { programType, paymentVerifiedByFinance: false }
+            : { paymentVerifiedByFinance: false } },
+        ...(programType ? [{ studentProfile: { programType: null, paymentVerifiedByFinance: false } }] : []),
+        { studentProfile: { is: null } },
+      ],
+    };
+    // AND keeps the search OR and the program OR from overwriting each other.
     const where: any = {
       role: 'STUDENT',
-      ...searchFilter,
-      ...(programType
-        ? { studentProfile: { programType, paymentVerifiedByFinance: false } }
-        : {
-            OR: [
-              { studentProfile: { paymentVerifiedByFinance: false } },
-              { studentProfile: { is: null } },
-            ],
-          }),
+      AND: [searchFilter, programFilter],
     };
 
     const [total, users] = await Promise.all([
@@ -2876,9 +2899,13 @@ router.post('/onboardings/:userId/notify', async (req: AuthRequest, res) => {
       return;
     }
 
-    // Check if already payment verified (shouldn't be in onboardings)
-    if (user.studentProfile?.paymentVerifiedByFinance) {
-      res.status(400).json({ error: 'Student already payment verified - moved to Admissions' });
+    // Onboarding students: remind them to finish registration.
+    // Finance-verified (Admissions) students: remind them only if their
+    // profile still has missing information.
+    const isVerified    = !!user.studentProfile?.paymentVerifiedByFinance;
+    const missingFields = getMissingFieldLabels(user.studentProfile as any);
+    if (isVerified && missingFields.length === 0) {
+      res.status(400).json({ error: 'This student\'s profile is already complete — nothing to remind them about.' });
       return;
     }
 
@@ -2914,8 +2941,10 @@ router.post('/onboardings/:userId/notify', async (req: AuthRequest, res) => {
     const { createNotification } = await import('../services/notificationService');
     await createNotification({
       userId,
-      title: 'Complete Registration Payment',
-      message: `The Registrar has requested that you complete your registration fee payment. Please visit your onboarding page to submit your payment receipt.`,
+      title: 'Registrar notified you to finish your profile',
+      message: isVerified
+        ? `The Registrar notified you to finish your profile. Please add the missing information: ${missingFields.join(', ')}.`
+        : `The Registrar notified you to finish your profile. Please complete your profile, select your department and pay the registration fee so your admission can be processed.`,
       type: 'REGISTRATION_REMINDER',
       actionTab: 'onboarding',
       entityType: 'StudentProfile',

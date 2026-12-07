@@ -5,19 +5,15 @@
  * Silent 401 refresh → redirect to /signin on failure.
  */
 
+import { tryRefreshSession } from './sessionRefresh';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Core fetch with silent refresh
 // ─────────────────────────────────────────────────────────────────────────────
 
-let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefresh(): Promise<boolean> {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-    .then(r => r.ok)
-    .catch(() => false)
-    .finally(() => { refreshPromise = null; });
-  return refreshPromise;
+  return tryRefreshSession(); // shared: one refresh at a time across clients and tabs
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -185,6 +181,7 @@ export interface StudentSummary {
   id: string; studentId: string; fullName: string; email: string | null;
   program: { id: string; name: string; code: string; totalCredits: number } | null;
   yearLevel: number; gpa: number; totalCredits: number; status: string;
+  programType?: 'TVET' | 'SHORT_PROGRAM'; shortProgramDuration?: string | null;
   attendanceRate: number | null; activeEnrollments: number;
   admittedAt: string | null;
 }
@@ -213,6 +210,7 @@ export interface NewAdmissionsResponse {
 
 export interface StudentDetail {
   id: string; studentId: string; yearLevel: number; gpa: number;
+  programType?: 'TVET' | 'SHORT_PROGRAM'; shortProgramDuration?: string | null;
   totalCredits: number; status: string; admittedAt: string;
   user: { fullName: string; email: string | null; phone: string | null };
   program: { id: string; name: string; code: string; totalCredits: number } | null;

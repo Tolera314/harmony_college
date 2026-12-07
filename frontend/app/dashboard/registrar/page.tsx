@@ -146,6 +146,41 @@ export default function RegistrarDashboardPage() {
   });
 
 
+  // ── Sidebar count badges, for the selected program:
+  //    • onboardings — students still onboarding (not yet Finance-verified)
+  //    • admissions  — Finance-verified students waiting for Registrar approval
+  //    Each badge uses the `total` of the same list the tab shows. Refreshed on
+  //    program switch, tab change, new notifications, tab focus, and every minute.
+  const [navCounts, setNavCounts] = useState<Partial<Record<RegistrarTab, number>>>({});
+  const refreshNavCounts = useCallback(async () => {
+    const sources: [RegistrarTab, string][] = [
+      ['onboardings', `/api/registrar/onboardings?limit=1&programType=${registrarProgramType}`],
+      ['admissions',  `/api/registrar/admissions?approved=false&limit=1&programType=${registrarProgramType}`],
+    ];
+    const results = await Promise.all(sources.map(async ([tab, url]) => {
+      try {
+        const res = await fetch(url, { credentials: 'include' });
+        if (!res.ok) return null;
+        const data = await res.json() as { total?: number };
+        return [tab, data.total ?? 0] as const;
+      } catch { return null; } // badges are best-effort
+    }));
+    setNavCounts(prev => {
+      const next = { ...prev };
+      for (const r of results) if (r) next[r[0]] = r[1];
+      return next;
+    });
+  }, [registrarProgramType]);
+
+  useEffect(() => {
+    if (!isClient) return;
+    refreshNavCounts();
+    const timer = setInterval(refreshNavCounts, 60_000);
+    const onVisible = () => { if (document.visibilityState === 'visible') refreshNavCounts(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [isClient, refreshNavCounts, activeTab, unreadCount]);
+
   // Real-time search state — debounced API query
   const [searchQuery,   setSearchQuery]  = useState('');
   const [searchResults, setSearchResults] = useState<{ id: RegistrarTab; label: string; sub?: string }[]>([]);
@@ -212,14 +247,24 @@ export default function RegistrarDashboardPage() {
     window.location.href = '/signin';
   };
 
-  const sidebarNavItems: GenericNavItem<RegistrarTab>[] = MENU_ITEMS.map(item => ({
-    id: item.id, label: item.label, icon: <item.icon className="w-5 h-5" />,
-  }));
+  const NAV_BADGE_VARIANT: Partial<Record<RegistrarTab, 'rose' | 'amber'>> = {
+    onboardings: 'amber',
+    admissions:  'rose',
+  };
+  const sidebarNavItems: GenericNavItem<RegistrarTab>[] = MENU_ITEMS.map(item => {
+    const count = navCounts[item.id] ?? 0;
+    return {
+      id: item.id, label: item.label, icon: <item.icon className="w-5 h-5" />,
+      ...(count > 0
+        ? { badge: count > 99 ? '99+' : String(count), badgeVariant: NAV_BADGE_VARIANT[item.id] ?? 'gold' }
+        : {}),
+    };
+  });
 
   const mobileNavItems: GenericMobileNavItem<RegistrarTab>[] = [
     { id: 'dashboard',      label: 'Home',       icon: <LayoutDashboard /> },
     { id: 'students',       label: 'Students',   icon: <Users /> },
-    { id: 'admissions',     label: 'Intake',     icon: <ClipboardList /> },
+    { id: 'admissions',     label: 'Intake',     icon: <ClipboardList />, dot: (navCounts.admissions ?? 0) > 0 },
     { id: 'student_grades', label: 'Grades',     icon: <Award /> },
     { id: 'graduation',     label: 'Grad',       icon: <GraduationCap /> },
   ];
@@ -235,7 +280,7 @@ export default function RegistrarDashboardPage() {
       case 'academic_periods':  return <AcademicPeriodsView programType={registrarProgramType} />;
       case 'students':          return <RegistrarStudentsView programType={registrarProgramType} />;
       case 'student_grades':    return <StudentGradesView programType={registrarProgramType} />;
-      case 'onboardings':       return <RegistrarOnboardingsView />;
+      case 'onboardings':       return <RegistrarOnboardingsView programType={registrarProgramType} />;
       case 'admissions':   return <AdmissionsManagement programType={registrarProgramType} />;
       case 'catalog':      return <CourseCatalog programType={registrarProgramType} />;
       case 'offerings':    return <CourseOfferings programType={registrarProgramType} />;

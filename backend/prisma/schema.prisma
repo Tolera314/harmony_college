@@ -46,6 +46,13 @@ model User {
 
   feePaymentsReviewed FeePayment[] @relation("FeePaymentReviewer")
 
+  // Daily QR + GPS attendance
+  dailyAttendanceMarked   DailyAttendance[]     @relation("DailyAttendanceMarkedBy")
+  attendanceCheckIns      AttendanceCheckIn[]
+  attendanceQrCreated     AttendanceQrCode[]    @relation("AttendanceQrCreatedBy")
+  attendanceQrDeactivated AttendanceQrCode[]    @relation("AttendanceQrDeactivatedBy")
+  attendanceClosedDays    AttendanceClosedDay[] @relation("AttendanceClosedDayCreatedBy")
+
   @@index([role])
   @@index([status])
   @@index([email])
@@ -319,26 +326,27 @@ model MessageAcknowledgment {
 }
 
 model Department {
-  id                 String                 @id @default(uuid())
-  name               String
-  code               String
-  description        String?
-  isActive           Boolean                @default(true)
-  createdAt          DateTime               @default(now())
-  updatedAt          DateTime               @updatedAt
-  programType        ProgramType            @default(TVET)
-  parentId           String?
-  courses            Course[]
-  parent             Department?            @relation("DeptChildren", fields: [parentId], references: [id])
-  children           Department[]           @relation("DeptChildren")
-  departmentHeads    DepartmentHeadRecord[]
-  instructors        InstructorRecord[]
-  programs           Program[]
-  staffInvitations   StaffInvitation[]
-  onboardingStudents StudentProfile[]
-  studentRecords     StudentRecord[]
-  tuitionConfigs     TuitionConfiguration[]
-  hrEmployees        HREmployee[]           @relation("HREmployeeDepartment")
+  attendanceClosedDays AttendanceClosedDay[]
+  id                   String                 @id @default(uuid())
+  name                 String
+  code                 String
+  description          String?
+  isActive             Boolean                @default(true)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  programType          ProgramType            @default(TVET)
+  parentId             String?
+  courses              Course[]
+  parent               Department?            @relation("DeptChildren", fields: [parentId], references: [id])
+  children             Department[]           @relation("DeptChildren")
+  departmentHeads      DepartmentHeadRecord[]
+  instructors          InstructorRecord[]
+  programs             Program[]
+  staffInvitations     StaffInvitation[]
+  onboardingStudents   StudentProfile[]
+  studentRecords       StudentRecord[]
+  tuitionConfigs       TuitionConfiguration[]
+  hrEmployees          HREmployee[]           @relation("HREmployeeDepartment")
 
   @@unique([name, programType])
   @@unique([code, programType])
@@ -534,6 +542,11 @@ model StudentRecord {
   /// Cached from the fee schedule (FeeSchedule.syncStudent): outstanding ETB and Paid | Overdue | Partial | Pending
   feeBalance             Int                            @default(0)
   feeStatus              String                         @default("Pending")
+  /// Daily attendance rate in % (QR + manual), recalculated whenever one of the
+  /// student's DailyAttendance rows is saved or deleted. Null = no class days yet.
+  attendance             Int?
+  dailyAttendance        DailyAttendance[]
+  attendanceCheckIns     AttendanceCheckIn[]
   feePayments            FeePayment[]
   advisorAppointments    AdvisorAppointment[]
   assignmentSubmissions  AssignmentSubmission[]
@@ -1863,7 +1876,7 @@ enum ExpenseStatus {
 }
 
 model StaffInvitation {
-  id               String      @id @default(uuid())
+  id               String                   @id @default(uuid())
   email            String
   fullName         String
   role             Role
@@ -1872,17 +1885,20 @@ model StaffInvitation {
   employeeId       String?
   phone            String?
   specialization   String?
-  tokenHash        String      @unique
+  /// How the invitation link reached the invitee. LINK invitations were not
+  /// emailed, so the invitee must verify their assigned email after accepting.
+  deliveryMethod   InvitationDeliveryMethod @default(EMAIL)
+  tokenHash        String                   @unique
   expiresAt        DateTime
   acceptedAt       DateTime?
   revokedAt        DateTime?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
   invitedByUserId  String
-  acceptedByUserId String?     @unique
-  acceptedByUser   User?       @relation("AcceptedInvitation", fields: [acceptedByUserId], references: [id])
-  department       Department? @relation(fields: [departmentId], references: [id])
-  invitedByUser    User        @relation("SentInvitations", fields: [invitedByUserId], references: [id])
+  acceptedByUserId String?                  @unique
+  acceptedByUser   User?                    @relation("AcceptedInvitation", fields: [acceptedByUserId], references: [id])
+  department       Department?              @relation(fields: [departmentId], references: [id])
+  invitedByUser    User                     @relation("SentInvitations", fields: [invitedByUserId], references: [id])
 
   @@index([email])
   @@index([tokenHash])
@@ -1914,6 +1930,11 @@ enum AccountStatus {
   SUSPENDED
   DEACTIVATED
   LOCKED
+}
+
+enum InvitationDeliveryMethod {
+  EMAIL
+  LINK
 }
 
 enum VerificationTokenType {
@@ -2359,7 +2380,7 @@ model PaymentAccount {
   shortName     String
   type          String   @default("bank") // 'bank' | 'mobile'
   color         String   @default("#7B2C8F")
-  logo          String?  // /images/... path, https URL or small data URL
+  logo          String? // /images/... path, https URL or small data URL
   accountName   String
   accountNumber String   @default("")
   status        String   @default("Active") // 'Active' | 'Hidden'
@@ -2390,15 +2411,15 @@ model ProgramFee {
 
 /// One submitted receipt per month / per one-off fee per student. Reviewed by the Finance Office.
 model FeePayment {
-  id              String         @id @default(dbgenerated("('FEE-'::text || lpad((nextval('fee_payment_seq'::regclass))::text, 4, '0'::text))"))
+  id              String        @id @default(dbgenerated("('FEE-'::text || lpad((nextval('fee_payment_seq'::regclass))::text, 4, '0'::text))"))
   studentRecordId String
   programId       String?
-  month           String?        @db.Char(7)
+  month           String?       @db.Char(7)
   programFeeId    String?
-  feeName         String?        @db.VarChar(80)
-  dueDate         DateTime       @db.Date
+  feeName         String?       @db.VarChar(80)
+  dueDate         DateTime      @db.Date
   amount          Int
-  status          String         @default("Pending Verification")
+  status          String        @default("Pending Verification")
   receiptPath     String
   receiptName     String?
   receiptMime     String?
@@ -2406,18 +2427,150 @@ model FeePayment {
   reference       String?
   note            String?
   rejectionReason String?
-  submittedAt     DateTime       @default(now())
+  submittedAt     DateTime      @default(now())
   reviewedById    String?
   reviewedAt      DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  studentRecord   StudentRecord  @relation(fields: [studentRecordId], references: [id], onDelete: Cascade)
-  program         Program?       @relation(fields: [programId], references: [id], onDelete: SetNull)
-  programFee      ProgramFee?    @relation(fields: [programFeeId], references: [id], onDelete: SetNull)
-  reviewedBy      User?          @relation("FeePaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  studentRecord   StudentRecord @relation(fields: [studentRecordId], references: [id], onDelete: Cascade)
+  program         Program?      @relation(fields: [programId], references: [id], onDelete: SetNull)
+  programFee      ProgramFee?   @relation(fields: [programFeeId], references: [id], onDelete: SetNull)
+  reviewedBy      User?         @relation("FeePaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@unique([studentRecordId, month])
   @@unique([studentRecordId, programFeeId])
   @@index([status])
   @@index([programId])
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DAILY ATTENDANCE — one campus QR code + GPS check-in, plus manual marking.
+// Separate from the per-class AttendanceSession / AttendanceRecord above.
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// One student's attendance for one day (sessionId "" = the whole day).
+model DailyAttendance {
+  id           String              @id @default(uuid())
+  /// StudentRecord.id
+  studentId    String
+  /// User who marked it by hand (instructor or admin); null for a QR check-in.
+  instructorId String?
+  date         DateTime            @db.Date
+  /// "" (not NULL) so the unique key also covers whole-day records.
+  sessionId    String              @default("")
+  status       AttendanceStatus
+  method       AttendanceMethod
+  checkedInAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  student      StudentRecord       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  markedBy     User?               @relation("DailyAttendanceMarkedBy", fields: [instructorId], references: [id], onDelete: SetNull)
+  checkIns     AttendanceCheckIn[]
+
+  @@unique([studentId, date, sessionId])
+  @@index([date])
+  @@map("attendance_records")
+}
+
+/// Single row (id = 1), created by the migration.
+model AttendanceSettings {
+  id              Int      @id @default(1)
+  /// null = location not configured yet (check-in closed)
+  latitude        Decimal? @db.Decimal(10, 7)
+  longitude       Decimal? @db.Decimal(10, 7)
+  radiusM         Int      @default(100)
+  maxAccuracyM    Int      @default(50)
+  maxLocationAgeS Int      @default(60)
+  timezone        String
+  /// "HH:MM" in the organisation's time zone
+  checkInOpens    String   @default("06:00")
+  checkInCloses   String   @default("18:00")
+  lateAfter       String?  @default("08:45")
+  /// ISO weekdays, 1 = Monday … 7 = Sunday
+  checkInDays     Json
+  updatedBy       String?
+  updatedAt       DateTime @updatedAt
+
+  @@map("attendance_settings")
+}
+
+enum AttendanceQrStatus {
+  ACTIVE
+  DEACTIVATED
+  REPLACED
+}
+
+/// The campus check-in QR code. At most one is active: active_slot is 1 only
+/// on the active row and is UNIQUE, so the database itself enforces it.
+model AttendanceQrCode {
+  id              String              @id @default(uuid())
+  /// sha256(token) — scans are looked up by this
+  tokenHash       String              @unique
+  /// The token, AES-256-GCM encrypted, so the admin can display the code again
+  token           String
+  status          AttendanceQrStatus  @default(ACTIVE)
+  activeSlot      Int?                @unique
+  createdById     String
+  deactivatedById String?
+  deactivatedAt   DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  createdBy       User                @relation("AttendanceQrCreatedBy", fields: [createdById], references: [id])
+  deactivatedBy   User?               @relation("AttendanceQrDeactivatedBy", fields: [deactivatedById], references: [id], onDelete: SetNull)
+  checkIns        AttendanceCheckIn[]
+
+  @@index([status])
+  @@map("attendance_qr_codes")
+}
+
+enum AttendanceCheckInResult {
+  ACCEPTED
+  REJECTED
+}
+
+/// Audit log: every check-in attempt, accepted or rejected.
+model AttendanceCheckIn {
+  id                 String                  @id @default(uuid())
+  userId             String
+  studentId          String?
+  qrCodeId           String?
+  attendanceRecordId String?
+  result             AttendanceCheckInResult
+  reason             String?
+  message            String?
+  latitude           Decimal?                @db.Decimal(10, 7)
+  longitude          Decimal?                @db.Decimal(10, 7)
+  accuracyM          Float?
+  distanceM          Float?
+  locationAt         DateTime?
+  ip                 String?
+  userAgent          String?
+  createdAt          DateTime                @default(now())
+  user               User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  student            StudentRecord?          @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  qrCode             AttendanceQrCode?       @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+  attendanceRecord   DailyAttendance?        @relation(fields: [attendanceRecordId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([qrCodeId])
+  @@map("attendance_check_ins")
+}
+
+/// A day with no class (holiday, closure). With no record that day, students
+/// are not marked absent and the day is not counted. departmentId null = the
+/// whole college; otherwise that department and its sub-departments.
+model AttendanceClosedDay {
+  id           String      @id @default(uuid())
+  date         DateTime    @db.Date
+  departmentId String?
+  reason       String?
+  createdById  String
+  createdAt    DateTime    @default(now())
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  createdBy    User        @relation("AttendanceClosedDayCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([date, departmentId])
+  @@index([date])
+  @@map("attendance_closed_days")
 }

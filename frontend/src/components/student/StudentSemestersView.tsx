@@ -1,5 +1,6 @@
 'use client';
 
+import { isSessionExpiredError } from '@/src/lib/sessionEvents';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
@@ -21,12 +22,10 @@ export const StudentSemestersView: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      console.log('[StudentSemestersView] Fetching semesters...');
       const data = await studentDashApi.getSemesters();
-      console.log('[StudentSemestersView] Received semesters:', data);
       setSemesters(data);
     } catch (e) {
-      console.error('[StudentSemestersView] Error loading semesters:', e);
+      if (!isSessionExpiredError(e)) console.error('[StudentSemestersView] Error loading semesters:', e);
       setError(e instanceof Error ? e.message : 'Failed to load semesters');
     } finally {
       setLoading(false);

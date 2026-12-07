@@ -1,4 +1,4 @@
-;'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -12,6 +12,9 @@ import { MobileNav } from '@/src/components/layout/MobileNav';
 import { Button } from '@/src/components/ui/Button';
 import { useRouter } from 'next/navigation';
 import type { OnboardingState } from '@/src/lib/onboardingStore';
+
+/** Shared page container: full width of the content area, centred on very wide screens. */
+export const PORTAL_PAGE_CLASS = 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-12';
 
 export type PortalTab =
   | 'home' | 'programs' | 'announcements' | 'news'
@@ -63,6 +66,9 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
       })
       .catch(() => {});
   }, []);
+
+  const activeLabel =
+    [...NAV_ITEMS, { id: 'settings' as PortalTab, label: 'Settings' }].find(n => n.id === activeTab)?.label ?? 'Portal';
 
   const handleLogout = async () => {
     try {
@@ -201,13 +207,16 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
           <button onClick={() => setMobileOpen(true)} className="md:hidden p-2 rounded-lg ds-nav-item" aria-label="Open menu">
             <Menu className="w-4 h-4" />
           </button>
+          <span className="sm:hidden font-serif text-base font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+            {activeLabel}
+          </span>
           <div className="hidden sm:flex items-center gap-2 text-sm">
             <button onClick={() => setActiveTab('home')} className="font-serif text-lg font-bold hover:opacity-75 transition-opacity" style={{ color: 'var(--text-primary)' }}>
               Harmony <span style={{ color: 'var(--brand-gold)' }}>College</span>
             </button>
             <ChevronRight className="w-3.5 h-3.5" style={{ color: 'var(--text-faint)' }} />
             <span className="font-semibold capitalize" style={{ color: 'var(--text-primary)' }}>
-              {[...NAV_ITEMS, { id: 'settings' as PortalTab, label: 'Settings' }].find(n => n.id === activeTab)?.label ?? 'Portal'}
+              {activeLabel}
             </span>
           </div>
         </div>
@@ -239,10 +248,11 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
       </header>
 
       {/* ── Main Content ── */}
-      <main className="md:pl-20 xl:pl-64 pb-24 md:pb-8 min-h-screen" id="portal-main">
+      <main className="md:pl-20 xl:pl-64 pb-40 md:pb-8 lg:pb-24 min-h-[calc(100vh-3.5rem)] w-full overflow-x-hidden" id="portal-main">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
+            className="w-full"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -371,11 +381,11 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
       </motion.div>
 
       {/* ── Mobile sticky CTA ── */}
-      <div className="md:hidden fixed bottom-18 left-3 right-3 z-40 pointer-events-none">
+      <div className="md:hidden fixed bottom-[calc(4.75rem_+_env(safe-area-inset-bottom))] inset-x-0 px-3 z-40 pointer-events-none">
         <motion.button
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
           onClick={() => isApproved ? (window.location.href = '/dashboard/student') : !isUnderReview && (window.location.href = '/onboarding/about')}
-          className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-lg shadow-sm"
+          className="pointer-events-auto w-full max-w-md mx-auto flex items-center justify-between px-4 py-2.5 rounded-xl shadow-sm backdrop-blur-xl"
           style={{
             background: isApproved
               ? 'linear-gradient(135deg, #059669, #10B981)'
@@ -400,27 +410,6 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
         </motion.button>
       </div>
 
-      {/* ── Mobile sticky CTA ── */}
-      {completion < 100 && (
-        <div className="md:hidden fixed bottom-18 left-3 right-3 z-40 pointer-events-none">
-          <motion.button
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
-            onClick={() => setActiveTab('profile')}
-            className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-lg shadow-sm"
-            style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', boxShadow: '0 4px 20px rgba(233,195,73,0.4)' }}
-          >
-            <div>
-              <p className="text-xs font-bold text-black">Complete Your Profile — {completion}%</p>
-              <p className="text-[10px] text-black/70 mt-0.5">Unlock all student services</p>
-            </div>
-            <ChevronRight className="w-5 h-5 text-black" />
-          </motion.button>
-        </div>
-      )}
-
-      {/* ── Mobile "Go to Dashboard" when complete ── */}
     </div>
   );
 }

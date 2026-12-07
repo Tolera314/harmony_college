@@ -16,6 +16,7 @@
  *  - Cloudinary profile photo upload with duplicate protection, validation, and persistence
  */
 
+import { WheelDatePicker } from '@/src/components/ui/WheelDatePicker';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -79,8 +80,6 @@ const EMPTY_PROFILE: ProfileData = {
 };
 
 const PROGRAMS = HARMONY_PROGRAMS as readonly string[];
-const SEMESTERS = ['Semester I', 'Semester II', 'Semester III', 'Summer / Kiremt'];
-const TERMS = ['Term 1', 'Term 2', 'Term 3', 'Summer / Kiremt'];
 
 // ── Required fields (must match backend profileCompletion.ts exactly) ─────────
 // We do NOT compute completion locally. The percentage is ALWAYS the backend's
@@ -150,8 +149,11 @@ function StepPersonal({ p, errors, set }: { p: ProfileData; errors: Record<strin
         <SelectField id="nationality" label="Nationality" value={p.nationality} onChange={v => set('nationality', v)}
           required error={errors.nationality} icon={Flag}
           options={['Ethiopian', 'Other']} />
-        <Field id="dob" label="Date of Birth" type="date" value={p.dob} onChange={v => set('dob', v)}
-          required error={errors.dob} />
+        <Field id="dob" label="Date of Birth" value={p.dob} onChange={v => set('dob', v)}
+          required error={errors.dob}>
+          <WheelDatePicker id="dob" value={p.dob} onChange={v => set('dob', v)}
+            required error={!!errors.dob} placeholder="Select your date of birth" />
+        </Field>
       </div>
       <div>
         <label className="block text-xs font-semibold font-sans mb-2" style={{ color: 'var(--text-secondary)' }}>
@@ -253,13 +255,6 @@ function StepAcademic({ p, errors, set }: { p: ProfileData; errors: Record<strin
           </div>
         </div>
 
-        <SelectField 
-          id="semester" 
-          label={p.programType === 'Short Program' ? 'Term' : 'Semester'} 
-          value={p.semester} 
-          onChange={v => set('semester', v)} 
-          options={p.programType === 'Short Program' ? TERMS : SEMESTERS} 
-        />
       </div>
 
       {/* Required Academic Results (No Optional tag) */}

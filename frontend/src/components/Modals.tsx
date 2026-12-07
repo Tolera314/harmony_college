@@ -1,3 +1,4 @@
+import { WheelDatePicker } from '@/src/components/ui/WheelDatePicker';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -220,8 +221,9 @@ export function ApplyModal({ isOpen, onClose, onApplicationSuccess }: ApplyModal
                     </div>
                     <div className="space-y-1">
                       <label className="text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}><Calendar className="w-3 h-3 text-[#E9C349]" /> Date of Birth</label>
-                      <input type="date" value={formData.birthDate} onChange={e => setFormData({ ...formData, birthDate: e.target.value })}
-                        className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors" style={iStyle} onFocus={iFocus} onBlur={iBlur} />
+                      <WheelDatePicker value={formData.birthDate} onChange={v => setFormData({ ...formData, birthDate: v })}
+                        withIcon={false} error={!!errors.birthDate}
+                        className="w-full rounded-lg px-3 py-2.5 text-sm text-left focus:outline-none transition-colors flex items-center justify-between" style={iStyle} />
                       {errors.birthDate && <p className="text-red-500 text-xs">{errors.birthDate}</p>}
                     </div>
                   </motion.div>

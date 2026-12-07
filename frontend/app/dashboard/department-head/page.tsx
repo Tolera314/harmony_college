@@ -1,5 +1,6 @@
 'use client';
 
+import { HodDailyAttendance } from '@/src/components/attendance/DailyAttendanceViews';
 import React, { useState, useEffect, useCallback } from 'react';
 import { DHNavTab } from '@/src/types/department';
 import { DHSidebar }               from '@/src/components/dh/DHSidebar';
@@ -26,6 +27,8 @@ import {
   type HoDProfile, type ApiNotification,
 } from '@/src/lib/hodApi';
 import { useRealtimeNotifications } from '@/src/hooks/useRealtimeNotifications';
+import { useRoleSwitch } from '@/src/hooks/useRoleSwitch';
+import { RoleSwitchOverlay } from '@/src/components/ui/RoleSwitcher';
 
 // ── Adapter: map ApiNotification → the shape DHHeader / DHNotificationsView expect ──
 function toHeaderNotif(n: ApiNotification) {
@@ -94,6 +97,12 @@ export default function DepartmentHeadPage() {
   const [newAdmissionsCount,   setNewAdmissionsCount]   = useState(0);
 
   const { toast, show: showToast, hide: hideToast } = useToast();
+  // HOD ⇄ Instructor switching for users who hold both roles
+  const roleSwitch = useRoleSwitch();
+  useEffect(() => {
+    if (roleSwitch.error) { showToast(roleSwitch.error, 'error'); roleSwitch.clearError(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleSwitch.error]);
 
   // ── Real-time unread badge ─────────────────────────────────────────────────
   const { unreadCount, playNotificationSound } = useRealtimeNotifications({
@@ -196,9 +205,10 @@ export default function DepartmentHeadPage() {
     switch (activeTab) {
       case 'overview':             return <DHOverviewView profile={profile} setActiveTab={setActiveTab} programType={dhProgramType} />;
       case 'semesters':            return <DHSemestersView programType={dhProgramType} />;
-      case 'instructors':          return <DHInstructorsView programType={dhProgramType} />;
-      case 'students':             return <DHStudentsView programType={dhProgramType} />;
+      case 'instructors':          return <DHInstructorsView programType={dhProgramType} onInstructorRoleAdded={roleSwitch.refresh} />;
+      case 'students':             return <DHStudentsView programType={dhProgramType} onSwitchProgram={setProgramType} />;
       case 'classes':              return <DHClassesView programType={dhProgramType} />;
+      case 'attendance':           return <HodDailyAttendance />;
       case 'academic_performance': return <DHAcademicPerformanceView programType={dhProgramType} />;
       case 'reports':              return <DHReportsView programType={dhProgramType} />;
       case 'notifications':
@@ -223,6 +233,7 @@ export default function DepartmentHeadPage() {
   return (
     <>
       <ToastContainer variant={toast.variant} message={toast.message} visible={toast.visible} onDismiss={hideToast} />
+      <RoleSwitchOverlay switching={roleSwitch.switching} />
       <SessionExpiredOverlay isVisible={false} onSignIn={() => { window.location.href = '/signin'; }} />
 
       <div className="dashboard-bg" aria-hidden="true" />
@@ -236,6 +247,9 @@ export default function DepartmentHeadPage() {
             semesterLabel={uiProfile.currentSemester || ''}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
             onLogout={() => setLogoutOpen(true)}
+            availableRoles={roleSwitch.roles}
+            onSwitchRole={roleSwitch.switchTo}
+            switchingRole={roleSwitch.switching}
           />
           <DHSidebar
             activeTab={activeTab}

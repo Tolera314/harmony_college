@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
 import { ShieldCheck, ShieldAlert, Mail, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { STAFF_DASHBOARD } from '@/src/lib/roleRoutes';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Inner component — reads search params (must be inside Suspense)
@@ -45,10 +46,11 @@ function VerifyEmailInner() {
         if (res.ok) {
           setState('success');
           setMessage('Your email has been verified. Redirecting you now…');
-          // Auth cookies are set — route based on profileCompleted
+          // Auth cookies are set — staff go to their dashboard, students by profileCompleted
           setTimeout(() => {
-            const user = data.user as { profileCompleted?: boolean } | undefined;
-            router.push(user?.profileCompleted ? '/dashboard/student' : '/welcome');
+            const user = data.user as { role?: string; profileCompleted?: boolean } | undefined;
+            const staffHome = user?.role ? STAFF_DASHBOARD[user.role] : undefined;
+            router.push(staffHome ?? (user?.profileCompleted ? '/dashboard/student' : '/welcome'));
           }, 2000);
           return;
         }

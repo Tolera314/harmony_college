@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
   Users, Search, Download, Eye, EyeOff, UserX, Edit, Trash2,
-  Phone, Mail, AlertTriangle, Send, CheckCircle2, RotateCw, Loader2, Check,
+  Phone, Mail, AlertTriangle, Send, CheckCircle2, RotateCw, Loader2, Check, Link2, Ban,
 } from 'lucide-react';
 import {
   hrEmployeesApi, hrDepartmentsApi, hrAcademicDepartmentsApi,
@@ -18,6 +18,9 @@ import { Button }           from '../../ui/Button';
 import { Input }            from '../../ui/Input';
 import { SlidePanel }       from '../../ui/SlidePanel';
 import { ConfirmModal }     from '../../ui/ConfirmModal';
+import { InvitationLinkModal } from '../../ui/InvitationLinkModal';
+import { copyText }         from '../../../lib/clipboard';
+import type { InvitationDeliveryMethod } from '../../../lib/adminApi';
 import { SkeletonPage, ErrorState, InlineError } from '../../ui/States';
 import { EmployeeFormPanel } from '../EmployeeFormPanel';
 import { formatFullName }   from '../../../lib/validationUtils';
@@ -114,6 +117,17 @@ export const HREmployeesView: React.FC = () => {
   // invitation action state (per-row Invite/Resend buttons)
   const [invitingId,     setInvitingId]     = useState<string | null>(null);
   const [inviteMessage,  setInviteMessage]  = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [linkFallback,   setLinkFallback]   = useState<{ email: string; link: string } | null>(null);
+  const [inviteConfirm,  setInviteConfirm]  = useState<{ emp: HREmployeeApi; action: 'copyLink' | 'revoke' } | null>(null);
+
+  /** Copies a freshly issued invitation link; opens the link modal if the clipboard is blocked. */
+  const deliverCopiedLink = async (email: string, link: string, message: string) => {
+    if (await copyText(link)) {
+      setInviteMessage({ type: 'success', text: `${message} — copied to clipboard. No email was sent.` });
+    } else {
+      setLinkFallback({ email, link });
+    }
+  };
 
   // ── Invite Staff SlidePanel state ───────────────────────────────────────────
   const [invitePanelOpen,    setInvitePanelOpen]    = useState(false);
@@ -221,8 +235,12 @@ export const HREmployeesView: React.FC = () => {
   };
 
   // ── Submit Invite Staff ──────────────────────────────────────────────────────
-  const handleInviteStaff = async (e: React.FormEvent) => {
+  const handleInviteStaff = (e: React.FormEvent) => {
     e.preventDefault();
+    submitInviteStaff('EMAIL');
+  };
+
+  const submitInviteStaff = async (deliveryMethod: InvitationDeliveryMethod) => {
     const isAcademic = invForm.role === 'INSTRUCTOR' || invForm.role === 'DEPARTMENT_HEAD';
     
     // Basic required field validation
@@ -273,12 +291,17 @@ export const HREmployeesView: React.FC = () => {
           emergencyPhone:    invForm.emergencyPhone.trim() || undefined,
           emergencyRelation: invForm.emergencyRelation.trim() || undefined,
           specialization:    invForm.specialization.trim() || undefined,
+          deliveryMethod,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? data.message ?? 'Failed to send invitation');
       setInvitePanelOpen(false);
-      setInviteMessage({ type: 'success', text: data.message ?? `Invitation sent to ${invForm.email}` });
+      if (deliveryMethod === 'LINK' && data.invitationLink) {
+        await deliverCopiedLink(data.invitation?.email ?? invForm.email, data.invitationLink, data.message ?? 'Invitation link created');
+      } else {
+        setInviteMessage({ type: 'success', text: data.message ?? `Invitation sent to ${invForm.email}` });
+      }
       setInvForm({ 
         fullName: '', email: '', phone: '', role: 'INSTRUCTOR', departmentId: '',
         nationalId: '', gender: 'MALE', employmentType: 'FULL_TIME', basicSalary: '15000',
@@ -288,7 +311,7 @@ export const HREmployeesView: React.FC = () => {
       });
       await load();
     } catch (err: any) {
-      setInvError(err.message ?? 'Failed to send invitation');
+      setInvError(err.message ?? (deliveryMethod === 'LINK' ? 'Failed to create invitation link' : 'Failed to send invitation'));
     } finally {
       setInvSubmitting(false);
     }
@@ -347,7 +370,7 @@ export const HREmployeesView: React.FC = () => {
   };
 
   // ── Invite & Resend Actions ────────────────────────────────────────────────
-  const handleInvite = async (emp: HREmployeeApi) => {
+  const handleInvite = async (emp: HREmployeeApi, deliveryMethod: InvitationDeliveryMethod = 'EMAIL') => {
     if (!emp.email || !emp.email.trim()) {
       setInviteMessage({ type: 'error', text: `Cannot invite ${emp.fullName}: Employee has no registered email address.` });
       return;
@@ -360,28 +383,58 @@ export const HREmployeesView: React.FC = () => {
     setInvitingId(emp.id);
     setInviteMessage(null);
     try {
-      await hrEmployeesApi.invite(emp.id);
+      const res = await hrEmployeesApi.invite(emp.id, deliveryMethod);
       setEmpList(prev => prev.map(e => e.id === emp.id ? { ...e, invitationStatus: 'PENDING' } : e));
-      setInviteMessage({ type: 'success', text: `Account invitation email successfully sent to ${emp.email} for ${emp.fullName}.` });
+      if (deliveryMethod === 'LINK') {
+        await deliverCopiedLink(res.email, res.activationLink, `Invitation link created for ${emp.fullName}`);
+      } else {
+        setInviteMessage({ type: 'success', text: `Account invitation email successfully sent to ${emp.email} for ${emp.fullName}.` });
+      }
     } catch (e: any) {
-      setInviteMessage({ type: 'error', text: e?.message || 'Failed to send invitation email.' });
+      setInviteMessage({ type: 'error', text: e?.message || (deliveryMethod === 'LINK' ? 'Failed to create invitation link.' : 'Failed to send invitation email.') });
     } finally {
       setInvitingId(null);
     }
   };
 
-  const handleResendInvite = async (emp: HREmployeeApi) => {
+  const handleResendInvite = async (emp: HREmployeeApi, deliveryMethod: InvitationDeliveryMethod = 'EMAIL') => {
     setInvitingId(emp.id);
     setInviteMessage(null);
     try {
-      await hrEmployeesApi.resendInvite(emp.id);
+      const res = await hrEmployeesApi.resendInvite(emp.id, deliveryMethod);
       setEmpList(prev => prev.map(e => e.id === emp.id ? { ...e, invitationStatus: 'PENDING' } : e));
-      setInviteMessage({ type: 'success', text: `Account invitation email successfully resent to ${emp.email} for ${emp.fullName}.` });
+      if (deliveryMethod === 'LINK') {
+        await deliverCopiedLink(res.email, res.activationLink, `New invitation link generated for ${emp.fullName}`);
+      } else {
+        setInviteMessage({ type: 'success', text: `Account invitation email successfully resent to ${emp.email} for ${emp.fullName}.` });
+      }
     } catch (e: any) {
-      setInviteMessage({ type: 'error', text: e?.message || 'Failed to resend invitation email.' });
+      setInviteMessage({ type: 'error', text: e?.message || (deliveryMethod === 'LINK' ? 'Failed to generate invitation link.' : 'Failed to resend invitation email.') });
     } finally {
       setInvitingId(null);
     }
+  };
+
+  const handleRevokeInvite = async (emp: HREmployeeApi) => {
+    setInvitingId(emp.id);
+    setInviteMessage(null);
+    try {
+      const res = await hrEmployeesApi.revokeInvite(emp.id);
+      setEmpList(prev => prev.map(e => e.id === emp.id ? { ...e, invitationStatus: 'REVOKED' } : e));
+      setInviteMessage({ type: 'success', text: res.message ?? `Invitation for ${emp.email} revoked.` });
+    } catch (e: any) {
+      setInviteMessage({ type: 'error', text: e?.message || 'Failed to revoke invitation.' });
+    } finally {
+      setInvitingId(null);
+    }
+  };
+
+  const handleInviteConfirm = () => {
+    if (!inviteConfirm) return;
+    const { emp, action } = inviteConfirm;
+    setInviteConfirm(null);
+    if (action === 'revoke') handleRevokeInvite(emp);
+    else handleResendInvite(emp, 'LINK');
   };
 
   const filterSel = 'px-3 py-2 bg-(--hover-overlay) border border-(--border-default) rounded-xl font-sans text-xs text-(--text-secondary) focus:outline-none focus:border-(--brand-gold)';
@@ -583,27 +636,69 @@ export const HREmployeesView: React.FC = () => {
                               {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCw className="w-3 h-3" />}
                               <span className="hidden xl:inline">Resend</span>
                             </button>
+                            <button
+                              type="button"
+                              title="Generate and copy a new invitation link (no email)"
+                              onClick={() => setInviteConfirm({ emp, action: 'copyLink' })}
+                              disabled={isInviting}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-(--text-muted) hover:text-(--brand-gold) hover:bg-(--hover-overlay) px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              <Link2 className="w-3 h-3" />
+                              <span className="hidden xl:inline">Copy Link</span>
+                            </button>
+                            <button
+                              type="button"
+                              title="Revoke pending invitation"
+                              onClick={() => setInviteConfirm({ emp, action: 'revoke' })}
+                              disabled={isInviting}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-(--text-muted) hover:text-(--status-danger) hover:bg-(--status-danger-bg) px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              <Ban className="w-3 h-3" />
+                              <span className="hidden xl:inline">Revoke</span>
+                            </button>
                           </div>
                         );
                       }
 
                       if (status === 'EXPIRED') {
                         return (
-                          <button
-                            type="button"
-                            title="Invitation link expired. Click to resend."
-                            onClick={() => handleResendInvite(emp)}
-                            disabled={isInviting}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
-                          >
-                            {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCw className="w-3 h-3" />}
-                            Resend Invite
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              title="Invitation link expired. Click to resend."
+                              onClick={() => handleResendInvite(emp)}
+                              disabled={isInviting}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCw className="w-3 h-3" />}
+                              Resend Invite
+                            </button>
+                            <button
+                              type="button"
+                              title="Generate and copy a new invitation link (no email)"
+                              onClick={() => handleResendInvite(emp, 'LINK')}
+                              disabled={isInviting}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-(--text-muted) hover:text-(--brand-gold) hover:bg-(--hover-overlay) px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              <Link2 className="w-3 h-3" />
+                              <span className="hidden xl:inline">Copy Link</span>
+                            </button>
+                          </div>
                         );
                       }
 
-                      // Default: 'NONE' (Not invited yet)
+                      // 'NONE' (not invited yet) or 'REVOKED' — both can be (re-)invited
                       return (
+                        <div className="inline-flex items-center gap-1">
+                        {status === 'REVOKED' && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-(--text-muted) bg-(--hover-overlay) border border-(--border-default) px-2 py-1 rounded-lg"
+                            title="The last invitation was revoked"
+                          >
+                            <Ban className="w-3 h-3" />
+                            Revoked
+                          </span>
+                        )}
                         <button
                           type="button"
                           title={emp.systemRole ? "Send Harmony College account invitation" : "Edit employee to assign a system role before inviting"}
@@ -614,6 +709,17 @@ export const HREmployeesView: React.FC = () => {
                           {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
                           Invite
                         </button>
+                            <button
+                              type="button"
+                              title="Create and copy an invitation link (no email)"
+                              onClick={() => handleInvite(emp, 'LINK')}
+                              disabled={isInviting}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-(--text-muted) hover:text-(--brand-gold) hover:bg-(--hover-overlay) px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              <Link2 className="w-3 h-3" />
+                              <span className="hidden xl:inline">Copy Link</span>
+                            </button>
+                        </div>
                       );
                     })()}
 
@@ -965,13 +1071,25 @@ export const HREmployeesView: React.FC = () => {
               Cancel
             </Button>
             <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="flex-1"
+              icon={<Link2 className="w-3.5 h-3.5" />}
+              disabled={invSubmitting}
+              onClick={() => submitInviteStaff('LINK')}
+            >
+              Copy Invitation Link
+            </Button>
+            <Button
               type="submit"
               variant="primary"
               size="sm"
               className="flex-1"
+              icon={<Send className="w-3.5 h-3.5" />}
               disabled={invSubmitting}
             >
-              {invSubmitting ? 'Sending…' : 'Send Invitation'}
+              {invSubmitting ? 'Working…' : 'Send Email Invitation'}
             </Button>
           </div>
         </form>
@@ -1099,6 +1217,30 @@ export const HREmployeesView: React.FC = () => {
           );
         })()}
       </SlidePanel>
+
+      {/* ── Invitation link fallback & confirmations ─────────────────────── */}
+      <InvitationLinkModal
+        invitation={linkFallback}
+        onClose={() => setLinkFallback(null)}
+        onCopied={ok => setInviteMessage(ok
+          ? { type: 'success', text: 'Invitation link copied to clipboard.' }
+          : { type: 'error', text: 'Could not access the clipboard — select the link and copy it manually.' })}
+      />
+      <ConfirmModal
+        isOpen={!!inviteConfirm}
+        onClose={() => setInviteConfirm(null)}
+        onConfirm={handleInviteConfirm}
+        title={inviteConfirm?.action === 'revoke' ? 'Revoke Invitation' : 'Generate New Invitation Link'}
+        message={inviteConfirm
+          ? inviteConfirm.action === 'revoke'
+            ? `Revoke the pending invitation for ${inviteConfirm.emp.fullName} (${inviteConfirm.emp.email})? Their link will stop working.`
+            : `Generate a new invitation link for ${inviteConfirm.emp.fullName} (${inviteConfirm.emp.email}) and copy it to your clipboard?`
+          : ''}
+        warning={inviteConfirm?.action === 'copyLink' ? 'The previous link stops working immediately. No email is sent.' : undefined}
+        icon={inviteConfirm?.action === 'revoke' ? <Ban className="w-6 h-6" /> : <Link2 className="w-6 h-6" />}
+        variant={inviteConfirm?.action === 'revoke' ? 'danger' : 'warning'}
+        confirmLabel={inviteConfirm?.action === 'revoke' ? 'Revoke' : 'Generate & Copy'}
+      />
 
       {/* ── Deactivate Confirm ──────────────────────────────────────────── */}
       <ConfirmModal

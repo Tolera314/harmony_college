@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Mail, Lock, GraduationCap, Users, BookOpen, EyeOff, Eye, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { STAFF_DASHBOARD, safeRedirectPath } from '@/src/lib/roleRoutes';
 
 // ── Dev-only quick login ──────────────────────────────────────────────────────
 // Shown only under `npm run dev` AND when NEXT_PUBLIC_DEV_LOGIN_PASSWORD is set in
@@ -79,6 +80,13 @@ export default function SignInPage() {
         return;
       }
 
+      // ?redirect= back to a page on this site (e.g. /attend?code=… for QR check-in)
+      const redirectTo = safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'));
+      if (redirectTo) {
+        window.location.href = redirectTo;
+        return;
+      }
+
       // Multi-role: if user has more than one role, let them pick which portal to enter
       if (data.requiresRoleSelection && Array.isArray(data.availableRoles) && data.availableRoles.length > 1) {
         const rolesParam = encodeURIComponent(JSON.stringify(data.availableRoles));
@@ -114,16 +122,7 @@ export default function SignInPage() {
         return;
       }
 
-      const dashMap: Record<string, string> = {
-        INSTRUCTOR:      '/dashboard/instructor',
-        DEPARTMENT_HEAD: '/dashboard/department-head',
-        HR_OFFICER:      '/dashboard/hr',
-        FINANCE_OFFICER: '/dashboard/finance-officer',
-        REGISTRAR:       '/dashboard/registrar',
-        ADMIN:           '/dashboard/admin',
-        SUPER_ADMIN:     '/dashboard/admin',
-      };
-      window.location.href = dashMap[role] ?? '/dashboard/student';
+      window.location.href = STAFF_DASHBOARD[role] ?? '/dashboard/student';
     } catch {
       setErrorMsg('Could not reach the server. Please check your connection.');
     } finally {

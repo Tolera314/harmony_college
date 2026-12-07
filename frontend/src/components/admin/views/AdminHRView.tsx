@@ -6,7 +6,7 @@ import { DURATION, EASE } from '@/src/lib/motion';
 import {
   Users2, Search, RefreshCw, ChevronLeft, ChevronRight, Eye,
   Send, CheckCircle2, XCircle, AlertTriangle, FileText,
-  User, Calendar, Mail, UserCheck, Check, Clock, Undo2, Lock, Edit, Trash2
+  User, Calendar, Mail, UserCheck, Check, Clock, Undo2, Lock, Edit, Trash2, Link2, Ban
 } from 'lucide-react';
 import { DHPageHeader } from '../../dh/DHPageHeader';
 import { Card } from '../../ui/Card';
@@ -15,6 +15,9 @@ import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
 import { Modal } from '../../ui/Modal';
 import { SlidePanel } from '../../ui/SlidePanel';
+import { ConfirmModal } from '../../ui/ConfirmModal';
+import { InvitationLinkModal } from '../../ui/InvitationLinkModal';
+import { copyText } from '../../../lib/clipboard';
 import {
   SkeletonCard, SkeletonTable, EmptyState, ErrorState,
   InlineError, useToast, ToastContainer
@@ -26,7 +29,7 @@ import {
   LEAVE_TYPE_LABEL, LEAVE_STATUS_LABEL, PAYROLL_STAGE_LABEL
 } from '../../../lib/hrApi';
 import {
-  adminInvitationsApi, ApiStaffInvitation, adminDepartmentsApi, ApiDepartment
+  adminInvitationsApi, ApiStaffInvitation, adminDepartmentsApi, ApiDepartment, InvitationDeliveryMethod
 } from '../../../lib/adminApi';
 
 function MiniKPI({ label, value, color = 'text-(--brand-gold)' }: { label: string; value: string | number; color?: string }) {
@@ -163,6 +166,15 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
 
   const { toast, show: showToast, hide: hideToast } = useToast();
 
+  // ── Invitation link delivery (Copy Invitation Link / regenerate / revoke)
+  const [linkFallback, setLinkFallback] = useState<{ email: string; link: string } | null>(null);
+  const [invConfirm, setInvConfirm]     = useState<{ inv: ApiStaffInvitation; action: 'copyLink' | 'revoke' } | null>(null);
+
+  const handleCopiedLink = async (email: string, link: string, message: string) => {
+    if (await copyText(link)) showToast(`${message} — copied to clipboard. No email was sent.`, 'success');
+    else setLinkFallback({ email, link });
+  };
+
   // ── Load Departments & Stats Reference Data
   const fetchReferenceData = useCallback(async () => {
     setStatsLoading(true);
@@ -270,9 +282,13 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
     if (tab === 'payroll') fetchPayroll();
   }, [tab, fetchPayroll]);
 
-  // ── Submit New Staff Invitation
-  const handleSendInvite = async (e: React.FormEvent) => {
+  // ── Submit New Staff Invitation (email) / Copy Invitation Link
+  const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+    submitInvite('EMAIL');
+  };
+
+  const submitInvite = async (deliveryMethod: InvitationDeliveryMethod) => {
     if (!inviteEmpCode || !inviteName || !inviteEmail || !invitePhone || !inviteTitle || !inviteDeptId) {
       setInviteError('All required fields must be filled');
       return;
@@ -298,8 +314,13 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
         emergencyName:     inviteEmergencyName.trim() || undefined,
         emergencyPhone:    inviteEmergencyPhone.trim() || undefined,
         emergencyRelation: inviteEmergencyRelation.trim() || undefined,
+        deliveryMethod,
       });
-      showToast(res.message || `Invitation sent to ${inviteEmail}`, 'success');
+      if (deliveryMethod === 'LINK' && res.invitationLink) {
+        await handleCopiedLink(res.invitation.email, res.invitationLink, res.message || 'Invitation link created');
+      } else {
+        showToast(res.message || `Invitation sent to ${inviteEmail}`, 'success');
+      }
       setInviteOpen(false); 
       // Reset all fields
       setInviteEmpCode(''); 
@@ -320,9 +341,28 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
       setInviteEmergencyRelation('');
       fetchInvitations();
     } catch (err: any) {
-      setInviteError(err.message ?? 'Failed to send staff invitation');
+      setInviteError(err.message ?? (deliveryMethod === 'LINK' ? 'Failed to create invitation link' : 'Failed to send staff invitation'));
     } finally {
       setInviteSubmitting(false);
+    }
+  };
+
+  // ── Regenerate-and-copy or revoke an existing invitation
+  const handleInvitationConfirm = async () => {
+    if (!invConfirm) return;
+    const { inv, action } = invConfirm;
+    setInvConfirm(null);
+    try {
+      if (action === 'copyLink') {
+        const res = await adminInvitationsApi.resend(inv.id, 'LINK');
+        if (res.invitationLink) await handleCopiedLink(res.invitation.email, res.invitationLink, 'New invitation link generated');
+      } else {
+        const res = await adminInvitationsApi.revoke(inv.id);
+        showToast(res.message || `Invitation for ${inv.email} revoked`, 'success');
+      }
+      fetchInvitations();
+    } catch (e: any) {
+      showToast(e.message ?? 'Action failed', 'error');
     }
   };
 
@@ -483,6 +523,25 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
       <ToastContainer variant={toast.variant} message={toast.message} visible={toast.visible} onDismiss={hideToast} />
+      <InvitationLinkModal
+        invitation={linkFallback}
+        onClose={() => setLinkFallback(null)}
+        onCopied={ok => showToast(ok ? 'Invitation link copied to clipboard!' : 'Could not access the clipboard — select the link and copy it manually.', ok ? 'success' : 'error')}
+      />
+      <ConfirmModal
+        isOpen={!!invConfirm}
+        onClose={() => setInvConfirm(null)}
+        onConfirm={handleInvitationConfirm}
+        variant={invConfirm?.action === 'revoke' ? 'danger' : 'warning'}
+        title={invConfirm?.action === 'revoke' ? 'Revoke Invitation' : 'Generate New Invitation Link'}
+        message={invConfirm
+          ? invConfirm.action === 'revoke'
+            ? `Revoke the invitation for ${invConfirm.inv.fullName} (${invConfirm.inv.email})? Their link will stop working.`
+            : `Generate a new invitation link for ${invConfirm.inv.fullName} (${invConfirm.inv.email}) and copy it to your clipboard?`
+          : ''}
+        warning={invConfirm?.action === 'copyLink' ? 'The previous link stops working immediately. No email is sent.' : undefined}
+        confirmLabel={invConfirm?.action === 'revoke' ? 'Revoke' : 'Generate & Copy'}
+      />
 
       <DHPageHeader
         title="Human Resources Management"
@@ -691,7 +750,9 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
                     <tr key={inv.id} className="hover:bg-(--hover-overlay) transition-colors">
                       <td className="px-4 py-3 font-semibold text-(--text-primary)">
                         {inv.fullName}
-                        <span className="block text-[11px] text-(--text-muted)">{inv.email}</span>
+                        <span className="block text-[11px] text-(--text-muted)">
+                          {inv.email}{inv.deliveryMethod === 'LINK' && ' · via link'}
+                        </span>
                       </td>
                       <td className="px-4 py-3 font-mono font-semibold text-(--brand-gold)">{inv.role}</td>
                       <td className="px-4 py-3 text-(--text-secondary)">{inv.department?.name ?? 'N/A'}</td>
@@ -702,18 +763,30 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-(--text-muted)">{formatDate(inv.createdAt)}</td>
                       <td className="px-4 py-3">
-                        {inv.status === 'PENDING' && (
-                          <Button variant="ghost" size="sm" icon={<Mail className="w-3.5 h-3.5 text-(--brand-gold)" />} onClick={async () => {
-                            try {
-                              await adminInvitationsApi.resend(inv.id);
-                              showToast(`Resent invitation to ${inv.email}`, 'success');
-                            } catch (e: any) {
-                              showToast(e.message ?? 'Failed to resend', 'error');
-                            }
-                          }}>
-                            Resend Email
-                          </Button>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1">
+                          {inv.status === 'PENDING' && (
+                            <Button variant="ghost" size="sm" icon={<Mail className="w-3.5 h-3.5 text-(--brand-gold)" />} onClick={async () => {
+                              try {
+                                await adminInvitationsApi.resend(inv.id);
+                                showToast(`Resent invitation to ${inv.email}`, 'success');
+                              } catch (e: any) {
+                                showToast(e.message ?? 'Failed to resend', 'error');
+                              }
+                            }}>
+                              Resend Email
+                            </Button>
+                          )}
+                          {inv.status !== 'ACCEPTED' && (
+                            <Button variant="ghost" size="sm" icon={<Link2 className="w-3.5 h-3.5 text-(--brand-gold)" />} onClick={() => setInvConfirm({ inv, action: 'copyLink' })}>
+                              Copy Link
+                            </Button>
+                          )}
+                          {inv.status === 'PENDING' && (
+                            <Button variant="ghost" size="sm" icon={<Ban className="w-3.5 h-3.5 text-(--status-danger)" />} onClick={() => setInvConfirm({ inv, action: 'revoke' })}>
+                              Revoke
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1068,9 +1141,12 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-(--border-subtle)">
+          <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-(--border-subtle)">
             <Button type="button" variant="ghost" size="sm" onClick={() => setInviteOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary" size="sm" disabled={inviteSubmitting}>Send Staff Invitation</Button>
+            <Button type="button" variant="secondary" size="sm" icon={<Link2 className="w-3.5 h-3.5" />} disabled={inviteSubmitting} onClick={() => submitInvite('LINK')}>
+              Copy Invitation Link
+            </Button>
+            <Button type="submit" variant="primary" size="sm" icon={<Send className="w-3.5 h-3.5" />} disabled={inviteSubmitting}>Send Email Invitation</Button>
           </div>
         </form>
       </SlidePanel>

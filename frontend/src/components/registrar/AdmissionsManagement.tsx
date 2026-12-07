@@ -6,7 +6,7 @@ import {
   Search, X, CheckCircle2, XCircle, AlertCircle, FileText,
   Download, ZoomIn, ZoomOut, RotateCw, Maximize2, Send,
   Image as ImageIcon, Calendar, User, Phone, MapPin, FileCheck2, ExternalLink,
-  ShieldCheck, ShieldAlert, GraduationCap, Users, Clock, CheckCircle, XCircle as XCircleIcon,
+  ShieldCheck, ShieldAlert, GraduationCap, Users, Clock, CheckCircle, XCircle as XCircleIcon, Hourglass,
 } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -195,6 +195,10 @@ interface AdmissionStudent {
   paymentVerifiedByUserId: string | null;
   notifiedByRegistrar: boolean;
   notifiedAt: string | null;
+  /** 0–100, computed by the backend from the student's profile fields */
+  profileCompletion: number;
+  /** Human-readable labels of the profile fields still empty */
+  missingFields: string[];
   selectedDepartmentId: string | null;
   program: string | null;
   programType: string | null;
@@ -218,7 +222,7 @@ interface AdmissionsResponse {
 }
 
 const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> = ({ programType }) => {
-  const [subTab, setSubTab] = useState<'pending' | 'approved'>('pending');
+  const [subTab, setSubTab] = useState<'awaiting' | 'pending' | 'approved'>('pending');
   const [data, setData] = useState<AdmissionsResponse | null>(null);
   const [selected, setSelected] = useState<AdmissionStudent | null>(null);
   const [loading, setLoading] = useState(true);
@@ -234,14 +238,16 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
   const load = useCallback(async (pg = page, q = search, pf = programFilter, tab = subTab) => {
     setLoading(true); setError(null);
     try {
-      // Filter by profileCompleted status: false = pending, true = approved
-      const isApproved = tab === 'approved';
-      const res = await apiFetch<AdmissionsResponse>(`/api/registrar/admissions${qs({ 
-        page: pg, 
-        limit: 15, 
-        search: q, 
+      // awaiting = paid but not yet verified by Finance (read-only);
+      // pending/approved = Finance-verified, filtered by registrar approval.
+      const res = await apiFetch<AdmissionsResponse>(`/api/registrar/admissions${qs({
+        page: pg,
+        limit: 15,
+        search: q,
         program: pf || undefined,
-        approved: isApproved ? 'true' : 'false',
+        ...(tab === 'awaiting'
+          ? { stage: 'awaiting_finance' }
+          : { approved: tab === 'approved' ? 'true' : 'false' }),
         programType,
       })}`);
       setData(res);
@@ -271,12 +277,42 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
     } finally { setActionLoading(false); }
   };
 
+  // Registrar → "Notify": pushes the forced "finish your profile" popup to the student.
+  const [notifyingId, setNotifyingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const handleNotify = async (student: AdmissionStudent) => {
+    setNotifyingId(student.userId); setNotice(null);
+    try {
+      await apiFetch(`/api/registrar/onboardings/${student.userId}/notify`, { method: 'POST' });
+      setNotice({ ok: true, text: `${student.user.fullName} was notified to finish their profile.` });
+      await load(page, search, programFilter, subTab);
+    } catch (e) {
+      setNotice({ ok: false, text: e instanceof Error ? e.message : 'Could not send the notification' });
+    } finally { setNotifyingId(null); }
+  };
+  const showProfile = subTab === 'approved';
+
   const handleApprove = () => doAction(() => apiFetch(`/api/registrar/admissions/${selected!.userId}/approve`, { method: 'PATCH' }));
 
   return (
     <>
-      {/* Sub-tabs: Pending / Approved */}
-      <div className="flex items-center gap-3 mb-5">
+      {/* Sub-tabs: Awaiting Finance / Pending / Approved */}
+      <div className="flex flex-wrap items-center gap-3 mb-5">
+        <button
+          onClick={() => { setSubTab('awaiting'); setPage(1); }}
+          title="Paid, waiting for the Finance Officer to verify the registration fee"
+          className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+            subTab === 'awaiting'
+              ? 'bg-(--status-warning-bg) text-(--status-warning) border-2 border-(--status-warning)/30'
+              : 'bg-(--hover-overlay) text-(--text-secondary) border border-(--border-default) hover:border-(--border-strong)'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <Hourglass className="w-4 h-4" />
+            <span>Awaiting Finance</span>
+            {data && subTab === 'awaiting' && <Badge variant="amber" className="ml-1">{data.total}</Badge>}
+          </div>
+        </button>
         <button
           onClick={() => { setSubTab('pending'); setPage(1); }}
           className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
@@ -324,6 +360,15 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
         </select>
       </div>
 
+      {notice && (
+        <div className={`mb-4 p-3 rounded-xl text-xs border flex items-center justify-between gap-3 ${notice.ok
+          ? 'bg-(--status-success-bg) text-(--status-success) border-(--border-default)'
+          : 'bg-(--status-danger-bg) text-(--status-danger) border-(--status-danger-border)'}`}>
+          <span>{notice.text}</span>
+          <button onClick={() => setNotice(null)} aria-label="Dismiss"><X className="w-3.5 h-3.5" /></button>
+        </div>
+      )}
+
       {/* Table */}
       {loading ? <SkeletonTable /> : error ? (
         <ErrorState variant="network" onRetry={() => load()} description={error} />
@@ -337,6 +382,7 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                 <th className="px-5 py-4">Department</th>
                 <th className="px-5 py-4">Registered</th>
                 <th className="px-5 py-4">Payment Verified</th>
+                {showProfile && <th className="px-5 py-4">Profile</th>}
                 <th className="px-5 py-4">Status</th>
                 <th className="px-5 py-4 text-right">Actions</th>
               </tr>
@@ -372,30 +418,78 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                   </td>
                   <td className="px-5 py-4 font-mono text-(--text-muted)">{new Date(student.user.createdAt).toLocaleDateString()}</td>
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-(--status-success) shrink-0" />
-                      <span className="text-[10px] font-semibold text-(--status-success)">
-                        {student.paymentVerifiedAt ? new Date(student.paymentVerifiedAt).toLocaleDateString() : 'Verified'}
-                      </span>
-                    </div>
+                    {student.paymentVerifiedByFinance ? (
+                      <div className="flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-(--status-success) shrink-0" />
+                        <span className="text-[10px] font-semibold text-(--status-success)">
+                          {student.paymentVerifiedAt ? new Date(student.paymentVerifiedAt).toLocaleDateString() : 'Verified'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <Hourglass className="w-3.5 h-3.5 text-(--status-warning) shrink-0" />
+                        <span className="text-[10px] font-semibold text-(--status-warning)">Awaiting Finance</span>
+                      </div>
+                    )}
                   </td>
+                  {showProfile && (() => {
+                    const pct = Math.max(0, Math.min(100, student.profileCompletion ?? 0));
+                    const color = pct >= 100 ? 'var(--status-success)' : pct >= 60 ? 'var(--brand-gold)' : 'var(--status-warning)';
+                    return (
+                      <td className="px-5 py-4 min-w-[140px]"
+                        title={student.missingFields?.length ? `Missing: ${student.missingFields.join(', ')}` : 'Profile complete'}>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 rounded-full bg-(--hover-overlay) overflow-hidden">
+                            <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: color }} />
+                          </div>
+                          <span className="text-[10px] font-mono font-bold" style={{ color }}>{pct}%</span>
+                        </div>
+                        {student.missingFields?.length > 0 && (
+                          <p className="text-[10px] text-(--text-faint) mt-1">{student.missingFields.length} field{student.missingFields.length === 1 ? '' : 's'} missing</p>
+                        )}
+                      </td>
+                    );
+                  })()}
                   <td className="px-5 py-4">
                     {student.user.profileCompleted ? (
                       <Badge variant="emerald">Approved</Badge>
+                    ) : !student.paymentVerifiedByFinance ? (
+                      <Badge variant="glass">Not Verified</Badge>
                     ) : (
                       <Badge variant="amber">Pending</Badge>
                     )}
                   </td>
                   <td className="px-5 py-4 text-right" onClick={e => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-2">
+                    {showProfile && (() => {
+                      const complete = (student.profileCompletion ?? 0) >= 100 && !(student.missingFields?.length);
+                      const recently = student.notifiedByRegistrar && student.notifiedAt
+                        && (Date.now() - new Date(student.notifiedAt).getTime()) / 3_600_000 < 24;
+                      const disabled = complete || !!recently || notifyingId === student.userId;
+                      return (
+                        <button onClick={() => handleNotify(student)} disabled={disabled}
+                          title={complete ? 'Profile is already complete' : recently ? 'Student was notified in the last 24 hours' : 'Notify the student to finish their profile'}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                          style={{
+                            background: disabled ? 'var(--hover-overlay)' : 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))',
+                            color: disabled ? 'var(--text-faint)' : 'var(--text-inverse)',
+                            border: disabled ? '1px solid var(--border-subtle)' : 'none',
+                          }}>
+                          <Send className={`w-3.5 h-3.5 ${notifyingId === student.userId ? 'animate-pulse' : ''}`} />
+                          {notifyingId === student.userId ? 'Sending…' : recently ? 'Notified' : 'Notify'}
+                        </button>
+                      );
+                    })()}
                     <button onClick={() => { setSelected(student); setActionError(null); }}
                       className="px-3 py-1.5 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold)/30 text-xs font-semibold transition-all">
-                      {student.user.profileCompleted ? 'View' : 'Review'}
+                      {student.user.profileCompleted || !student.paymentVerifiedByFinance ? 'View' : 'Review'}
                     </button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {(data?.admissions ?? []).length === 0 && (
-                <tr><td colSpan={7} className="p-0"><EmptyState variant="search" compact /></td></tr>
+                <tr><td colSpan={showProfile ? 8 : 7} className="p-0"><EmptyState variant="search" compact /></td></tr>
               )}
             </tbody>
           </table>
@@ -430,6 +524,8 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                     {selected.user.fullName}
                     {selected.user.profileCompleted ? (
                       <Badge variant="emerald">Approved</Badge>
+                    ) : !selected.paymentVerifiedByFinance ? (
+                      <Badge variant="glass">Awaiting Finance</Badge>
                     ) : (
                       <Badge variant="amber">Pending Approval</Badge>
                     )}
@@ -507,8 +603,23 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                   </div>
                 )}
 
+                {/* Awaiting Finance — read-only until the fee is verified */}
+                {!selected.user.profileCompleted && !selected.paymentVerifiedByFinance && (
+                  <div className="p-5 bg-(--status-warning-bg) border border-(--status-warning)/30 rounded-2xl space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Hourglass className="w-4 h-4 text-(--status-warning)" />
+                      <h4 className="text-xs font-semibold font-mono uppercase tracking-wider text-(--status-warning)">Awaiting Finance Verification</h4>
+                    </div>
+                    <p className="text-xs text-(--text-secondary) leading-relaxed">
+                      {selected.registrationFeePaid ? 'The student has paid the registration fee' : 'The student has uploaded payment evidence'}
+                      {selected.departmentSelected ? ' and selected a department' : ''}. The Finance Officer must verify the payment
+                      before you can approve this admission — it will then move to <span className="font-semibold">Pending Approval</span>.
+                    </p>
+                  </div>
+                )}
+
                 {/* Actions */}
-                {!selected.user.profileCompleted && (
+                {!selected.user.profileCompleted && selected.paymentVerifiedByFinance && (
                   <div className="relative p-5 bg-gradient-to-br from-emerald-500/20 to-green-600/20 border-2 border-emerald-500/40 rounded-2xl space-y-3 shadow-lg shadow-emerald-500/20 animate-pulse-subtle">
                     {/* Attention badge */}
                     <div className="absolute -top-3 -right-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white px-3 py-1 rounded-full text-[10px] font-bold shadow-lg animate-bounce-slow">

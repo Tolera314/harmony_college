@@ -1,5 +1,7 @@
 'use client';
 
+import { refreshSession } from '@/src/lib/sessionRefresh';
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -153,7 +155,7 @@ export default function WelcomePage() {
             const prereqs = await prereqRes.json();
             if (prereqs.fullyApproved === true) {
               try {
-                await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+                await refreshSession();
               } catch {}
               window.location.href = '/dashboard/student';
               return;
@@ -190,7 +192,7 @@ export default function WelcomePage() {
           const prereqs = await prereqRes.json();
           if (prereqs.fullyApproved === true) {
             try {
-              await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+              await refreshSession();
             } catch {}
             window.location.href = '/dashboard/student';
             return;
@@ -220,7 +222,7 @@ export default function WelcomePage() {
         // If user's profileCompleted is now true (set by dual-approval), redirect
         if (u.profileCompleted) {
           try {
-            await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+            await refreshSession();
           } catch {}
           window.location.href = '/dashboard/student';
         }
@@ -302,6 +304,7 @@ export default function WelcomePage() {
         <RegistrationReminderPopup
           userId={state.account.userId}
           fullName={state.account.fullName}
+          profileCompletion={state.profileCompletionPct}
         />
       )}
       

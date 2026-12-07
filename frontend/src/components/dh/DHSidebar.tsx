@@ -5,6 +5,7 @@ import { DHNavTab, DHProfile } from '../../types/department';
 import {
   LayoutDashboard, Users, GraduationCap, BarChart3, Bell,
   GitBranch, UserCog, CalendarDays, TrendingUp,
+  CalendarCheck,
 } from 'lucide-react';
 import { DashboardNav, DashNavItem } from '../layout/DashboardNav';
 
@@ -32,6 +33,7 @@ export const DHSidebar: React.FC<DHSidebarProps> = ({
       badge: newAdmissionsCount > 0 ? `${newAdmissionsCount} New` : undefined, badgeVariant: 'gold',
     },
     { id: 'classes',              label: 'Classes & Sections',   icon: <GitBranch /> },
+    { id: 'attendance',           label: 'Attendance',           icon: <CalendarCheck /> },
     { id: 'academic_performance', label: 'Academic Performance', icon: <TrendingUp /> },
     { id: 'reports',              label: 'Department Reports',   icon: <BarChart3 /> },
     {

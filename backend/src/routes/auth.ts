@@ -30,7 +30,7 @@ import {
   getInactivityTimeoutMs,
 } from '../types/auth';
 import { sendVerificationCode, verifyCode } from '../services/verification';
-import { validateInvitationToken, acceptStaffInvitation } from '../services/invitationService';
+import { validateInvitationToken, acceptStaffInvitation, requiresInvitationEmailVerification } from '../services/invitationService';
 import {
   requestPasswordReset,
   validateResetToken,
@@ -84,14 +84,15 @@ function parseDurationSeconds(val: string, fallback: number): number {
 
 /** Short-lived access token cookie — lifetime driven by ACCESS_TOKEN_EXPIRES_IN. */
 function setAccessTokenCookie(res: Response, token: string): void {
-  const seconds = parseDurationSeconds(process.env.ACCESS_TOKEN_EXPIRES_IN ?? '1h', 3600);
+  const seconds = parseDurationSeconds(process.env.ACCESS_TOKEN_EXPIRES_IN ?? '24h', 86400);
   res.cookie('accessToken', token, {
     httpOnly: true,
     secure:   IS_PROD,
     sameSite: 'lax',
     maxAge:   seconds * 1000,
     path:     '/',
-    domain:   IS_PROD ? undefined : 'localhost', // Explicitly set domain for localhost
+    // Host-only by default (works on localhost and through a tunnel); set COOKIE_DOMAIN to share across subdomains.
+    domain:   process.env.COOKIE_DOMAIN || undefined,
   });
 }
 
@@ -103,7 +104,8 @@ function setRefreshTokenCookie(res: Response, token: string): void {
     sameSite: 'strict',
     maxAge:   REFRESH_TOKEN_TTL_SECONDS * 1000,
     path:     '/api/auth/refresh',
-    domain:   IS_PROD ? undefined : 'localhost', // Explicitly set domain for localhost
+    // Host-only by default (works on localhost and through a tunnel); set COOKIE_DOMAIN to share across subdomains.
+    domain:   process.env.COOKIE_DOMAIN || undefined,
   });
 }
 
@@ -342,6 +344,19 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
       const pwOk = await bcrypt.compare(password, user.passwordHash);
       if (!pwOk) {
         res.status(401).json({ error: 'Invalid credentials.' });
+        return;
+      }
+      // Exception: staff who joined through a copied invitation link must prove
+      // they own the assigned mailbox before their first session.
+      if (await requiresInvitationEmailVerification(user)) {
+        const resend = await sendVerificationCode(user.id, 'email');
+        await writeAudit(AuditAction.LOGIN_FAILED, req, user.id, { reason: 'invitation_email_unverified' });
+        res.status(403).json({
+          error: resend.ok
+            ? `Please verify your email before signing in. We sent a new verification link to ${user.email}.`
+            : `Please verify your email before signing in. Use the verification link sent to ${user.email}.`,
+          code:  'EMAIL_VERIFICATION_REQUIRED',
+        });
         return;
       }
       // Fall through — session will be created below with PENDING_VERIFICATION status.
@@ -1714,6 +1729,24 @@ router.post('/invitations/accept', async (req: Request, res: Response) => {
         ?? null;
 
     const user = await acceptStaffInvitation(parsed.data.token, parsed.data.password, clientIp);
+
+    // Link invitations: no session until the assigned email is verified.
+    if (user.status === AccountStatus.PENDING_VERIFICATION && !user.emailVerified) {
+      res.status(200).json({
+        success:                   true,
+        requiresEmailVerification: true,
+        message:                   `Account created. Verify your email (${user.email}) to activate it.`,
+        user: {
+          id:            user.id,
+          fullName:      user.fullName,
+          email:         user.email,
+          role:          user.role,
+          status:        user.status,
+          emailVerified: user.emailVerified,
+        },
+      });
+      return;
+    }
 
     // Create session and sign in automatically
     const deviceInfo = (req.headers['user-agent'] ?? '').slice(0, 255) || null;

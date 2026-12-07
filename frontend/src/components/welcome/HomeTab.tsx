@@ -11,7 +11,7 @@ import {
 import { Button } from '@/src/components/ui/Button';
 import { Badge } from '@/src/components/ui/Badge';
 import type { OnboardingState } from '@/src/lib/onboardingStore';
-import type { PortalTab } from './WelcomePortalLayout';
+import { PORTAL_PAGE_CLASS, type PortalTab } from './WelcomePortalLayout';
 import { newsData } from '@/src/data/news';
 import { schoolsData } from '@/src/data/schools';
 import { testimonialsData } from '@/src/data/testimonials';
@@ -85,7 +85,7 @@ export function HomeTab({ state, onNavigate }: HomeTabProps) {
   const isUnderReview = prereqs !== null && prereqs.feePaid && prereqs.departmentSelected && !prereqs.fullyApproved;
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-10 max-w-5xl">
+    <div className={`${PORTAL_PAGE_CLASS} space-y-8 sm:space-y-10`}>
 
       {/* ── Welcome Hero ── */}
       <section>
@@ -101,7 +101,7 @@ export function HomeTab({ state, onNavigate }: HomeTabProps) {
             <div className="absolute -top-1/4 -right-1/4 w-1/2 h-1/2 rounded-full blur-3xl" style={{ background: 'radial-gradient(ellipse, rgba(233,195,73,0.15) 0%, transparent 70%)' }} />
           </div>
 
-          <div className="relative z-10 p-7 sm:p-10">
+          <div className="relative z-10 p-5 sm:p-8 lg:p-10">
             <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8">
               {/* Left: greeting */}
               <div className="flex-1 space-y-4">
@@ -134,7 +134,7 @@ export function HomeTab({ state, onNavigate }: HomeTabProps) {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="max-w-sm"
+                className="w-full sm:max-w-md"
               >
                 {isApproved ? (
                   /* ── APPROVED card (GREEN) ── */
@@ -425,7 +425,7 @@ export function HomeTab({ state, onNavigate }: HomeTabProps) {
             ))
           ) : featuredDepartments.length === 0 ? (
             // Empty state
-            <div className="col-span-2 p-8 text-center rounded-2xl" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
+            <div className="sm:col-span-2 p-8 text-center rounded-2xl" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
               <p className="text-sm font-sans" style={{ color: 'var(--text-muted)' }}>No departments available at this time.</p>
             </div>
           ) : (
