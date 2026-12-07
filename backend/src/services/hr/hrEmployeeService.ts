@@ -585,7 +585,7 @@ export async function inviteEmployee(
   });
 
   // Build activation link
-  const appBaseUrl = process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const appBaseUrl = process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001';
   const activationLink = `${appBaseUrl}/activate-account?token=${rawToken}`;
 
   console.log(`\n========================================================================`);

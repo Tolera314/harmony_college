@@ -135,7 +135,7 @@ export async function requestPasswordReset(
 
   if (useEmail) {
     const provider    = getEmailProvider();
-    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3001';
     const resetLink   = `${frontendUrl}/reset-password?userId=${user.id}&token=${rawToken}`;
     await provider.sendPasswordResetEmail(user.email!, {
       fullName:       user.fullName,

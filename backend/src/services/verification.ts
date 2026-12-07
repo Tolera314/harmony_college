@@ -139,7 +139,7 @@ export async function sendVerificationCode(
     }
   } else {
     const email = getEmailProvider();
-    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3001';
     const link = `${frontendUrl}/verify-email?userId=${userId}&token=${rawCode}`;
     const result = await email.sendVerificationEmail(user.email!, {
       fullName: user.fullName,

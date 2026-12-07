@@ -13,7 +13,7 @@ Next.js 15 app (React 19, Tailwind CSS 4, TypeScript).
 cp .env.example .env
 # Edit .env — set NEXT_PUBLIC_BACKEND_URL, JWT_SECRET
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3001
 ```
 
 ## Environment variables
@@ -33,6 +33,6 @@ Frontend code calls `/api/auth/signin` etc. with no special config — Next.js f
 
 | Script | Description |
 |---|---|
-| `npm run dev` | Development server (port 3000) |
+| `npm run dev` | Development server (port 3001) |
 | `npm run build` | Production build |
 | `npm run start` | Serve production build |
