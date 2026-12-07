@@ -12,6 +12,7 @@ import adminRouter from '../routes/admin';
 import { adminInvitationsRouter } from '../routes/adminInvitations';
 import financeOfficerRouter from '../routes/financeOfficer';
 import hrRouter from '../routes/hr';
+import { foFeesRouter, studentFeesRouter } from '../routes/fees';
 
 const testApp = express();
 
@@ -22,10 +23,12 @@ testApp.use(express.urlencoded({ extended: true }));
 
 // Mount without rate limiters so tests aren't throttled
 testApp.use('/api/auth', authRouter);
+testApp.use('/api/student/fees', studentFeesRouter);
 testApp.use('/api/student', studentRouter);
 testApp.use('/api/department-head', departmentHeadRouter);
 testApp.use('/api/admin/invitations', adminInvitationsRouter);
 testApp.use('/api/admin', adminRouter);
+testApp.use('/api/finance-officer/fees', foFeesRouter);
 testApp.use('/api/finance-officer', financeOfficerRouter);
 testApp.use('/api/hr', hrRouter);
 

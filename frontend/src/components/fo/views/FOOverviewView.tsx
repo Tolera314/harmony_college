@@ -208,7 +208,7 @@ export const FOOverviewView: React.FC<FOOverviewViewProps> = ({ setActiveTab, pr
                 onClick={() => setActiveTab('tuition_setup')}
                 icon={<Landmark className="w-4 h-4" />}
               >
-                Monthly Fee Setup
+                Student Fees
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setActiveTab('reports')} icon={<BarChart3 className="w-4 h-4" />}>
                 Reports

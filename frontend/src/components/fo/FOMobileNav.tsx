@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { FONavTab } from '../../types/finance';
-import { LayoutDashboard, CreditCard, AlertTriangle, BarChart3, Bell } from 'lucide-react';
+import { LayoutDashboard, CreditCard, Landmark, BarChart3, Bell } from 'lucide-react';
 import { MobileNav, GenericMobileNavItem } from '../layout/MobileNav';
 
 interface FOMobileNavProps {
@@ -17,7 +17,7 @@ export const FOMobileNav: React.FC<FOMobileNavProps> = ({ activeTab, setActiveTa
   const items: GenericMobileNavItem<FONavTab>[] = [
     { id: 'overview', label: 'Home', icon: <LayoutDashboard /> },
     { id: 'payment_submissions', label: 'Payments', icon: <CreditCard /> },
-    { id: 'outstanding', label: 'Students', icon: <AlertTriangle />, dot: overdueCount > 0 },
+    { id: 'tuition_setup', label: 'Fees', icon: <Landmark />, dot: overdueCount > 0 },
     { id: 'reports', label: 'Reports', icon: <BarChart3 /> },
     { id: 'notifications', label: 'Alerts', icon: <Bell />, dot: unreadCount > 0 },
   ];

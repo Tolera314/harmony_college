@@ -59,7 +59,7 @@ export const FOSearchModal: React.FC<FOSearchModalProps> = ({ isOpen, onClose, o
             id:    `stu-${s.id}`,
             label: `${s.name} — ${s.studentId ?? ''}`,
             sub:   `${s.programName ?? ''} · ${s.paymentStatus ?? ''} · ETB ${(s.outstanding ?? 0).toLocaleString()} outstanding`,
-            tab:   'outstanding',
+            tab:   'tuition_setup',
             icon:  <Users className="w-4 h-4" />,
           }));
         }
@@ -89,8 +89,8 @@ export const FOSearchModal: React.FC<FOSearchModalProps> = ({ isOpen, onClose, o
   const handleSelect = (r: Result) => { onNavigate(r.tab); onClose(); };
 
   const quickLinks: { tab: FONavTab; label: string; icon: React.ReactNode }[] = [
+    { tab: 'tuition_setup',       label: 'Student Fees',        icon: <Users className="w-4 h-4" /> },
     { tab: 'payment_submissions', label: 'Payment Submissions', icon: <CreditCard className="w-4 h-4" /> },
-    { tab: 'outstanding',         label: 'Student Payments',    icon: <Users className="w-4 h-4" /> },
     { tab: 'reports',             label: 'Reports',             icon: <BarChart3 className="w-4 h-4" /> },
   ];
 

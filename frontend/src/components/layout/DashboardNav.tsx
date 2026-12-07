@@ -8,9 +8,9 @@
  * Each role passes its own items; the look and behaviour are identical everywhere.
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LogOut, Settings, X } from 'lucide-react';
+import { ChevronDown, LogOut, Settings, X } from 'lucide-react';
 import { ChatSidebarButton } from '../chat/ChatSidebarButton';
 
 export interface DashNavItem<T extends string = string> {
@@ -20,7 +20,14 @@ export interface DashNavItem<T extends string = string> {
   badge?: string;
   badgeVariant?: 'gold' | 'rose' | 'amber' | 'emerald';
   group?: string;
+  /** Items sharing a section key are shown together under one collapsible heading (see `sections`). */
+  section?: string;
   locked?: boolean;
+}
+
+export interface DashNavSection {
+  label: string;
+  icon: React.ReactNode;
 }
 
 export interface DashboardNavProps<T extends string = string> {
@@ -37,6 +44,8 @@ export interface DashboardNavProps<T extends string = string> {
   context?: React.ReactNode;
   profile?: { name?: string; avatar?: string; meta?: string };
   groupLabels?: Record<string, string>;
+  /** Collapsible sections, keyed by DashNavItem.section. */
+  sections?: Record<string, DashNavSection>;
   showMessages?: boolean;
   showSettings?: boolean;
   onLogout?: () => void;
@@ -63,7 +72,7 @@ function initials(name?: string) {
 
 export function DashboardNav<T extends string>({
   items, activeTab, onSelect, drawerOpen, onDrawerClose,
-  roleLabel, context, profile, groupLabels, showMessages = true, showSettings = true, onLogout,
+  roleLabel, context, profile, groupLabels, sections, showMessages = true, showSettings = true, onLogout,
 }: DashboardNavProps<T>) {
   // Close the drawer on Escape
   useEffect(() => {
@@ -71,6 +80,18 @@ export function DashboardNav<T extends string>({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onDrawerClose]);
+
+  // Collapsible sections: the one holding the open page is always expanded.
+  const activeSection = items.find(i => i.id === activeTab)?.section;
+  const [openSections, setOpenSections] = useState<Set<string>>(() => new Set(activeSection ? [activeSection] : []));
+  useEffect(() => {
+    if (activeSection) setOpenSections(s => (s.has(activeSection) ? s : new Set(s).add(activeSection)));
+  }, [activeSection]);
+  const toggleSection = (key: string) => setOpenSections(s => {
+    const n = new Set(s);
+    if (n.has(key)) n.delete(key); else n.add(key);
+    return n;
+  });
 
   const select = (id: T, locked?: boolean) => {
     if (locked) return;
@@ -93,6 +114,20 @@ export function DashboardNav<T extends string>({
         ? 'ds-nav-item-active ds-nav-item-active-pill font-semibold'
         : 'ds-nav-item hover:bg-(--hover-overlay)'
     } ${locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`;
+
+  const renderItem = (item: DashNavItem<T>, nested = false) => (
+    <button
+      key={item.id}
+      onClick={() => select(item.id, item.locked)}
+      aria-current={activeTab === item.id ? 'page' : undefined}
+      disabled={item.locked}
+      className={`${itemClass(activeTab === item.id, item.locked)} ${nested ? 'h-9! text-[13px]!' : ''}`}
+    >
+      <span className={`${nested ? '[&>svg]:w-4 [&>svg]:h-4' : '[&>svg]:w-[18px] [&>svg]:h-[18px]'} shrink-0`}>{item.icon}</span>
+      <span className="truncate">{item.label}</span>
+      {item.badge && <NavBadge value={item.badge} variant={item.badgeVariant} />}
+    </button>
+  );
 
   const panel = (closeable: boolean) => (
     <>
@@ -132,19 +167,52 @@ export function DashboardNav<T extends string>({
               </p>
             )}
             <div className="space-y-0.5">
-              {g.items.map(item => (
-                <button
-                  key={item.id}
-                  onClick={() => select(item.id, item.locked)}
-                  aria-current={activeTab === item.id ? 'page' : undefined}
-                  disabled={item.locked}
-                  className={itemClass(activeTab === item.id, item.locked)}
-                >
-                  <span className="[&>svg]:w-[18px] [&>svg]:h-[18px] shrink-0">{item.icon}</span>
-                  <span className="truncate">{item.label}</span>
-                  {item.badge && <NavBadge value={item.badge} variant={item.badgeVariant} />}
-                </button>
-              ))}
+              {g.items.map((item, idx) => {
+                if (!item.section || !sections?.[item.section]) return renderItem(item);
+                // Render a section once, at its first item.
+                if (g.items.findIndex(x => x.section === item.section) !== idx) return null;
+                const key = item.section;
+                const sec = sections[key];
+                const children = g.items.filter(x => x.section === key);
+                const open = openSections.has(key);
+                const holdsActive = children.some(c => c.id === activeTab);
+                const panelId = `nav-sec-${key}-${closeable ? 'd' : 's'}`;
+                const badges = children.filter(c => c.badge);
+                return (
+                  <div key={`sec-${key}`}>
+                    <button
+                      type="button"
+                      onClick={() => toggleSection(key)}
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      className={`relative w-full flex items-center gap-3 h-10 px-3 rounded-lg text-left text-sm transition-colors cursor-pointer hover:bg-(--hover-overlay) ${
+                        holdsActive && !open ? 'ds-nav-item-active font-semibold' : 'ds-nav-item font-medium'
+                      }`}
+                    >
+                      <span className="[&>svg]:w-[18px] [&>svg]:h-[18px] shrink-0">{sec.icon}</span>
+                      <span className="truncate">{sec.label}</span>
+                      {!open && badges.length > 0 && <NavBadge value={badges[0].badge!} variant={badges[0].badgeVariant} />}
+                      <ChevronDown className={`w-4 h-4 shrink-0 text-(--text-muted) transition-transform ${!open && badges.length ? '' : 'ml-auto'} ${open ? 'rotate-180' : ''}`} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {open && (
+                        <motion.div
+                          id={panelId}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.18 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="relative ml-[21px] pl-3 mt-0.5 space-y-0.5 border-l border-(--border-subtle)">
+                            {children.map(c => renderItem(c, true))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </div>
           </div>
         ))}

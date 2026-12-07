@@ -9,11 +9,11 @@ import { FOMobileNav }         from '@/src/components/fo/FOMobileNav';
 import { FOSearchModal }       from '@/src/components/fo/FOSearchModal';
 import { FOLogoutModal }       from '@/src/components/fo/FOLogoutModal';
 import { FOOverviewView }        from '@/src/components/fo/views/FOOverviewView';
-import { FOTuitionSetupView }    from '@/src/components/fo/views/FOTuitionSetupView';
+import { FOFeesView }             from '@/src/components/fo/views/FOFeesView';
+import { foFeesApi }             from '@/src/lib/fees';
 import { FOPaymentSubmissionsView } from '@/src/components/fo/views/FOPaymentSubmissionsView';
 import { FORegistrationPaymentsView } from '@/src/components/fo/views/FORegistrationPaymentsView';
 import { FOPaymentAccountsView } from '@/src/components/fo/views/FOPaymentAccountsView';
-import { FOStudentPaymentsView } from '@/src/components/fo/views/FOStudentPaymentsView';
 import { FOStaffPaymentsView } from '@/src/components/fo/views/FOStaffPaymentsView';
 import { FOReportsView }         from '@/src/components/fo/views/FOReportsView';
 import { FONotificationsView }   from '@/src/components/fo/views/FONotificationsView';
@@ -115,20 +115,16 @@ export default function FinanceOfficerPage() {
     fetchNotifs();
   }, [fetchNotifs, activeTab]);
 
-  // Fetch real overdue accounts count from database API
+  // Students with an overdue fee (from the Student Fees schedules)
   useEffect(() => {
-    fetch('/api/finance-officer/outstanding?limit=100', { credentials: 'include' })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data && Array.isArray(data.accounts)) {
-          const realOverdue = data.accounts.filter((a: any) => a.outstanding > 0).length;
-          setOverdueCount(realOverdue);
-        }
-      })
+    foFeesApi.students()
+      .then(rows => setOverdueCount(rows.filter(s => s.summary.overdueCount > 0).length))
       .catch(() => {});
   }, [activeTab]);
 
-  const setActiveTab = (tab: FONavTab) => {
+  const setActiveTab = (requested: FONavTab) => {
+    // "Student Payments" was merged into Student Fees; old links (overview, search, alerts) land there.
+    const tab: FONavTab = requested === 'outstanding' ? 'tuition_setup' : requested;
     if (tab === (activeTab as string)) return;
     setTabLoading(true);
     setTimeout(() => { setRawTab(tab as FONavTab); setTabLoading(false); }, 120);
@@ -166,19 +162,10 @@ export default function FinanceOfficerPage() {
     if (tabLoading) return <SkeletonPage />;
     switch (activeTab) {
       case 'overview':            return <FOOverviewView setActiveTab={setActiveTab} programType={programType} profile={profile} />;
-      case 'tuition_setup':       return (
-        <FOTuitionSetupView
-          programType={programType}
-          onProgramTypeChange={(pt) => {
-            setProgramType(pt);
-            localStorage.setItem('fo_program_type', pt);
-          }}
-        />
-      );
+      case 'tuition_setup':       return <FOFeesView />;
       case 'payment_submissions': return <FOPaymentSubmissionsView programType={programType} />;
       case 'registration_payments': return <FORegistrationPaymentsView programType={programType} />;
       case 'payment_accounts':    return <FOPaymentAccountsView />;
-      case 'outstanding':      return <FOStudentPaymentsView programType={programType} />;
       case 'staff_payments':   return <FOStaffPaymentsView />;
       case 'reports':          return <FOReportsView programType={programType} />;
       case 'notifications':    return (

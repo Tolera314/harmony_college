@@ -3,8 +3,8 @@
 import React from 'react';
 import { FONavTab, FOProfile } from '../../types/finance';
 import {
-  LayoutDashboard, Users, CreditCard, AlertTriangle,
-  BarChart3, Bell, ClipboardList, Landmark, Wallet,
+  LayoutDashboard, Users, CreditCard,
+  BarChart3, Bell, ClipboardList, Landmark, Wallet, Banknote,
 } from 'lucide-react';
 import { DashboardNav, DashNavItem } from '../layout/DashboardNav';
 
@@ -24,15 +24,14 @@ export const FOSidebar: React.FC<FOSidebarProps> = ({
 }) => {
   const items: DashNavItem<FONavTab>[] = [
     { id: 'overview',              label: 'Dashboard',             icon: <LayoutDashboard /> },
-    { id: 'tuition_setup',         label: 'Monthly Fee Setup',     icon: <Landmark /> },
-    { id: 'payment_submissions',   label: 'Payment Submissions',   icon: <CreditCard /> },
-    { id: 'registration_payments', label: 'Reg. Fee Verification', icon: <ClipboardList /> },
-    { id: 'payment_accounts',      label: 'Payment Accounts',      icon: <Wallet /> },
     {
-      id: 'outstanding', label: 'Student Payments', icon: <AlertTriangle />,
+      id: 'tuition_setup', label: 'Student Fees', icon: <Landmark />, section: 'payments',
       badge: overdueCount > 0 ? String(overdueCount) : undefined, badgeVariant: 'rose',
     },
-    { id: 'staff_payments',        label: 'Staff Payments',        icon: <Users /> },
+    { id: 'payment_submissions',   label: 'Payment Submissions',   icon: <CreditCard />, section: 'payments' },
+    { id: 'payment_accounts',      label: 'Payment Accounts',      icon: <Wallet />,     section: 'payments' },
+    { id: 'staff_payments',        label: 'Staff Payments',        icon: <Users />,      section: 'payments' },
+    { id: 'registration_payments', label: 'Reg. Fee Verification', icon: <ClipboardList /> },
     { id: 'reports',               label: 'Financial Reports',     icon: <BarChart3 /> },
     {
       id: 'notifications', label: 'Notifications', icon: <Bell />,
@@ -47,6 +46,7 @@ export const FOSidebar: React.FC<FOSidebarProps> = ({
       activeTab={activeTab}
       onSelect={setActiveTab}
       primaryCount={6}
+      sections={{ payments: { label: 'Payments', icon: <Banknote /> } }}
       drawerOpen={drawerOpen}
       onDrawerClose={onDrawerClose}
       roleLabel="Finance Office"

@@ -11,7 +11,7 @@ import { MobileNav } from '@/src/components/layout/MobileNav';
 import { DashboardView } from '@/src/components/DashboardView';
 import { MyCoursesView } from '@/src/components/MyCoursesView';
 import { MyTimetableView } from '@/src/components/MyTimetableView';
-import { FinancialsView } from '@/src/components/FinancialsView';
+import StudentFeesView from '@/src/components/StudentFeesView';
 import { SettingsView } from '@/src/components/SettingsView';
 import { StudentAssignmentsView } from '@/src/components/StudentAssignmentsView';
 import { StudentQuizzesView } from '@/src/components/StudentQuizzesView';
@@ -344,7 +344,7 @@ export default function StudentDashboardPage() {
     { id: 'assignments',  label: 'Assignments',          icon: <ClipboardList className="w-4 h-4" />, locked: isProfileIncomplete },
     { id: 'quizzes',      label: 'Quizzes & Exams',      icon: <HelpCircle className="w-4 h-4" />, locked: isProfileIncomplete },
     { id: 'attendance',   label: 'My Attendance',        icon: <CalendarCheck className="w-4 h-4" /> },
-    { id: 'financials',   label: 'Financials & Tuition', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'financials',   label: 'Fees', icon: <CreditCard className="w-4 h-4" /> },
     { id: 'notifications', label: 'Notifications',       icon: <Bell className="w-4 h-4" /> },
     { id: 'profile',      label: 'My Profile',           icon: <UserCircle className="w-4 h-4" /> },
     { id: 'settings',     label: 'Settings',             icon: <Settings className="w-4 h-4" /> },
@@ -395,7 +395,7 @@ export default function StudentDashboardPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <LockedFeatureCard title="Course Registration"    description="Browse and register for your courses."          icon={BookOpen} />
                   <LockedFeatureCard title="Assignments"            description="Access assignments and submission portal."       icon={ClipboardList} />
-                  <LockedFeatureCard title="Financials & Tuition"   description="View balance, invoices, and payment history."   icon={CreditCard} />
+                  <LockedFeatureCard title="Fees" description="View balance, invoices, and payment history."   icon={CreditCard} />
                   <LockedFeatureCard title="Quizzes & Exams"        description="Access exam schedules and quizzes."             icon={HelpCircle} />
                 </div>
               </motion.div>
@@ -414,7 +414,7 @@ export default function StudentDashboardPage() {
       case 'attendance':
         return <StudentAttendanceView />;
       case 'financials':
-        return <FinancialsView profile={financialProfile} transactions={transactions} />;
+        return <StudentFeesView />;
       case 'notifications':
         return <NotificationsView />;
       case 'settings':

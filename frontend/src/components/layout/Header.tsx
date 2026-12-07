@@ -50,7 +50,7 @@ const defaultStudentTabLabels: Record<NavTab, string> = {
   assignments:  'Assignments',
   quizzes:      'Quizzes & Exams',
   attendance:   'My Attendance',
-  financials:   'Financials & Tuition',
+  financials:   'Fees',
   notifications: 'Notifications',
   settings:     'Settings & Preferences',
   profile:      'My Profile',

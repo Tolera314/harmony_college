@@ -23,7 +23,7 @@ interface FOHeaderProps {
 
 const tabLabels: Record<FONavTab, string> = {
   overview:            'Dashboard Overview',
-  tuition_setup:       'Monthly Fee Setup',
+  tuition_setup:       'Student Fees',
   payment_submissions: 'Payment Submissions',
   registration_payments: 'Reg. Fee Verification',
   payment_accounts: 'Payment Accounts',
