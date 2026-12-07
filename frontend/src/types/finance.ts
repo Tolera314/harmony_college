@@ -7,6 +7,7 @@ export type FONavTab =
   | 'tuition_setup'
   | 'payment_submissions'
   | 'registration_payments'
+  | 'payment_accounts'
   | 'outstanding'
   | 'staff_payments'
   | 'reports'

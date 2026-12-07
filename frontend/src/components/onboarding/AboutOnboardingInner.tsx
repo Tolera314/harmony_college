@@ -11,9 +11,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowRight, CheckCircle2, CreditCard, Clock,
-  Banknote, Smartphone, Upload, X, ClipboardCheck,
+  ArrowRight, Check, CheckCircle2, CreditCard, Clock,
+  Upload, X, ClipboardCheck,
 } from 'lucide-react';
+import { PaymentMethodPicker } from '@/src/components/payment/PaymentMethodPicker';
 import { OnboardingBackground } from './OnboardingBackground';
 import { Button } from '@/src/components/ui/Button';
 
@@ -59,39 +60,12 @@ async function uploadFile(formData: FormData): Promise<{ fileUrl: string }> {
   return data as { fileUrl: string };
 }
 
-// ── Payment methods ───────────────────────────────────────────────────────────
-const PAYMENT_METHODS = [
-  { id: 'telebirr', label: 'TeleBirr',      icon: Smartphone, detail: 'Pay via TeleBirr mobile wallet' },
-  { id: 'cbe',      label: 'CBE Birr',       icon: Smartphone, detail: 'Commercial Bank of Ethiopia app' },
-  { id: 'bank',     label: 'Bank Transfer',  icon: Banknote,   detail: 'CBE / Dashen / Awash Bank' },
-  { id: 'cash',     label: 'Pay at Campus',  icon: CreditCard, detail: 'Admissions Office, Burayu' },
+// ── Payment at campus (bank and wallet accounts come from PaymentMethodPicker) ──
+const CASH_DETAILS: { label: string; value: string }[] = [
+  { label: 'Location', value: 'Admissions Office, Burayu Campus' },
+  { label: 'Hours',    value: 'Mon–Fri 8:00am–5:00pm' },
+  { label: 'Amount',   value: 'ETB 500 (cash only)' },
 ];
-
-const BANK_DETAILS: Record<string, { label: string; value: string }[]> = {
-  telebirr: [
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'TeleBirr No.', value: '0911 234 567' },
-    { label: 'Amount',       value: 'ETB 500' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  cbe: [
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'Account No.',  value: '1000 5678 9012 345' },
-    { label: 'Bank',         value: 'Commercial Bank of Ethiopia' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  bank: [
-    { label: 'Bank',         value: 'CBE / Dashen / Awash' },
-    { label: 'Account Name', value: 'Harmony College PLC' },
-    { label: 'Account No.',  value: '1000 5678 9012 345' },
-    { label: 'Reference',    value: 'Your Full Name + Phone' },
-  ],
-  cash: [
-    { label: 'Location', value: 'Admissions Office, Burayu Campus' },
-    { label: 'Hours',    value: 'Mon–Fri 8:00am–5:00pm' },
-    { label: 'Amount',   value: 'ETB 500 (cash only)' },
-  ],
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUCCESS MODAL — shown after all API calls succeed
@@ -351,7 +325,7 @@ export function AboutOnboardingInner() {
     );
   }
 
-  const details = method ? BANK_DETAILS[method] : null;
+  const details = method === 'cash' ? CASH_DETAILS : null;
 
   return (
     <OnboardingBackground>
@@ -431,34 +405,26 @@ export function AboutOnboardingInner() {
                       </div>
                     </div>
 
-                    {/* Payment methods */}
-                    <div className="space-y-2">
-                      {PAYMENT_METHODS.map(pm => {
-                        const Icon = pm.icon;
-                        const sel  = method === pm.id;
-                        return (
-                          <button key={pm.id} type="button" onClick={() => setMethod(pm.id)}
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all"
-                            style={{
-                              backgroundColor: sel ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)',
-                              border: `1px solid ${sel ? 'var(--brand-gold)' : 'var(--border-subtle)'}`,
-                            }}>
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                              style={{ backgroundColor: sel ? 'var(--brand-gold)' : 'var(--bg-card)' }}>
-                              <Icon className="w-4 h-4" style={{ color: sel ? 'var(--text-inverse)' : 'var(--text-muted)' }} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{pm.label}</p>
-                              <p className="text-xs font-sans" style={{ color: 'var(--text-muted)' }}>{pm.detail}</p>
-                            </div>
-                            <div className="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center"
-                              style={{ borderColor: sel ? 'var(--brand-gold)' : 'var(--border-strong)', backgroundColor: sel ? 'var(--brand-gold)' : 'transparent' }}>
-                              {sel && <span className="w-1.5 h-1.5 rounded-full block" style={{ backgroundColor: 'var(--bg-base)' }} />}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {/* Payment methods: bank / wallet accounts, or pay at campus */}
+                    <PaymentMethodPicker
+                      label="How did you pay?"
+                      value={method && method !== 'cash' ? method : null}
+                      onChange={acc => { setMethod(acc.id); setError(''); }}
+                    />
+                    <button type="button" onClick={() => { setMethod('cash'); setError(''); }}
+                      aria-pressed={method === 'cash'}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                        method === 'cash' ? 'border-gold bg-gold/10' : 'border-(--border-default) bg-(--bg-input) hover:border-(--border-strong)'
+                      }`}>
+                      <span className="w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 bg-(--hover-overlay) text-(--text-muted)">
+                        <CreditCard className="w-4 h-4" />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-semibold text-(--text-primary)">Pay at Campus</span>
+                        <span className="block text-xs text-(--text-muted)">Admissions Office, Burayu</span>
+                      </span>
+                      {method === 'cash' && <Check className="w-4 h-4 text-(--gold-ink)" strokeWidth={3} />}
+                    </button>
 
                     {/* Payment details — inline under selected method */}
                     <AnimatePresence>

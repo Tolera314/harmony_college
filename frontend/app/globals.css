@@ -3,6 +3,23 @@
 @theme {
   --font-serif: var(--font-serif), Georgia, serif;
   --font-sans: var(--font-sans), sans-serif;
+  /* Gold colour utilities: bg-gold, border-gold/40, text-gold, ring-gold/60 … */
+  --color-gold: #E9C349;
+  --color-gold-light: #f5d468;
+  --color-gold-dark: #c49f27;
+}
+
+/* Payment picker tokens (gold text that stays readable in both themes) */
+:root {
+  --gold-ink: #E9C349;
+  --accent-gold-gradient: linear-gradient(135deg, #f5d468 0%, #E9C349 50%, #c49f27 100%);
+  --bg-panel: #1c1b1b;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+html.light {
+  --gold-ink: #7A5F00;
+  --bg-panel: #ffffff;
+  --shadow-card: 0 1px 2px rgba(15,15,16,.06), 0 8px 24px -12px rgba(15,15,16,.18);
 }
 
 /* ── Harmony College Design Tokens ──────────────────────────────────────────

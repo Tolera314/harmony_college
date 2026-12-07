@@ -4,7 +4,7 @@ import React from 'react';
 import { FONavTab, FOProfile } from '../../types/finance';
 import {
   LayoutDashboard, Users, CreditCard, AlertTriangle,
-  BarChart3, Bell, ClipboardList, Landmark,
+  BarChart3, Bell, ClipboardList, Landmark, Wallet,
 } from 'lucide-react';
 import { DashboardNav, DashNavItem } from '../layout/DashboardNav';
 
@@ -27,6 +27,7 @@ export const FOSidebar: React.FC<FOSidebarProps> = ({
     { id: 'tuition_setup',         label: 'Monthly Fee Setup',     icon: <Landmark /> },
     { id: 'payment_submissions',   label: 'Payment Submissions',   icon: <CreditCard /> },
     { id: 'registration_payments', label: 'Reg. Fee Verification', icon: <ClipboardList /> },
+    { id: 'payment_accounts',      label: 'Payment Accounts',      icon: <Wallet /> },
     {
       id: 'outstanding', label: 'Student Payments', icon: <AlertTriangle />,
       badge: overdueCount > 0 ? String(overdueCount) : undefined, badgeVariant: 'rose',

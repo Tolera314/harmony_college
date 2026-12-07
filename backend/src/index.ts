@@ -25,6 +25,7 @@ import aiRouter             from './routes/ai';
 import adminRouter          from './routes/admin';
 import { adminInvitationsRouter } from './routes/adminInvitations';
 import notificationsRouter  from './routes/notifications';
+import paymentAccountsRouter from './routes/paymentAccounts';
 import { initSocket }       from './lib/socket';
 import { startContractExpiryJob } from './services/hr/hrContractExpiryJob';
 import {
@@ -52,6 +53,8 @@ app.use(
 // ── Core middleware ───────────────────────────────────────────────────────────
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(cookieParser());
+// Payment-account logos travel as small data URLs, so this route accepts larger bodies.
+app.use('/api/payment-accounts', express.json({ limit: '300kb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -89,6 +92,7 @@ app.use('/api/hr',                 hrRouter);
 app.use('/api/admin/invitations',  adminInvitationsRouter);
 app.use('/api/admin',              adminRouter);
 app.use('/api/finance-officer',    financeOfficerRouter);
+app.use('/api/payment-accounts',   paymentAccountsRouter);
 app.use('/api/staff-payments',     staffPaymentsRouter);
 app.use('/api/attendance',         attendanceRouter);
 app.use('/api/ai',                 aiRouter);

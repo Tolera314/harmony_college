@@ -26,6 +26,7 @@ const tabLabels: Record<FONavTab, string> = {
   tuition_setup:       'Monthly Fee Setup',
   payment_submissions: 'Payment Submissions',
   registration_payments: 'Reg. Fee Verification',
+  payment_accounts: 'Payment Accounts',
   outstanding:         'Student Payments',
   staff_payments:      'Staff Payments',
   reports:             'Financial Reports',

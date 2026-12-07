@@ -12,6 +12,7 @@ import { FOOverviewView }        from '@/src/components/fo/views/FOOverviewView'
 import { FOTuitionSetupView }    from '@/src/components/fo/views/FOTuitionSetupView';
 import { FOPaymentSubmissionsView } from '@/src/components/fo/views/FOPaymentSubmissionsView';
 import { FORegistrationPaymentsView } from '@/src/components/fo/views/FORegistrationPaymentsView';
+import { FOPaymentAccountsView } from '@/src/components/fo/views/FOPaymentAccountsView';
 import { FOStudentPaymentsView } from '@/src/components/fo/views/FOStudentPaymentsView';
 import { FOStaffPaymentsView } from '@/src/components/fo/views/FOStaffPaymentsView';
 import { FOReportsView }         from '@/src/components/fo/views/FOReportsView';
@@ -176,6 +177,7 @@ export default function FinanceOfficerPage() {
       );
       case 'payment_submissions': return <FOPaymentSubmissionsView programType={programType} />;
       case 'registration_payments': return <FORegistrationPaymentsView programType={programType} />;
+      case 'payment_accounts':    return <FOPaymentAccountsView />;
       case 'outstanding':      return <FOStudentPaymentsView programType={programType} />;
       case 'staff_payments':   return <FOStaffPaymentsView />;
       case 'reports':          return <FOReportsView programType={programType} />;
