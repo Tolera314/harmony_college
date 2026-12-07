@@ -1,5 +1,6 @@
 'use client';
 
+import { InstructorDailyAttendance } from '@/src/components/attendance/DailyAttendanceViews';
 import React, { useState, useEffect, useCallback } from 'react';
 import { InstructorNavTab } from '@/src/types/instructor';
 import { InSidebar }           from '@/src/components/instructor/InSidebar';
@@ -24,6 +25,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { MessagingView } from '@/src/components/messaging/MessagingView';
 import { instructorDashboardApi, instructorNotificationsApi, type DashboardData } from '@/src/lib/instructorApi';
 import { useNotifications } from '@/src/hooks/useNotifications';
+import { useRoleSwitch } from '@/src/hooks/useRoleSwitch';
+import { RoleSwitchOverlay } from '@/src/components/ui/RoleSwitcher';
 
 // ── Fallback profile shape (populated from API) ───────────────────────────────
 const EMPTY_PROFILE = {
@@ -71,6 +74,12 @@ export default function InstructorDashboardPage() {
   const [academicProgramType, setAcademicProgramType] = useState<'TVET' | 'SHORT_PROGRAM'>('TVET');
 
   const { toast, show: showToast, hide: hideToast } = useToast();
+  // HOD ⇄ Instructor switching for users who hold both roles
+  const roleSwitch = useRoleSwitch();
+  useEffect(() => {
+    if (roleSwitch.error) { showToast(roleSwitch.error, 'error'); roleSwitch.clearError(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleSwitch.error]);
 
   // ── Notifications via unified hook (fetches + real-time socket push) ─────
   const {
@@ -186,7 +195,7 @@ export default function InstructorDashboardPage() {
       case 'overview':       return <InOverviewView profile={profile} dashData={dashData} setActiveTab={setActiveTab} programType={academicProgramType} onProgramTypeChange={handleProgramTypeChange} />;
       case 'my_classes':     return <InMyClassesView setActiveTab={setActiveTab} programType={academicProgramType} />;
       case 'schedule':       return <InScheduleView setActiveTab={setActiveTab} programType={academicProgramType} />;
-      case 'attendance':     return <InAttendanceView programType={academicProgramType} />;
+      case 'attendance':     return <InstructorDailyAttendance classSessions={<InAttendanceView programType={academicProgramType} />} />;
       case 'students':       return <InStudentsView programType={academicProgramType} />;
       case 'grades':         return <InGradesView programType={academicProgramType} />;
       case 'assignments':    return <InAssignmentsView programType={academicProgramType} />;
@@ -210,6 +219,7 @@ export default function InstructorDashboardPage() {
   return (
     <>
       <ToastContainer variant={toast.variant} message={toast.message} visible={toast.visible} onDismiss={hideToast} />
+      <RoleSwitchOverlay switching={roleSwitch.switching} />
       <div className="dashboard-bg" aria-hidden="true" />
       <div className="dashboard-content">
         <div className="flex-1 flex flex-col min-h-screen overflow-y-auto max-w-full lg:pl-64">
@@ -222,6 +232,9 @@ export default function InstructorDashboardPage() {
             onMarkRead={handleMarkRead}
             onOpenSearch={() => setSearchOpen(true)}
             onMobileMenuToggle={() => setMobileMenuOpen(true)}
+            availableRoles={roleSwitch.roles}
+            onSwitchRole={roleSwitch.switchTo}
+            switchingRole={roleSwitch.switching}
           />
           <InSidebar
             activeTab={activeTab}

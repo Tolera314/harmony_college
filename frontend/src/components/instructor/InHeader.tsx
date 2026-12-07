@@ -6,6 +6,8 @@ import { Search, Bell, ChevronRight, Command, X, Menu, ArrowLeftRight } from 'lu
 import { motion, AnimatePresence } from 'motion/react';
 import { Badge } from '../ui/Badge';
 import ThemeToggle from '../ThemeToggle';
+import { RoleSwitcher } from '../ui/RoleSwitcher';
+import type { SwitchableRole } from '@/src/hooks/useRoleSwitch';
 
 interface InHeaderProps {
   activeTab: InstructorNavTab;
@@ -19,7 +21,9 @@ interface InHeaderProps {
   /** Roles the current user is authorized for (multi-role support) */
   availableRoles?: string[];
   /** Called when the user wants to switch to a different role portal */
-  onSwitchRole?: (role: string) => void;
+  onSwitchRole?: (role: SwitchableRole) => void;
+  /** Role currently being switched to (shows a spinner on the switcher) */
+  switchingRole?: SwitchableRole | null;
 }
 
 const TAB_LABELS: Record<InstructorNavTab, string> = {
@@ -36,7 +40,7 @@ const NOTIF_DOT: Record<string, string> = {
 };
 
 export const InHeader: React.FC<InHeaderProps> = ({
-  activeTab, setActiveTab, profile, notifications, unreadCount, onMarkRead, onOpenSearch, onMobileMenuToggle, availableRoles, onSwitchRole,
+  activeTab, setActiveTab, profile, notifications, unreadCount, onMarkRead, onOpenSearch, onMobileMenuToggle, availableRoles, onSwitchRole, switchingRole,
 }) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const today = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -148,22 +152,10 @@ export const InHeader: React.FC<InHeaderProps> = ({
           {/* Theme Toggle */}
           <ThemeToggle />
 
-          {/* Role Switcher — shown when instructor also has HOD role */}
-          {availableRoles?.includes('DEPARTMENT_HEAD') && onSwitchRole && (
-            <button
-              id="switch-to-hod-portal"
-              onClick={() => onSwitchRole('DEPARTMENT_HEAD')}
-              title="Switch to Department Head Portal"
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all"
-              style={{
-                background: 'rgba(233,195,73,0.1)',
-                borderColor: 'rgba(233,195,73,0.3)',
-                color: '#E9C349',
-              }}
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span>HOD</span>
-            </button>
+          {/* Role Switcher — HOD ⇄ Instructor for users holding both roles */}
+          {availableRoles && onSwitchRole && (
+            <RoleSwitcher current="INSTRUCTOR" roles={availableRoles} switching={switchingRole ?? null}
+              onSwitch={r => onSwitchRole(r)} />
           )}
 
           {/* Avatar */}

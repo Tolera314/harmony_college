@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
+import { InvitationEmailVerificationCard } from '@/src/components/onboarding/InvitationEmailVerificationCard';
 import {
   CheckCircle2, AlertCircle, Eye, EyeOff, Building2, User,
   Mail, ShieldAlert, ArrowRight, ShieldCheck, Lock
@@ -44,6 +45,7 @@ function ActivateAccountContent() {
   const [errorMsg, setErrorMsg] = useState('');
   const [success, setSuccess] = useState(false);
   const [redirectUrl, setRedirectUrl] = useState('');
+  const [pendingVerification, setPendingVerification] = useState<{ userId: string; email: string } | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -100,6 +102,12 @@ function ActivateAccountContent() {
         throw new Error(data.error ?? 'Failed to activate your account.');
       }
 
+      // Invitations shared as a copied link must verify the assigned email first.
+      if (data.requiresEmailVerification) {
+        setPendingVerification({ userId: data.user.id, email: data.user.email });
+        return;
+      }
+
       setSuccess(true);
       setRedirectUrl(data.redirectUrl ?? '/signin');
 
@@ -122,6 +130,10 @@ function ActivateAccountContent() {
         </div>
       </div>
     );
+  }
+
+  if (pendingVerification) {
+    return <InvitationEmailVerificationCard userId={pendingVerification.userId} email={pendingVerification.email} />;
   }
 
   if (success) {
@@ -154,7 +166,7 @@ function ActivateAccountContent() {
 
     if (reason === 'EXPIRED') {
       title = 'Activation Link Expired';
-      description = `The activation link for ${invState?.email ?? 'this account'} has expired (valid for 48 hours). Please contact the HR Office for a refreshed activation link.`;
+      description = `The activation link for ${invState?.email ?? 'this account'} has expired. Please contact the HR Office for a refreshed activation link.`;
     } else if (reason === 'REVOKED') {
       title = 'Activation Revoked';
       description = 'This account activation link was superseded or revoked. Please check with your administrator.';

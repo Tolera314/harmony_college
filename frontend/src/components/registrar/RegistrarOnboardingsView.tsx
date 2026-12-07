@@ -61,7 +61,7 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export function RegistrarOnboardingsView() {
+export function RegistrarOnboardingsView({ programType }: { programType?: 'TVET' | 'SHORT_PROGRAM' }) {
   const [records, setRecords]       = useState<OnboardingRecord[]>([]);
   const [total, setTotal]           = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -82,7 +82,7 @@ export function RegistrarOnboardingsView() {
     setLoading(true); setError('');
     try {
       const data = await apiFetch<OnboardingsResponse>(
-        `/api/registrar/onboardings${qs({ page: p, limit: 20, search: s })}`
+        `/api/registrar/onboardings${qs({ page: p, limit: 20, search: s, programType })}`
       );
       setRecords(data.onboardings);
       setTotal(data.total);
@@ -92,7 +92,10 @@ export function RegistrarOnboardingsView() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [programType]);
+
+  // Switching TVET ↔ Short Program starts again from the first page
+  useEffect(() => { setPage(1); }, [programType]);
 
   useEffect(() => {
     clearTimeout(timer.current);

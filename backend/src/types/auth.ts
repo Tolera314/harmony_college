@@ -111,8 +111,8 @@ export const TOKEN_BCRYPT_ROUNDS = 8 as const;
  */
 export function getInactivityTimeoutMs(): number {
   const envVal = process.env.SESSION_INACTIVITY_TIMEOUT;
-  const minutes = envVal ? parseInt(envVal, 10) : 30;
-  return (isNaN(minutes) ? 30 : minutes) * 60 * 1000;
+  const minutes = envVal ? parseInt(envVal, 10) : 1440; // default 24 hours
+  return (isNaN(minutes) ? 1440 : minutes) * 60 * 1000;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

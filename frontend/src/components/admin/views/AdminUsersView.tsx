@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
-import { Users, Search, Plus, Eye, Edit, Lock, Unlock, UserX, UserCheck, RotateCcw, ChevronLeft, ChevronRight, X, Trash2, Mail, Send, CheckCircle2, ShieldAlert, Clock, Building2, Copy } from 'lucide-react';
+import { Users, Search, Plus, Eye, Edit, Lock, Unlock, UserX, UserCheck, RotateCcw, ChevronLeft, ChevronRight, X, Trash2, Mail, Send, CheckCircle2, ShieldAlert, Clock, Building2, Copy, Link2 } from 'lucide-react';
 import { DHPageHeader } from '../../dh/DHPageHeader';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -13,11 +13,21 @@ import { SlidePanel } from '../../ui/SlidePanel';
 import { SkeletonTable, EmptyState, ErrorState, InlineError, useToast, ToastContainer } from '../../ui/States';
 import {
   adminUsersApi, adminSessionsApi, adminUserSessionsApi, adminInvitationsApi, adminDepartmentsApi,
-  AdminUser, AdminUserDetail, ApiStaffInvitation, ApiDepartment,
+  AdminUser, AdminUserDetail, ApiStaffInvitation, ApiDepartment, InvitationDeliveryMethod,
   ROLE_DISPLAY, STATUS_DISPLAY,
 } from '../../../lib/adminApi';
+import { copyText } from '../../../lib/clipboard';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
+
+type InvitationAction = 'resend' | 'copyLink' | 'revoke';
+
+const INVITATION_ACTION_COPY: Record<InvitationAction, { title: string; verb: string; confirm: string; note?: string }> = {
+  resend:   { title: 'Resend Invitation',     verb: 'resend',                 confirm: 'Resend' },
+  copyLink: { title: 'Generate New Link',     verb: 'generate a new link for', confirm: 'Generate & Copy',
+              note: 'The previous link stops working immediately. No email is sent.' },
+  revoke:   { title: 'Revoke Invitation',     verb: 'revoke',                 confirm: 'Revoke' },
+};
 
 const STATUS_BADGE: Record<string, 'emerald' | 'amber' | 'rose' | 'glass' | 'gold'> = {
   ACTIVE:               'emerald',
@@ -96,8 +106,9 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
   const [editTarget, setEditTarget]       = useState<AdminUser | null>(null);
   const [editInvTarget, setEditInvTarget] = useState<ApiStaffInvitation | null>(null);
   const [confirmAction, setConfirmAction] = useState<{ user: AdminUser; action: string } | null>(null);
-  const [invActionTarget, setInvActionTarget] = useState<{ inv: ApiStaffInvitation; action: 'resend' | 'revoke' } | null>(null);
-  const [linkModal, setLinkModal]         = useState<{ email: string; link: string; warning?: string } | null>(null);
+  const [invActionTarget, setInvActionTarget] = useState<{ inv: ApiStaffInvitation; action: InvitationAction } | null>(null);
+  const [linkModal, setLinkModal]         = useState<{ email: string; link: string; warning?: string; linkOnly?: boolean } | null>(null);
+  const inviteFormRef = useRef<HTMLFormElement>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [formError, setFormError]         = useState('');
 
@@ -199,9 +210,28 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
     }
   };
 
+  // ── copy a freshly issued invitation link (falls back to the link modal) ────
+  const handleCopiedLink = async (email: string, link: string, message: string) => {
+    if (await copyText(link)) {
+      showToast(`${message} — copied to clipboard. No email was sent.`, 'success');
+    } else {
+      setLinkModal({ email, link, linkOnly: true });
+    }
+  };
+
   // ── invite staff (no password) ──────────────────────────────────────────────
-  const handleInviteStaff = async (e: React.FormEvent) => {
+  const handleInviteStaff = (e: React.FormEvent) => {
     e.preventDefault();
+    submitInvitation('EMAIL');
+  };
+
+  const handleCopyInviteLink = () => {
+    // Same validation as the submit button, without submitting the form
+    if (!inviteFormRef.current?.reportValidity()) return;
+    submitInvitation('LINK');
+  };
+
+  const submitInvitation = async (deliveryMethod: InvitationDeliveryMethod) => {
     setFormError(''); setActionLoading(true);
 
     const isAcademic = invForm.role === 'INSTRUCTOR' || invForm.role === 'DEPARTMENT_HEAD';
@@ -221,6 +251,7 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         employeeId:     invForm.employeeId.trim() || undefined,
         phone:          invForm.phone.trim() || undefined,
         specialization: invForm.specialization.trim() || undefined,
+        deliveryMethod,
       });
 
       setInviteOpen(false);
@@ -235,7 +266,9 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         specialization: '',
       });
 
-      if (res.emailWarning && res.invitationLink) {
+      if (deliveryMethod === 'LINK' && res.invitationLink) {
+        await handleCopiedLink(res.invitation.email, res.invitationLink, res.message || 'Invitation link created');
+      } else if (res.emailWarning && res.invitationLink) {
         setLinkModal({ email: res.invitation.email, link: res.invitationLink, warning: res.emailWarning });
       } else {
         showToast(res.message || 'Invitation successfully sent', 'success');
@@ -247,7 +280,7 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         setActiveTab('invitations');
       }
     } catch (e: any) {
-      setFormError(e.message ?? 'Failed to send staff invitation');
+      setFormError(e.message ?? (deliveryMethod === 'LINK' ? 'Failed to create invitation link' : 'Failed to send staff invitation'));
     } finally {
       setActionLoading(false);
     }
@@ -369,6 +402,9 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         } else {
           showToast(res.message || 'Invitation resent successfully', 'success');
         }
+      } else if (action === 'copyLink') {
+        const res = await adminInvitationsApi.resend(inv.id, 'LINK');
+        if (res.invitationLink) await handleCopiedLink(res.invitation.email, res.invitationLink, 'New invitation link generated');
       } else if (action === 'revoke') {
         const res = await adminInvitationsApi.revoke(inv.id);
         showToast(res.message || 'Invitation revoked', 'success');
@@ -569,7 +605,9 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
                           </div>
                           <div>
                             <p className="font-semibold text-(--text-primary) text-xs">{inv.fullName}</p>
-                            <p className="font-mono text-[10px] text-(--text-faint)">{inv.email}</p>
+                            <p className="font-mono text-[10px] text-(--text-faint)">
+                              {inv.email}{inv.deliveryMethod === 'LINK' && <span className="text-(--text-muted)"> · via link</span>}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -599,6 +637,15 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
                                 <RotateCcw className="w-3.5 h-3.5" />
                               </button>
                             </>
+                          )}
+                          {inv.status !== 'ACCEPTED' && (
+                            <button
+                              onClick={() => setInvActionTarget({ inv, action: 'copyLink' })}
+                              className="p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--brand-gold) transition-colors"
+                              title="Generate & Copy New Invitation Link"
+                            >
+                              <Link2 className="w-3.5 h-3.5" />
+                            </button>
                           )}
                           {inv.status === 'PENDING' && (
                             <button
@@ -677,7 +724,7 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         subtitle="Send a secure invitation to onboard new staff"
         width="max-w-xl"
       >
-        <form onSubmit={handleInviteStaff} className="px-6 py-5 space-y-4 font-sans text-xs">
+        <form ref={inviteFormRef} onSubmit={handleInviteStaff} className="px-6 py-5 space-y-4 font-sans text-xs">
           {formError && <InlineError message={formError} />}
 
           <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs flex items-center gap-2">
@@ -740,9 +787,12 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
             <Input label="Specialization (Optional)" value={invForm.specialization} onChange={e => setInvForm({ ...invForm, specialization: e.target.value })} placeholder="e.g. Machine Learning" />
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Button variant="secondary" type="button" className="flex-1" onClick={() => setInviteOpen(false)}>Cancel</Button>
-            <Button variant="gold" type="submit" className="flex-1" disabled={actionLoading}>{actionLoading ? 'Sending...' : 'Send Invitation'}</Button>
+            <Button variant="secondary" type="button" className="flex-1" icon={<Link2 className="w-3.5 h-3.5" />} disabled={actionLoading} onClick={handleCopyInviteLink}>
+              Copy Invitation Link
+            </Button>
+            <Button variant="gold" type="submit" className="flex-1" icon={<Send className="w-3.5 h-3.5" />} disabled={actionLoading}>{actionLoading ? 'Working...' : 'Send Email Invitation'}</Button>
           </div>
         </form>
       </SlidePanel>
@@ -839,6 +889,11 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
                   {linkModal.warning} — The invitation could not be delivered to <span className="font-mono">{linkModal.email}</span>. To verify a custom sender domain, visit <span className="font-mono">resend.com/domains</span>. Use the invitation link below to onboard the staff member manually:
                 </p>
               </div>
+            ) : linkModal.linkOnly ? (
+              <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-300 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Invitation link created for {linkModal.email}. No email was sent — copy the link below and share it securely.</span>
+              </div>
             ) : (
               <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-300 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -858,9 +913,9 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
                   variant="gold"
                   size="sm"
                   icon={<Copy className="w-3.5 h-3.5" />}
-                  onClick={() => {
-                    navigator.clipboard.writeText(linkModal.link);
-                    showToast('Invitation link copied to clipboard!', 'success');
+                  onClick={async () => {
+                    if (await copyText(linkModal.link)) showToast('Invitation link copied to clipboard!', 'success');
+                    else showToast('Could not access the clipboard — select the link and copy it manually.', 'error');
                   }}
                 >
                   Copy Link
@@ -922,22 +977,25 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
       </Modal>
 
       {/* Confirm Invitation action modal (Resend / Revoke) */}
-      <Modal isOpen={!!invActionTarget} onClose={() => setInvActionTarget(null)} title={`Confirm ${invActionTarget?.action === 'resend' ? 'Resend' : 'Revoke'} Invitation`} maxWidth="max-w-sm">
+      <Modal isOpen={!!invActionTarget} onClose={() => setInvActionTarget(null)} title={`Confirm: ${invActionTarget ? INVITATION_ACTION_COPY[invActionTarget.action].title : ''}`} maxWidth="max-w-sm">
         {invActionTarget && (
           <div className="space-y-4 font-sans text-sm">
             <p className="text-(--text-secondary)">
-              Are you sure you want to <span className="font-semibold text-(--brand-gold)">{invActionTarget.action}</span> the staff invitation for{' '}
+              Are you sure you want to <span className="font-semibold text-(--brand-gold)">{INVITATION_ACTION_COPY[invActionTarget.action].verb}</span> the staff invitation for{' '}
               <span className="font-semibold text-(--text-primary)">{invActionTarget.inv.fullName}</span> ({invActionTarget.inv.email})?
             </p>
+            {INVITATION_ACTION_COPY[invActionTarget.action].note && (
+              <p className="text-xs text-(--text-muted)">{INVITATION_ACTION_COPY[invActionTarget.action].note}</p>
+            )}
             <div className="flex gap-3">
               <Button variant="secondary" className="flex-1" onClick={() => setInvActionTarget(null)}>Cancel</Button>
               <Button
-                variant={invActionTarget.action === 'resend' ? 'gold' : 'danger'}
+                variant={invActionTarget.action === 'revoke' ? 'danger' : 'gold'}
                 className="flex-1"
                 disabled={actionLoading}
                 onClick={handleInvitationAction}
               >
-                {actionLoading ? 'Working...' : invActionTarget.action === 'resend' ? 'Resend' : 'Revoke'}
+                {actionLoading ? 'Working...' : INVITATION_ACTION_COPY[invActionTarget.action].confirm}
               </Button>
             </div>
           </div>

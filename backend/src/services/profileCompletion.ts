@@ -99,6 +99,28 @@ export function getMissingFields(profile: ProfileLike | null): string[] {
     .map(({ field }) => field as string);
 }
 
+/** Human-readable names for the required fields (for messages to students/staff). */
+export const PROFILE_FIELD_LABELS: Record<string, string> = {
+  nationality:       'Nationality',
+  dob:               'Date of birth',
+  gender:            'Gender',
+  city:              'City',
+  nationalId:        'National ID',
+  academicYear:      'Academic year',
+  semester:          'Semester',
+  matricResult:      'Matric result',
+  ministryResult:    'Ministry result',
+  profilePictureUrl: 'Profile photo',
+  transcriptUrl:     'Transcript',
+  emergencyName:     'Emergency contact name',
+  emergencyPhone:    'Emergency contact phone',
+};
+
+/** Missing required fields as human-readable labels. */
+export function getMissingFieldLabels(profile: ProfileLike | null): string[] {
+  return getMissingFields(profile).map(f => PROFILE_FIELD_LABELS[f] ?? f);
+}
+
 /**
  * Returns true if all 12 required fields are filled and completion is 100%.
  */

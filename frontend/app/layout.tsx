@@ -6,6 +6,7 @@ import { ThemeScript } from '@/src/components/ThemeScript';
 import { ThemeProvider } from '@/src/context/ThemeContext';
 import { SocketProvider } from '@/src/context/SocketContext';
 import { AIAssistant } from '@/src/components/ai/AIAssistant';
+import { SessionKeeper } from '@/src/components/SessionKeeper';
 
 // Fonts are served from app/fonts (Latin, variable weight) instead of next/font/google,
 // whose download step breaks under Turbopack when Google returns /l/font?kit= URLs.
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <ThemeProvider>
           <SocketProvider>
+            <SessionKeeper />
             {children}
             <AIAssistant />
           </SocketProvider>

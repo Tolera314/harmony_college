@@ -26,12 +26,20 @@ const isNew = (admittedAt: string | null | undefined, daysThreshold = 30): boole
   return diff < daysThreshold * 24 * 60 * 60 * 1000;
 };
 
+/** TVET students study by year; Short Program students by duration (e.g. "8 Months"). */
+const levelLabel = (s: { programType?: string; shortProgramDuration?: string | null; yearLevel: number }) =>
+  s.programType === 'SHORT_PROGRAM' ? (s.shortProgramDuration || 'Short Program') : `Year ${s.yearLevel}`;
+
 const attColor = (rate: number | null) =>
   rate === null ? 'text-(--text-faint)' :
   rate >= 90 ? 'text-(--status-success)' :
   rate >= 80 ? 'text-(--brand-gold)' : 'text-(--status-danger)';
 
-export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> = ({ programType = 'TVET' }) => {
+export const DHStudentsView: React.FC<{
+  programType?: 'TVET' | 'SHORT_PROGRAM';
+  /** Switch the dashboard's TVET / Short Program toggle. */
+  onSwitchProgram?: (pt: 'TVET' | 'SHORT_PROGRAM') => void;
+}> = ({ programType = 'TVET', onSwitchProgram }) => {
   const [students,  setStudents]  = useState<StudentSummary[]>([]);
   const [total,     setTotal]     = useState(0);
   const [page,      setPage]      = useState(1);
@@ -42,6 +50,11 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
   const [statusFilter, setStatusFilter] = useState('');
   const [selected,  setSelected]  = useState<StudentDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  // Students on the other side of the TVET / Short Program toggle — shown as a
+  // hint when this side is empty so the HOD doesn't think nobody was admitted.
+  const [otherTotal, setOtherTotal] = useState(0);
+  const otherProgram: 'TVET' | 'SHORT_PROGRAM' = programType === 'TVET' ? 'SHORT_PROGRAM' : 'TVET';
+  const otherLabel = otherProgram === 'TVET' ? 'TVET' : 'Short Program';
   const LIMIT = 15;
 
   // Get the appropriate filter parameter name based on program type
@@ -78,12 +91,20 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
       const res = await hodStudentsApi.list(params);
       setStudents(res.students);
       setTotal(res.total);
+
+      const unfiltered = !search && !statusFilter && filterValue === undefined;
+      if (res.total === 0 && unfiltered) {
+        const other = await hodStudentsApi.list({ page: 1, limit: 1, programType: otherProgram }).catch(() => null);
+        setOtherTotal(other?.total ?? 0);
+      } else {
+        setOtherTotal(0);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load students');
     } finally {
       setLoading(false);
     }
-  }, [search, academicFilter, statusFilter, programType]);
+  }, [search, academicFilter, statusFilter, programType, otherProgram]);
 
   useEffect(() => { load(page); }, [page, load]);
 
@@ -169,14 +190,28 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
           <table className="w-full text-left text-xs sm:text-sm font-sans min-w-[900px]">
             <thead className="bg-(--hover-overlay) border-b border-(--border-default)">
               <tr>
-                {['Student', 'Program', 'Year', 'GPA', 'Credits', 'Attendance', 'Status'].map(h => (
+                {['Student', 'Program', programType === 'SHORT_PROGRAM' ? 'Duration' : 'Year', 'GPA', 'Credits', 'Attendance', 'Status'].map(h => (
                   <th key={h} className="px-4 py-3.5 font-mono text-[11px] uppercase tracking-wider text-(--text-muted) font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-(--border-subtle) text-(--text-secondary)">
               {students.length === 0 ? (
-                <tr><td colSpan={7} className="text-center py-16 text-(--text-faint) font-sans text-sm">No students match your filters.</td></tr>
+                <tr><td colSpan={7} className="text-center py-16 text-(--text-faint) font-sans text-sm">
+                  {otherTotal > 0 ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <span>No {programType === 'TVET' ? 'TVET' : 'Short Program'} students in your department yet.</span>
+                      <span className="text-(--text-secondary)">
+                        {otherTotal} {otherLabel} student{otherTotal === 1 ? ' is' : 's are'} enrolled.
+                      </span>
+                      {onSwitchProgram && (
+                        <Button variant="gold" size="sm" onClick={() => onSwitchProgram(otherProgram)}>
+                          View {otherLabel} students
+                        </Button>
+                      )}
+                    </div>
+                  ) : 'No students match your filters.'}
+                </td></tr>
               ) : students.map(s => {
                 const sc = standingConfig(s.gpa);
                 return (
@@ -195,7 +230,7 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
                     <td className="px-4 py-3.5 text-(--text-secondary) max-w-[150px]">
                       <span className="truncate block text-xs">{s.program?.name ?? '—'}</span>
                     </td>
-                    <td className="px-4 py-3.5 text-center font-mono text-xs text-(--text-secondary)">{s.yearLevel}</td>
+                    <td className="px-4 py-3.5 text-center font-mono text-xs text-(--text-secondary)">{s.programType === 'SHORT_PROGRAM' ? levelLabel(s) : s.yearLevel}</td>
                     <td className="px-4 py-3.5 font-mono text-sm font-bold text-(--text-primary)">{s.gpa.toFixed(2)}</td>
                     <td className="px-4 py-3.5 font-mono text-xs text-(--text-secondary)">
                       {s.totalCredits}{s.program ? `/${s.program.totalCredits}` : ''}
@@ -282,7 +317,7 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
             <div className="grid grid-cols-3 gap-4">
               {[
                 { label: 'Cumulative GPA', value: selected.gpa.toFixed(2), icon: '📊' },
-                { label: 'Year Level', value: `Year ${selected.yearLevel}`, icon: '🎓' },
+                { label: selected.programType === 'SHORT_PROGRAM' ? 'Duration' : 'Year Level', value: levelLabel(selected), icon: '🎓' },
                 { label: 'Attendance Rate', value: selected.attendance.rate !== null ? `${selected.attendance.rate}%` : 'N/A', icon: '✓' },
               ].map(item => (
                 <div key={item.label} className="p-4 bg-(--hover-overlay) rounded-xl border border-(--border-subtle) text-center hover:border-(--brand-gold) transition-colors">

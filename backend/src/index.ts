@@ -15,6 +15,7 @@ import studentRouter        from './routes/student';
 import registrarRouter      from './routes/registrar';
 import studentDashRouter    from './routes/studentDashboard';
 import attendanceRouter     from './routes/attendance';
+import dailyAttendanceRouter from './routes/dailyAttendance';
 import instructorRouter     from './routes/instructor';
 import departmentHeadRouter from './routes/departmentHead';
 import hrRouter             from './routes/hr';
@@ -78,6 +79,8 @@ app.use('/api/messages/conversations/:id/messages', sendMessageLimiter);
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',               authRouter);
+// Daily QR + GPS attendance (its own paths; mounted before /api/student and /api/attendance)
+app.use('/api',                    dailyAttendanceRouter);
 app.use('/api/notifications',      authenticate, notificationsRouter);
 app.use('/api/upload',             authenticate, uploadRouter);
 app.use('/api/advisor',            authenticate, advisorRouter);

@@ -1,5 +1,6 @@
 'use client';
 
+import { WheelDatePicker } from '@/src/components/ui/WheelDatePicker';
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
@@ -577,13 +578,11 @@ function StepPersonal({ profile, errors, onChange }: {
           icon={Flag}
           options={['Ethiopian', 'Other']} />
         <WizardInput id="dob" label="Date of Birth" type="date" value={profile.dob}
-          onChange={(v) => onChange('dob', v)} required error={errors.dob} icon={Calendar}
+          onChange={(v) => onChange('dob', v)} required error={errors.dob}
           children={
-            <input id="dob" type="date" value={profile.dob}
-              onChange={(e) => onChange('dob', e.target.value)}
-              required aria-invalid={!!errors.dob}
-              className="w-full py-3 pl-10 pr-4 rounded-xl border text-sm font-sans transition-colors focus:outline-none dark:[color-scheme:dark] light:[color-scheme:light]"
-              style={{ backgroundColor: 'var(--bg-input)', borderColor: errors.dob ? 'var(--status-danger)' : 'var(--border-default)', color: 'var(--text-primary)' }} />
+            <WheelDatePicker id="dob" value={profile.dob}
+              onChange={(v) => onChange('dob', v)}
+              required error={!!errors.dob} placeholder="Select your date of birth" />
           } />
       </div>
       <div>
@@ -717,14 +716,6 @@ function StepAcademic({ profile, errors, onChange, departments, loadingDepartmen
             </span>
           </div>
         </div>
-        <WizardSelect 
-          id="semester" 
-          label={profile.programType === 'Short Program' ? 'Term' : 'Semester'} 
-          value={profile.semester}
-          onChange={(v) => onChange('semester', v)} 
-          icon={BookOpen}
-          options={profile.programType === 'Short Program' ? ['Term 1', 'Term 2', 'Term 3', 'Summer / Kiremt'] : ['Semester I', 'Semester II', 'Semester III', 'Summer / Kiremt']} 
-        />
       </div>
 
       {/* Required academic results — no Optional label */}
@@ -872,7 +863,6 @@ function StepReview({ state, profilePic, onEdit }: {
       { label: 'Program Type', value: profile.programType || '—' },
       { label: 'Duration', value: profile.programType === 'Short Program' ? (profile.shortProgramDuration || '—') : 'N/A' },
       { label: 'Academic Year', value: profile.academicYear },
-      { label: profile.programType === 'Short Program' ? 'Term' : 'Semester', value: profile.semester },
       { label: 'Matric Result', value: profile.matricResult || '—' },
       { label: 'Ministry Result', value: profile.ministryResult || '—' },
     ]},

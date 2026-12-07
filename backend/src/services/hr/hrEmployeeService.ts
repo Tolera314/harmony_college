@@ -24,9 +24,13 @@ import { prisma } from '../../lib/prisma';
 import { getEmailProvider } from '../../lib/providers';
 import { writeHRAudit } from './hrAuditService';
 import { Role, AccountStatus } from '@prisma/client';
-import { INVITATION_LIFETIME_HOURS } from '../../services/invitationService';
+import {
+  issueInvitationToken,
+  buildInvitationLink,
+  computeInvitationStatus,
+  InvitationDeliveryMethod,
+} from '../../services/invitationService';
 // Shared constant — keep in sync
-const INVITE_EXPIRY_HOURS = INVITATION_LIFETIME_HOURS ?? 48;
 
 // ── Role rules ────────────────────────────────────────────────────────────────
 
@@ -243,13 +247,7 @@ export async function listEmployees(q: EmployeeListQuery) {
     ...rest
   }) => {
     const inv = latestInvByEmail.get(rest.email.toLowerCase());
-    let invitationStatus: 'NONE' | 'PENDING' | 'ACCEPTED' | 'EXPIRED' = 'NONE';
-    if (inv) {
-      if (inv.acceptedAt) invitationStatus = 'ACCEPTED';
-      else if (inv.revokedAt) invitationStatus = 'NONE';
-      else if (inv.expiresAt <= new Date()) invitationStatus = 'EXPIRED';
-      else invitationStatus = 'PENDING';
-    }
+    const invitationStatus: EmployeeInvitationStatus = inv ? computeInvitationStatus(inv) : 'NONE';
     return { ...rest, invitationStatus };
   });
 
@@ -258,17 +256,15 @@ export async function listEmployees(q: EmployeeListQuery) {
 
 // ── Get by ID ─────────────────────────────────────────────────────────────────
 
-async function getInvitationStatusForEmail(email: string): Promise<'NONE' | 'PENDING' | 'ACCEPTED' | 'EXPIRED'> {
+type EmployeeInvitationStatus = 'NONE' | ReturnType<typeof computeInvitationStatus>;
+
+async function getInvitationStatusForEmail(email: string): Promise<EmployeeInvitationStatus> {
   const inv = await prisma.staffInvitation.findFirst({
     where: { email: email.toLowerCase() },
     orderBy: { createdAt: 'desc' },
     select: { acceptedAt: true, revokedAt: true, expiresAt: true },
   });
-  if (!inv) return 'NONE';
-  if (inv.acceptedAt) return 'ACCEPTED';
-  if (inv.revokedAt) return 'NONE';
-  if (inv.expiresAt <= new Date()) return 'EXPIRED';
-  return 'PENDING';
+  return inv ? computeInvitationStatus(inv) : 'NONE';
 }
 
 export async function getEmployeeById(id: string) {
@@ -493,6 +489,7 @@ export async function inviteEmployee(
   employeeId: string,
   actorUserId: string,
   ipAddress?: string | null,
+  deliveryMethod: InvitationDeliveryMethod = InvitationDeliveryMethod.EMAIL,
 ) {
   const employee = await prisma.hREmployee.findUnique({
     where: { id: employeeId },
@@ -563,10 +560,8 @@ export async function inviteEmployee(
     data: { revokedAt: new Date() },
   });
 
-  // Generate secure token
-  const rawToken = crypto.randomBytes(32).toString('hex');
-  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-  const expiresAt = new Date(Date.now() + INVITE_EXPIRY_HOURS * 3600 * 1000);
+  // Generate secure token (shared with all staff invitations)
+  const { rawToken, tokenHash, expiresAt, lifetimeHours } = issueInvitationToken();
 
   // Create invitation record
   await prisma.staffInvitation.create({
@@ -578,6 +573,7 @@ export async function inviteEmployee(
       positionTitle:   employee.position,
       employeeId:      employee.employeeCode,
       phone:           employee.phone ?? null,
+      deliveryMethod,
       tokenHash,
       expiresAt,
       invitedByUserId: invitingUserId,
@@ -585,8 +581,7 @@ export async function inviteEmployee(
   });
 
   // Build activation link
-  const appBaseUrl = process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001';
-  const activationLink = `${appBaseUrl}/activate-account?token=${rawToken}`;
+  const activationLink = buildInvitationLink(rawToken, '/activate-account');
 
   console.log(`\n========================================================================`);
   console.log(`🎓 [ACCOUNT ACTIVATION LINK GENERATED]`);
@@ -595,18 +590,23 @@ export async function inviteEmployee(
   console.log(`   Link:      ${activationLink}`);
   console.log(`========================================================================\n`);
 
-  // Send invitation email
-  const emailResult = await getEmailProvider().sendAccountActivationEmail(normalizedEmail, {
-    fullName:       employee.fullName.trim(),
-    role:           employee.systemRole,
-    position:       employee.position,
-    departmentName: deptForInvitation.name,
-    activationLink,
-    expiresInHours: INVITE_EXPIRY_HOURS,
-  });
+  // Send invitation email (LINK delivery: HR copies the link, nothing is emailed)
+  const isLink = deliveryMethod === InvitationDeliveryMethod.LINK;
+  const emailResult = isLink
+    ? { success: true as const, error: undefined }
+    : await getEmailProvider().sendAccountActivationEmail(normalizedEmail, {
+        fullName:       employee.fullName.trim(),
+        role:           employee.systemRole,
+        position:       employee.position,
+        departmentName: deptForInvitation.name,
+        activationLink,
+        expiresInHours: lifetimeHours,
+      });
 
   // Log result — keep invitation alive even if email fails, so HR can use resend
-  if (!emailResult.success) {
+  if (isLink) {
+    console.log(`[HR Invite] Invitation link generated for ${normalizedEmail} (${employee.employeeCode}); no email sent.`);
+  } else if (!emailResult.success) {
     console.warn(`[HR Invite] Email delivery warning for ${normalizedEmail}: ${emailResult.error ?? 'Unknown mail provider error'}`);
   } else {
     console.log(`[HR Invite] Invitation email sent to ${normalizedEmail} (${employee.employeeCode}) for role ${employee.systemRole}.`);
@@ -618,10 +618,12 @@ export async function inviteEmployee(
     actorUserId,
     actorName: await prisma.user.findUnique({ where: { id: actorUserId }, select: { fullName: true } })
       .then(u => u?.fullName ?? 'HR Officer').catch(() => 'HR Officer'),
-    action:    'Invitation Sent',
+    action:    isLink ? 'Invitation Link Generated' : 'Invitation Sent',
     employeeName: employee.fullName,
     module:    'Employees',
-    description: `Activation invitation sent to ${normalizedEmail} for role ${employee.systemRole}.`,
+    description: isLink
+      ? `Activation invitation link generated for ${normalizedEmail} for role ${employee.systemRole}.`
+      : `Activation invitation sent to ${normalizedEmail} for role ${employee.systemRole}.`,
     status:    'SUCCESS',
   });
 
@@ -629,7 +631,8 @@ export async function inviteEmployee(
     success:      true,
     email:        normalizedEmail,
     activationLink,
-    expiresInHours: INVITE_EXPIRY_HOURS,
+    expiresInHours: lifetimeHours,
+    deliveryMethod,
     emailWarning: emailResult.success ? undefined : (emailResult.error ?? 'Email delivery failed'),
   };
 }
@@ -643,6 +646,7 @@ export async function inviteEmployee(
 export async function resendEmployeeInvite(
   employeeId: string,
   actorUserId: string,
+  deliveryMethod: InvitationDeliveryMethod = InvitationDeliveryMethod.EMAIL,
 ) {
   const employee = await prisma.hREmployee.findUnique({
     where: { id: employeeId },
@@ -669,7 +673,42 @@ export async function resendEmployeeInvite(
   });
 
   // Now call inviteEmployee (which will create a fresh token and send email)
-  return inviteEmployee(employeeId, actorUserId);
+  return inviteEmployee(employeeId, actorUserId, null, deliveryMethod);
+}
+
+// ── Revoke Invitation to HR Employee ──────────────────────────────────────────
+
+/**
+ * Revokes the employee's pending invitation so its link stops working.
+ * A new one can be issued later with Invite / Resend.
+ */
+export async function revokeEmployeeInvite(employeeId: string, actorUserId: string) {
+  const employee = await prisma.hREmployee.findUnique({
+    where:  { id: employeeId },
+    select: { fullName: true, email: true },
+  });
+  if (!employee) throw new Error('Employee not found');
+  if (!employee.email) throw new Error('Employee has no registered email address');
+
+  const normalizedEmail = employee.email.trim().toLowerCase();
+  const { count } = await prisma.staffInvitation.updateMany({
+    where: { email: normalizedEmail, acceptedAt: null, revokedAt: null },
+    data:  { revokedAt: new Date() },
+  });
+  if (count === 0) throw new Error(`${normalizedEmail} has no pending invitation to revoke.`);
+
+  await writeHRAudit({
+    actorUserId,
+    actorName: await prisma.user.findUnique({ where: { id: actorUserId }, select: { fullName: true } })
+      .then(u => u?.fullName ?? 'HR Officer').catch(() => 'HR Officer'),
+    action:       'Invitation Revoked',
+    employeeName: employee.fullName,
+    module:       'Employees',
+    description:  `Pending invitation for ${normalizedEmail} was revoked.`,
+    status:       'SUCCESS',
+  });
+
+  return { success: true, email: normalizedEmail };
 }
 
 // ── Update ────────────────────────────────────────────────────────────────────

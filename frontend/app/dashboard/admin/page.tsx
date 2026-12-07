@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminDailyAttendance } from '@/src/components/attendance/DailyAttendanceViews';
 import React, { useState, useEffect } from 'react';
 import { AdminNavTab, AdminNotification, AdminProfile as UiAdminProfile, UserRole } from '@/src/types/admin';
 import { adminSettingsApi } from '@/src/lib/adminApi';
@@ -128,7 +129,7 @@ export default function AdminDashboardPage() {
       case 'programs':      return <AdminProgramsView programType={programType} />;
       case 'admissions':    return <AdminAdmissionsView programType={programType} />;
       case 'registrar':     return <AdminRegistrarView programType={programType} />;
-      case 'attendance':    return <AdminAttendanceView programType={programType} />;
+      case 'attendance':    return <AdminDailyAttendance classSessions={<AdminAttendanceView programType={programType} />} />;
       case 'finance':       return <AdminFinanceView programType={programType} />;
       case 'hr':            return <AdminHRView programType={programType} />;
       case 'payments':      return <AdminPaymentsView programType={programType} />;

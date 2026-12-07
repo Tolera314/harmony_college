@@ -29,19 +29,28 @@ const PROFILE_SELECT = {
   },
 } as const;
 
-export async function getPendingRegistrationPayments(query: Record<string, string | undefined>) {
-  const page = Math.max(1, parseInt(query.page ?? '1', 10) || 1);
-  const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10) || 20));
-  const skip = (page - 1) * limit;
-  const search = typeof query.search === 'string' ? query.search : undefined;
-
-  const where: any = {
+/**
+ * Students who have paid (or uploaded payment evidence) but whose registration
+ * fee the Finance Officer has not verified yet. Shared with the Registrar's
+ * "Awaiting Finance" view so both roles see the same set.
+ */
+export function awaitingFinanceVerificationWhere() {
+  return {
     paymentVerifiedByFinance: false,
     OR: [
       { registrationFeePaid: true },
       { user: { application: { registrationScreenshotUrl: { not: null } } } },
     ],
   };
+}
+
+export async function getPendingRegistrationPayments(query: Record<string, string | undefined>) {
+  const page = Math.max(1, parseInt(query.page ?? '1', 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10) || 20));
+  const skip = (page - 1) * limit;
+  const search = typeof query.search === 'string' ? query.search : undefined;
+
+  const where: any = awaitingFinanceVerificationWhere();
   if (query.programType) {
     where.programType = query.programType;
   }

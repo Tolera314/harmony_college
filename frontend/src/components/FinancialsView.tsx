@@ -1,3 +1,4 @@
+import { isSessionExpiredError } from '@/src/lib/sessionEvents';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { StudentProfile } from '../types';
 import { PaymentMethodPicker } from './payment/PaymentMethodPicker';
@@ -120,7 +121,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
       const data = await studentDashApi.getInstallments();
       setScheduleData(data);
     } catch (err) {
-      console.error('Failed to load installment schedule:', err);
+      if (!isSessionExpiredError(err)) console.error('Failed to load installment schedule:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);

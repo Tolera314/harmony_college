@@ -1,5 +1,7 @@
 'use client';
 
+import { tryRefreshSession } from '@/src/lib/sessionRefresh';
+
 /**
  * Finance Officer → Registration Fee Verification View
  * 
@@ -64,9 +66,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (res.status === 401) {
-    const refreshed = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-      .then(r => r.ok)
-      .catch(() => false);
+    const refreshed = await tryRefreshSession();
     if (!refreshed) throw new Error('Session expired. Please sign in again.');
     const retry = await fetch(path, {
       ...init,

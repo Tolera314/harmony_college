@@ -4,22 +4,15 @@
  * Cookies are sent automatically (credentials: 'include').
  */
 
+import { tryRefreshSession } from './sessionRefresh';
+
 const BASE = '';
 
 // Track whether a refresh is already in-flight so concurrent 401s don't
 // each trigger their own refresh, causing a race / token rotation conflict.
-let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefresh(): Promise<boolean> {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = fetch('/api/auth/refresh', {
-    method:      'POST',
-    credentials: 'include',
-  })
-    .then(r => r.ok)
-    .catch(() => false)
-    .finally(() => { refreshPromise = null; });
-  return refreshPromise;
+  return tryRefreshSession(); // shared: one refresh at a time across clients and tabs
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -182,6 +175,9 @@ export const adminUsersApi = {
     apiFetch<{ success: boolean }>(`/api/admin/users/${id}`, { method: 'DELETE' }),
 };
 
+/** EMAIL sends the invitation email; LINK returns a link for the inviter to copy. */
+export type InvitationDeliveryMethod = 'EMAIL' | 'LINK';
+
 export interface ApiStaffInvitation {
   id:              string;
   email:           string;
@@ -197,6 +193,7 @@ export interface ApiStaffInvitation {
   revokedAt?:      string;
   createdAt:       string;
   status:          'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+  deliveryMethod?: InvitationDeliveryMethod;
   department?:     { id: string; name: string; code: string } | null;
   invitedByUser?:  { id: string; fullName: string; email: string };
   acceptedByUser?: { id: string; fullName: string; email: string };
@@ -235,6 +232,7 @@ export const adminInvitationsApi = {
     // Optional legacy fields
     employeeId?: string;
     specialization?: string;
+    deliveryMethod?: InvitationDeliveryMethod;
   }) => apiFetch<{ success: boolean; message: string; invitation: ApiStaffInvitation; emailWarning?: string; invitationLink?: string }>('/api/admin/invitations', {
     method: 'POST',
     body: JSON.stringify(data),
@@ -259,9 +257,11 @@ export const adminInvitationsApi = {
     body: JSON.stringify(data),
   }),
 
-  resend: (id: string) =>
+  /** Issues a fresh token (old link stops working). EMAIL re-sends; LINK only returns the new link. */
+  resend: (id: string, deliveryMethod: InvitationDeliveryMethod = 'EMAIL') =>
     apiFetch<{ success: boolean; message: string; invitation: ApiStaffInvitation; emailWarning?: string; invitationLink?: string }>(`/api/admin/invitations/${id}/resend`, {
       method: 'POST',
+      body: JSON.stringify({ deliveryMethod }),
     }),
 
   revoke: (id: string) =>

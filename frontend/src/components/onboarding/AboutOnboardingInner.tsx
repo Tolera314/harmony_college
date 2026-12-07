@@ -1,5 +1,7 @@
 'use client';
 
+import { tryRefreshSession } from '@/src/lib/sessionRefresh';
+
 /**
  * /onboarding/about
  *
@@ -22,12 +24,8 @@ import { Button } from '@/src/components/ui/Button';
 interface Dept { id: string; name: string; code: string; description: string | null; }
 
 // ── API helpers ───────────────────────────────────────────────────────────────
-let refreshing: Promise<boolean> | null = null;
 async function tryRefresh(): Promise<boolean> {
-  if (refreshing) return refreshing;
-  refreshing = fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-    .then(r => r.ok).catch(() => false).finally(() => { refreshing = null; });
-  return refreshing;
+  return tryRefreshSession(); // shared: one refresh at a time across clients and tabs
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {

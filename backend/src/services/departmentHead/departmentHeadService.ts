@@ -757,6 +757,7 @@ export async function getStudents(
       select: {
         id: true, studentId: true, yearLevel: true, gpa: true,
         totalCredits: true, status: true, admittedAt: true,
+        programType: true, shortProgramDuration: true,
         user:    { select: { fullName: true, email: true } },
         program: { select: { id: true, name: true, code: true, totalCredits: true } },
         _count:  { select: { enrollments: true } },
@@ -795,6 +796,8 @@ export async function getStudents(
       email:           s.user.email,
       program:         s.program,
       yearLevel:       s.yearLevel,
+      programType:     s.programType,
+      shortProgramDuration: s.shortProgramDuration,
       gpa:             s.gpa,
       totalCredits:    s.totalCredits,
       status:          s.status,
@@ -860,7 +863,7 @@ export async function getStudentDetail(userId: string, studentRecordId: string) 
     select: {
       id: true, studentId: true, yearLevel: true, gpa: true,
       totalCredits: true, status: true, admittedAt: true,
-      departmentId: true,
+      departmentId: true, programType: true, shortProgramDuration: true,
       user:    { select: { fullName: true, email: true, phone: true } },
       program: { select: { id: true, name: true, code: true, totalCredits: true } },
       enrollments: {

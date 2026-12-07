@@ -5,19 +5,15 @@
  * Silent token-refresh on 401, redirect to /signin on failure.
  */
 
+import { tryRefreshSession } from './sessionRefresh';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Core fetch with silent refresh
 // ─────────────────────────────────────────────────────────────────────────────
 
-let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefresh(): Promise<boolean> {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-    .then(r => r.ok)
-    .catch(() => false)
-    .finally(() => { refreshPromise = null; });
-  return refreshPromise;
+  return tryRefreshSession(); // shared: one refresh at a time across clients and tabs
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {

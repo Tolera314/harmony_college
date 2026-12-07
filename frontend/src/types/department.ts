@@ -12,6 +12,7 @@ export type DHNavTab =
   | 'course_assignments'
   | 'academic_performance'
   | 'academic_monitoring'
+  | 'attendance'
   | 'reports'
   | 'notifications'
   | 'audit_log'

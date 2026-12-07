@@ -42,6 +42,10 @@ export const HROverviewView: React.FC<HROverviewViewProps> = ({ setActiveTab }) 
   const { kpis, currentPayroll, departmentBreakdown, employmentTypeBreakdown, statusBreakdown,
           pendingLeaveRequests, expiringContractList, recentAudit, sparklines } = data;
 
+  const budgetedDepts = departmentBreakdown.filter(
+    (d): d is typeof d & { budget: number } => d.budget != null && d.budget > 0,
+  );
+
   const deptBar = departmentBreakdown.map(d => ({
     label: d.name.split(' ')[0].slice(0, 6),
     value: d.employeeCount,
@@ -167,11 +171,10 @@ export const HROverviewView: React.FC<HROverviewViewProps> = ({ setActiveTab }) 
             <p className="font-sans text-xs text-(--text-faint) mt-0.5">Allocated budget per department (ETB)</p>
           </div>
           <div className="space-y-2.5">
-            {departmentBreakdown
-              .filter(d => d.budget > 0)
+            {budgetedDepts
               .sort((a, b) => b.budget - a.budget)
               .map(d => {
-                const maxBudget = Math.max(...departmentBreakdown.map(x => x.budget), 1);
+                const maxBudget = Math.max(...budgetedDepts.map(x => x.budget), 1);
                 const pct = Math.round((d.budget / maxBudget) * 100);
                 return (
                   <div key={d.id} className="space-y-1">

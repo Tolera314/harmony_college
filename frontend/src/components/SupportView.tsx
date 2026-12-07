@@ -1,3 +1,4 @@
+import { isSessionExpiredError } from '@/src/lib/sessionEvents';
 import React, { useState, useRef, useEffect } from 'react';
 import { AdvisorMessage, StudentProfile } from '../types';
 import {
@@ -89,7 +90,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ profile }) => {
 
       setMessages((prev) => [...prev, botMsg]);
     } catch (err: any) {
-      console.error('Advisor Chat Error:', err);
+      if (!isSessionExpiredError(err)) console.error('Advisor Chat Error:', err);
       const errorMsg: AdvisorMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',

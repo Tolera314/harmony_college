@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyJWT } from '@/src/lib/auth';
+import { safeRedirectPath } from '@/src/lib/roleRoutes';
 
 export const runtime = 'nodejs';
 
@@ -86,6 +87,10 @@ export async function middleware(req: NextRequest) {
     const role             = session.role             as string  | undefined;
     const profileCompleted = session.profileCompleted as boolean | undefined;
 
+    // Already signed in and sent here with ?redirect= (e.g. from /attend): go straight back.
+    const redirectTo = safeRedirectPath(req.nextUrl.searchParams.get('redirect'));
+    if (redirectTo) return NextResponse.redirect(new URL(redirectTo, req.url));
+
     if (role === 'STUDENT' && profileCompleted === false) {
       return NextResponse.redirect(new URL('/welcome', req.url));
     }
@@ -129,7 +134,7 @@ export async function middleware(req: NextRequest) {
           secure:   process.env.NODE_ENV === 'production',
           sameSite: 'lax',
           path:     '/',
-          maxAge:   3600,
+          maxAge:   60 * 60 * 24, // 24 hours — matches backend ACCESS_TOKEN_EXPIRES_IN=24h
         });
         return res;
       }
@@ -146,7 +151,7 @@ export async function middleware(req: NextRequest) {
       secure:   process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path:     '/',
-      maxAge:   3600, // 1 hour — matches backend ACCESS_TOKEN_EXPIRES_IN=1h
+      maxAge:   60 * 60 * 24, // 24 hours — matches backend ACCESS_TOKEN_EXPIRES_IN=24h
     });
   }
 

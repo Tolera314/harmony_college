@@ -16,6 +16,7 @@
  * - ECTS-based GPA calculations
  */
 
+import { isSessionExpiredError } from '@/src/lib/sessionEvents';
 import React, { useState, useEffect } from 'react';
 import { 
   BookOpen, Award, TrendingUp, Download, Printer, 
@@ -97,7 +98,7 @@ export const MyCoursesView: React.FC = () => {
       setData(result);
     } catch (err: any) {
       setError(err.message || 'Failed to load academic data');
-      console.error('Failed to load my courses data:', err);
+      if (!isSessionExpiredError(err)) console.error('Failed to load my courses data:', err);
     } finally {
       setLoading(false);
     }

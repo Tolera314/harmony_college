@@ -4,6 +4,8 @@
  * Cookies (httpOnly accessToken) are forwarded automatically.
  */
 
+import { SessionExpiredError, notifySessionExpired } from './sessionEvents';
+
 const BASE = '/api/student/dashboard';
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -13,6 +15,11 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
   const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  if (res.status === 401) {
+    const message = (data as any).error ?? 'Your session has expired. Please sign in again.';
+    notifySessionExpired(message);
+    throw new SessionExpiredError(message);
+  }
   if (!res.ok) throw new Error((data as any).error ?? `Request failed: ${res.status}`);
   return data as T;
 }
