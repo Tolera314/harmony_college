@@ -281,7 +281,7 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
         </div>
 
         {/* ── Official Department Academic Registration Card ── */}
-        <div className="p-4 rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md space-y-3">
+        <div className="p-4 rounded-2xl border border-(--border-default) bg-(--bg-input) backdrop-blur-md space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-[#E9C349]/15 border border-[#E9C349]/30 flex items-center justify-center text-[#E9C349] font-mono font-bold text-xs shrink-0">
@@ -291,7 +291,7 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#E9C349] font-bold block">
                   Registered Academic Department
                 </span>
-                <h3 className="font-serif text-base font-bold text-white mt-0.5">
+                <h3 className="font-serif text-base font-bold text-(--text-primary) mt-0.5">
                   {currentDept?.name ?? 'Department Pending'}
                 </h3>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -341,7 +341,7 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
               <button
                 key={dept}
                 onClick={() => setSelectedDept(dept)}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all"
+                className="px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all"
                 style={selectedDept === dept
                   ? { backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)', fontWeight: 600 }
                   : { backgroundColor: 'var(--hover-overlay)', color: 'var(--text-secondary)' }}
@@ -499,16 +499,16 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-[#141417] border border-white/10 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl text-white font-sans"
+            className="bg-(--bg-card-solid) border border-(--border-default) rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl text-(--text-primary) font-sans"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-(--border-default)">
               <div className="flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-[#E9C349]" />
                 <h3 className="font-serif text-lg font-bold">Select Academic Department</h3>
               </div>
               <button
                 onClick={() => setChangeDeptModalOpen(false)}
-                className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/10"
+                className="p-1 text-zinc-400 hover:text-(--text-primary) rounded-lg hover:bg-(--active-overlay)"
               >
                 ✕
               </button>
@@ -527,8 +527,8 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
                     onClick={() => setTargetDeptId(dept.id)}
                     className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
                       isSelected
-                        ? 'bg-[#E9C349]/15 border-[#E9C349] text-white'
-                        : 'bg-black/40 border-white/5 hover:border-white/20 text-zinc-300'
+                        ? 'bg-[#E9C349]/15 border-[#E9C349] text-(--text-primary)'
+                        : 'bg-(--bg-input) border-(--border-subtle) hover:border-(--border-strong) text-zinc-300'
                     }`}
                   >
                     <div>
@@ -541,7 +541,7 @@ export const CourseRegistrationView: React.FC<Props> = ({ profile }) => {
               })}
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+            <div className="flex justify-end gap-2 pt-2 border-t border-(--border-default)">
               <Button variant="secondary" size="sm" onClick={() => setChangeDeptModalOpen(false)}>
                 Cancel
               </Button>

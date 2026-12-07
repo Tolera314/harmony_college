@@ -114,7 +114,7 @@ export const HRPayrollView: React.FC = () => {
             const isActive = selected.id === pr.id;
             return (
               <button key={pr.id} onClick={() => selectRecord(pr.id)}
-                className={`w-full text-left p-3 rounded-xl border transition-all ${isActive ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border)' : 'bg-(--hover-overlay) border-(--border-subtle) hover:bg-(--hover-overlay)'}`}>
+                className={`w-full text-left p-3 rounded-lg border transition-all ${isActive ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border)' : 'bg-(--hover-overlay) border-(--border-subtle) hover:bg-(--hover-overlay)'}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className={`font-mono text-xs font-bold ${isActive ? 'text-(--brand-gold)' : 'text-(--text-secondary)'}`}>{pr.month} {pr.year}</span>
                   {pr.stage === 'LOCKED' && <Lock className="w-3 h-3 text-(--text-faint)" />}
@@ -199,7 +199,7 @@ export const HRPayrollView: React.FC = () => {
                     <div className="flex gap-1">
                       <button disabled={payslipPage === 1}
                         onClick={() => setPayslipPage(p => Math.max(1, p - 1))}
-                        className="px-2 py-1 text-[10px] font-mono rounded-lg border border-(--border-default) bg-(--hover-overlay) disabled:opacity-40 hover:border-(--brand-gold)/50 transition-colors">
+                        className="px-2 py-1 text-xs font-mono rounded-lg border border-(--border-default) bg-(--hover-overlay) disabled:opacity-40 hover:border-(--brand-gold)/50 transition-colors">
                         ‹ Prev
                       </button>
                       <span className="px-2 py-1 text-[10px] font-mono text-(--text-faint)">
@@ -207,7 +207,7 @@ export const HRPayrollView: React.FC = () => {
                       </span>
                       <button disabled={payslipPage === totalPayslipPages}
                         onClick={() => setPayslipPage(p => Math.min(totalPayslipPages, p + 1))}
-                        className="px-2 py-1 text-[10px] font-mono rounded-lg border border-(--border-default) bg-(--hover-overlay) disabled:opacity-40 hover:border-(--brand-gold)/50 transition-colors">
+                        className="px-2 py-1 text-xs font-mono rounded-lg border border-(--border-default) bg-(--hover-overlay) disabled:opacity-40 hover:border-(--brand-gold)/50 transition-colors">
                         Next ›
                       </button>
                     </div>

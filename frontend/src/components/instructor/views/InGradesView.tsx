@@ -372,10 +372,10 @@ export const InGradesView: React.FC<InGradesViewProps> = ({ programType }) => {
               <button
                 key={c.id}
                 onClick={() => handleSelectCourse(c.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-mono font-semibold transition-all duration-150 ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-mono font-semibold transition-all duration-150 ${
                   isActive
-                    ? 'bg-[#E9C349]/15 border-[#E9C349]/50 text-[#E9C349] shadow-sm shadow-[#E9C349]/10'
-                    : 'border-white/10 text-zinc-300 hover:border-white/25 hover:text-white'
+                    ? 'bg-[#E9C349]/15 border-[#E9C349]/50 text-[#E9C349] shadow-sm'
+                    : 'border-(--border-default) text-zinc-300 hover:border-white/25 hover:text-(--text-primary)'
                 }`}
               >
                 <span>{c.course.code}</span>
@@ -400,7 +400,7 @@ export const InGradesView: React.FC<InGradesViewProps> = ({ programType }) => {
           PENDING:     { cls: 'bg-zinc-500/10 border-zinc-500/30 text-zinc-400',        label: 'PENDING' },
         }[st];
         return (
-          <div className="p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Left: identity */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-[#E9C349]/15 border border-[#E9C349]/30 flex items-center justify-center font-mono font-bold text-xs text-[#E9C349] shrink-0">
@@ -408,7 +408,7 @@ export const InGradesView: React.FC<InGradesViewProps> = ({ programType }) => {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-white text-sm">
+                  <span className="font-semibold text-(--text-primary) text-sm">
                     {selectedClass.course.code} — {selectedClass.course.name}
                   </span>
                   <span className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold uppercase tracking-wider ${statusCfg.cls}`}>
@@ -424,7 +424,7 @@ export const InGradesView: React.FC<InGradesViewProps> = ({ programType }) => {
             </div>
             {/* Right: meta chips */}
             <div className="flex items-center gap-2 text-[11px] font-mono shrink-0">
-              <span className="px-2.5 py-1 rounded-lg bg-black/30 border border-white/10 text-zinc-400">
+              <span className="px-2.5 py-1 rounded-lg bg-(--bg-input) border border-(--border-default) text-zinc-400">
                 {grades.length} student{grades.length !== 1 ? 's' : ''}
               </span>
               {(selectedClass as any)?.semester?.isClosed ? (

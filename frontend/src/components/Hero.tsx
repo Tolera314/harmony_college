@@ -31,7 +31,7 @@ export default function Hero() {
     : { backgroundColor: 'var(--bg-glass)', border: '1px solid var(--border-default)' };
 
   return (
-    <header id="about" className="relative min-h-screen w-full flex items-center overflow-hidden pt-20">
+    <header id="about" className="theme-on-dark relative min-h-screen w-full flex items-center overflow-hidden pt-20">
       {/* Background Cinematic Image with Overlays */}
       <div className="absolute inset-0 z-0">
         {isLight ? (

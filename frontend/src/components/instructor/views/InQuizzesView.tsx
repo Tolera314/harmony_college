@@ -730,7 +730,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
             <button
               type="button"
               onClick={() => setAssessmentFilter('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 assessmentFilter === 'ALL'
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border) font-semibold'
                   : 'text-(--text-secondary) hover:text-(--text-primary) bg-(--hover-overlay)'
@@ -741,7 +741,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
             <button
               type="button"
               onClick={() => setAssessmentFilter('QUIZ')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 assessmentFilter === 'QUIZ'
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border) font-semibold'
                   : 'text-(--text-secondary) hover:text-(--text-primary) bg-(--hover-overlay)'
@@ -752,7 +752,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
             <button
               type="button"
               onClick={() => setAssessmentFilter('EXAM')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                 assessmentFilter === 'EXAM'
                   ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30 font-semibold'
                   : 'text-(--text-secondary) hover:text-(--text-primary) bg-(--hover-overlay)'
@@ -1375,7 +1375,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
                             <button
                               type="button"
                               onClick={() => addOption(q.id)}
-                              className="text-[11px] font-sans font-semibold text-(--brand-gold) hover:underline"
+                              className="text-xs font-sans font-semibold text-(--brand-gold) hover:underline"
                             >
                               + Add Option
                             </button>

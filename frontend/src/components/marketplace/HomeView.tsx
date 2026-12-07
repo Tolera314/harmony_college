@@ -94,7 +94,7 @@ export function HomeView() {
               transition={{ delay: idx * 0.03 }}
               whileHover={{ y: -3 }} whileTap={{ scale: 0.95 }}
               onClick={() => navigate('search')}
-              className="flex flex-col items-center gap-2 p-3 sm:p-4 rounded-2xl transition-all"
+              className="flex flex-col items-center gap-2 p-3 sm:p-4 rounded-lg transition-all"
               style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
               <span className="text-2xl">{CATEGORY_ICONS[cat] ?? '📚'}</span>
               <span className="text-[10px] font-sans font-semibold text-center leading-tight" style={{ color: 'var(--text-secondary)' }}>{cat}</span>

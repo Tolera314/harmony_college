@@ -273,7 +273,7 @@ export const FOReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
   return (
     <div className="space-y-6 pb-16">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl backdrop-blur-xl border border-(--border-default) bg-gradient-to-r from-(--hover-overlay) via-transparent to-(--accent-gold-subtle)">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="p-2.5 rounded-2xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-(--brand-gold)">
@@ -293,28 +293,28 @@ export const FOReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleExportExcel}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
             <span>Excel</span>
           </button>
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
           >
             <FileText className="w-3.5 h-3.5 text-rose-400" />
             <span>PDF</span>
           </button>
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) active:scale-95 text-(--text-secondary) border-(--border-default)"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print</span>
           </button>
           <button
             onClick={fetchReports}
-            className="p-2 rounded-xl border text-xs transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
+            className="p-2 rounded-lg border text-xs transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
             title="Refresh Analytics"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -344,7 +344,7 @@ export const FOReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
             <button
               key={t}
               onClick={() => setActiveReport(t)}
-              className={`px-4 py-2.5 rounded-xl font-sans text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-4 py-2.5 rounded-lg font-sans text-xs font-semibold whitespace-nowrap transition-all border ${
                 isActive
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border) shadow-sm'
                   : 'bg-transparent text-(--text-secondary) border-(--border-default) hover:bg-(--hover-overlay)'
@@ -369,7 +369,7 @@ export const FOReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
           <p className="text-sm text-(--status-danger) font-medium">{error}</p>
           <button
             onClick={fetchReports}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
+            className="mt-4 px-4 py-2 rounded-lg text-xs font-semibold bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)"
           >
             Retry Loading
           </button>

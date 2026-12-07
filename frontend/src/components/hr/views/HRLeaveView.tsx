@@ -81,7 +81,7 @@ export const HRLeaveView: React.FC = () => {
       <div className="flex gap-2 flex-wrap">
         {(['requests','balances','policies'] as const).map(v => (
           <button key={v} onClick={() => setViewMode(v)}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all capitalize ${viewMode === v ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all capitalize ${viewMode === v ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             {v === 'requests' ? 'Leave Requests' : v === 'balances' ? 'Leave Balances' : 'Leave Policies'}
           </button>
         ))}
@@ -93,7 +93,7 @@ export const HRLeaveView: React.FC = () => {
           <div className="flex gap-2 flex-wrap">
             {['All','PENDING','APPROVED','REJECTED','FORWARDED'].map(s => (
               <button key={s} onClick={() => setFilter(s)}
-                className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
                 {s === 'All' ? 'All' : (LEAVE_STATUS_LABEL as Record<string,string>)[s] ?? s}
                 {s !== 'All' && <span className="ml-1 font-mono text-[10px] opacity-60">({requests.filter(r => r.status === s).length})</span>}
               </button>

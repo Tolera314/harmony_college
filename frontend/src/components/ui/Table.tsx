@@ -52,7 +52,7 @@ export function Table<T>({
                 className={`p-4 font-semibold ${
                   col.align === 'center' ? 'text-center' :
                   col.align === 'right'  ? 'text-right'  : 'text-left'
-                } ${col.onSort ? 'cursor-pointer select-none hover:text-[--text-primary] ds-focus-ring' : ''}`}
+                } ${col.onSort ? 'cursor-pointer select-none hover:text-(--text-primary) ds-focus-ring' : ''}`}
                 aria-sort={
                   col.sortDirection === 'asc'  ? 'ascending'  :
                   col.sortDirection === 'desc' ? 'descending' :

@@ -87,7 +87,7 @@ export function MarketplaceLayout({ children }: Props) {
               <motion.button key={item.id} onClick={() => navigate(item.id)}
                 whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
                 aria-current={active ? 'page' : undefined}
-                className={`relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left transition-all ${active ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}>
+                className={`relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left transition-all ${active ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}>
                 {active && <motion.div layoutId="activeMarketPill" className="absolute inset-0 ds-nav-item-active-pill rounded-xl border-l-[3px]" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
                 <span className="relative z-10 shrink-0" style={{ color: active ? 'var(--brand-gold)' : undefined }}>{item.icon}</span>
                 <span className="relative z-10 hidden xl:inline truncate">{item.label}</span>
@@ -102,7 +102,7 @@ export function MarketplaceLayout({ children }: Props) {
               return (
                 <motion.button key={item.id} onClick={() => navigate(item.id)}
                   whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
-                  className={`relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left transition-all ${active ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}>
+                  className={`relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left transition-all ${active ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}>
                   {active && <motion.div layoutId="activeMarketPill2" className="absolute inset-0 ds-nav-item-active-pill rounded-xl border-l-[3px]" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
                   <span className="relative z-10 shrink-0" style={{ color: active ? 'var(--brand-gold)' : undefined }}>{item.icon}</span>
                   <span className="relative z-10 hidden xl:inline truncate">{item.label}</span>
@@ -119,10 +119,10 @@ export function MarketplaceLayout({ children }: Props) {
         <div className="border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
           <motion.button onClick={() => navigate('checkout')}
             whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
-            className="relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left ds-nav-item transition-all">
+            className="relative w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left ds-nav-item transition-all">
             <ShoppingCart className="w-4 h-4 shrink-0" />
             <span className="hidden xl:inline">Cart</span>
-            {cartCount > 0 && <span className="hidden xl:flex ml-auto w-5 h-5 items-center justify-center rounded-full text-[10px] font-mono font-bold" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>{cartCount}</span>}
+            {cartCount > 0 && <span className="hidden xl:flex ml-auto w-5 h-5 items-center justify-center rounded-full text-[10px] font-mono font-bold" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>{cartCount}</span>}
           </motion.button>
         </div>
       </aside>
@@ -130,7 +130,7 @@ export function MarketplaceLayout({ children }: Props) {
       {/* ── Header ── */}
       <header className="sticky top-0 z-30 ds-header backdrop-blur-xl border-b h-14 flex items-center justify-between px-4 sm:px-6 md:pl-24 xl:pl-72" style={{ borderColor: 'var(--border-default)' }}>
         <div className="flex items-center gap-3">
-          <button onClick={() => setMobileOpen(true)} className="md:hidden p-2 rounded-xl ds-nav-item" aria-label="Open menu">
+          <button onClick={() => setMobileOpen(true)} className="md:hidden p-2 rounded-lg ds-nav-item" aria-label="Open menu">
             <Menu className="w-4 h-4" />
           </button>
           <div className="hidden sm:flex items-center gap-2">
@@ -145,13 +145,13 @@ export function MarketplaceLayout({ children }: Props) {
         </div>
         <div className="flex items-center gap-2">
           {/* Search */}
-          <button onClick={() => setSearchOpen(true)} className="p-2 rounded-xl ds-nav-item" aria-label="Search">
+          <button onClick={() => setSearchOpen(true)} className="p-2 rounded-lg ds-nav-item" aria-label="Search">
             <Search className="w-4 h-4" />
           </button>
           {/* Cart */}
-          <button onClick={() => navigate('checkout')} className="relative p-2 rounded-xl ds-nav-item" aria-label="Cart">
+          <button onClick={() => navigate('checkout')} className="relative p-2 rounded-lg ds-nav-item" aria-label="Cart">
             <ShoppingCart className="w-4 h-4" />
-            {cartCount > 0 && <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-mono font-black" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>{cartCount}</span>}
+            {cartCount > 0 && <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-mono font-black" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>{cartCount}</span>}
           </button>
           <ThemeToggle />
         </div>
@@ -181,7 +181,7 @@ export function MarketplaceLayout({ children }: Props) {
               <div className="mt-3 flex flex-wrap gap-2">
                 {['Photography', 'Music Production', 'Graphic Design', 'Free Resources'].map(t => (
                   <button key={t} onClick={() => handleQuickSearch(t)}
-                    className="text-[11px] font-mono px-3 py-1.5 rounded-full transition-colors"
+                    className="text-xs font-mono px-3 py-1.5 rounded-full transition-colors"
                     style={{ backgroundColor: 'var(--hover-overlay)', color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)' }}>
                     {t}
                   </button>
@@ -213,12 +213,12 @@ export function MarketplaceLayout({ children }: Props) {
                     <p className="text-[9px] font-mono" style={{ color: 'var(--brand-gold)' }}>Harmony College</p>
                   </div>
                 </div>
-                <button onClick={() => setMobileOpen(false)} className="p-2 rounded-xl ds-nav-item"><X className="w-4 h-4" /></button>
+                <button onClick={() => setMobileOpen(false)} className="p-2 rounded-lg ds-nav-item"><X className="w-4 h-4" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-3 space-y-1">
                 {[...NAV_ITEMS, ...USER_ITEMS].map(item => (
                   <button key={item.id} onClick={() => { navigate(item.id); setMobileOpen(false); }}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all"
                     style={{ backgroundColor: state.view === item.id ? 'var(--accent-gold-subtle)' : 'transparent', color: state.view === item.id ? 'var(--brand-gold)' : 'var(--text-secondary)' }}>
                     {item.icon}<span>{item.label}</span>
                   </button>
@@ -246,7 +246,7 @@ export function MarketplaceLayout({ children }: Props) {
             return (
               <motion.button key={item.id} onClick={() => navigate(item.id)} whileTap={{ scale: 0.88 }}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center w-full py-1.5 font-sans text-[10px] font-medium transition-colors ${active ? 'ds-mobile-nav-item-active' : 'ds-mobile-nav-item'}`}>
+                className={`relative flex flex-col items-center justify-center w-full py-1.5 font-sans text-xs font-medium transition-colors ${active ? 'ds-mobile-nav-item-active' : 'ds-mobile-nav-item'}`}>
                 {active && <motion.div layoutId="activeMobileMarketPill" className="absolute inset-0 ds-mobile-nav-pill rounded-xl border-b-2" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
                 <span className="relative z-10">{item.icon}</span>
                 <span className="relative z-10 mt-0.5 tracking-tight leading-none">{item.label}</span>
@@ -254,7 +254,7 @@ export function MarketplaceLayout({ children }: Props) {
             );
           })}
           <motion.button onClick={() => navigate('checkout')} whileTap={{ scale: 0.88 }}
-            className="relative flex flex-col items-center justify-center w-full py-1.5 font-sans text-[10px] font-medium ds-mobile-nav-item">
+            className="relative flex flex-col items-center justify-center w-full py-1.5 font-sans text-xs font-medium ds-mobile-nav-item">
             <span className="relative z-10"><ShoppingCart className="w-5 h-5" /></span>
             {cartCount > 0 && <span className="absolute top-0.5 right-2 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black ds-mobile-nav-dot border">{cartCount}</span>}
             <span className="relative z-10 mt-0.5">Cart</span>

@@ -104,7 +104,6 @@ export const DashboardOverview: React.FC<OverviewProps> = ({ setActiveTab, progr
             </span>
           </div>
           <h1 className="text-3xl font-serif font-bold text-(--text-primary) tracking-wide">Good Morning, Registrar</h1>
-          <p className="text-xs text-(--text-muted) font-sans">Live data from PostgreSQL — all statistics reflect the current database state.</p>
         </div>
         <div className="flex items-center gap-3 self-start md:self-center">
           <Button variant="secondary" size="sm" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={loadStats}>
@@ -125,7 +124,7 @@ export const DashboardOverview: React.FC<OverviewProps> = ({ setActiveTab, progr
           <button
             key={i}
             onClick={() => setActiveTab(act.tab)}
-            className="p-4 bg-(--bg-card) border border-(--border-default) rounded-2xl flex items-center gap-3.5 text-left text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) hover:border-(--accent-gold-border) hover:bg-(--hover-overlay) transition-all duration-300 group ds-focus-ring"
+            className="p-4 bg-(--bg-card) border border-(--border-default) rounded-lg flex items-center gap-3.5 text-left text-xs font-semibold text-(--text-secondary) hover:text-(--text-primary) hover:border-(--accent-gold-border) hover:bg-(--hover-overlay) transition-all duration-300 group ds-focus-ring"
           >
             <div className="w-8 h-8 rounded-xl bg-(--hover-overlay) border border-(--border-default) flex items-center justify-center text-(--text-secondary) group-hover:text-(--brand-gold) group-hover:border-(--accent-gold-border) transition-colors">
               <act.icon className="w-4 h-4" />

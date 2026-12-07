@@ -48,7 +48,7 @@ const DeptForm: React.FC<DeptFormProps> = ({ initial, onSave, onClose, saving })
     <form onSubmit={handleSubmit} className="flex flex-col h-full">
       <div className="flex items-center justify-between p-6 border-b border-(--border-default)">
         <h2 className="font-serif text-xl font-bold text-(--text-primary)">{initial ? 'Edit Department' : 'New Department'}</h2>
-        <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
+        <button type="button" onClick={onClose} className="p-2 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
       </div>
       <div className="flex-1 overflow-y-auto p-6 space-y-5">
         {err && <p className="text-xs text-(--status-danger) bg-(--status-danger-bg) border border-(--status-danger)/20 rounded-xl px-3 py-2">{err}</p>}
@@ -108,7 +108,7 @@ const AssignHodPanel: React.FC<AssignHodPanelProps> = ({ dept, eligible, onAssig
             The HOD manages both TVET and Short Program branches of this department.
           </p>
         </div>
-        <button onClick={onClose} className="p-2 rounded-xl hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
+        <button onClick={onClose} className="p-2 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-5">
@@ -146,7 +146,7 @@ const AssignHodPanel: React.FC<AssignHodPanelProps> = ({ dept, eligible, onAssig
               <button
                 key={i.userId}
                 onClick={() => setSelected(i.userId)}
-                className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${selected === i.userId ? 'border-(--brand-gold) bg-(--accent-gold-subtle)' : 'border-(--border-subtle) hover:border-(--border-default) hover:bg-(--hover-overlay)'}`}
+                className={`w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-all ${selected === i.userId ? 'border-(--brand-gold) bg-(--accent-gold-subtle)' : 'border-(--border-subtle) hover:border-(--border-default) hover:bg-(--hover-overlay)'}`}
               >
                 <div className="w-9 h-9 rounded-xl bg-(--hover-overlay) border border-(--border-default) flex items-center justify-center font-serif font-bold text-(--text-secondary) shrink-0">
                   {i.user.fullName.charAt(0)}
@@ -560,7 +560,7 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
               onClick={() => setViewMode('cards')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 viewMode === 'cards'
-                  ? 'bg-(--brand-gold) text-black font-semibold shadow-sm'
+                  ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-sm'
                   : 'text-(--text-muted) hover:text-(--text-primary)'
               }`}
               title="Card View"
@@ -572,7 +572,7 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
               onClick={() => setViewMode('rows')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 viewMode === 'rows'
-                  ? 'bg-(--brand-gold) text-black font-semibold shadow-sm'
+                  ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-sm'
                   : 'text-(--text-muted) hover:text-(--text-primary)'
               }`}
               title="Row View"

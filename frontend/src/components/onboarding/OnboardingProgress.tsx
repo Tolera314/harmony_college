@@ -48,7 +48,7 @@ export function OnboardingProgress({ steps, currentStep }: OnboardingProgressPro
                   `}
                 >
                   {isCompleted ? (
-                    <Check className="w-4 h-4 text-[var(--bg-base)]" strokeWidth={3} />
+                    <Check className="w-4 h-4 text-[var(--text-inverse)]" strokeWidth={3} />
                   ) : (
                     <span
                       className={`font-mono text-xs font-bold ${

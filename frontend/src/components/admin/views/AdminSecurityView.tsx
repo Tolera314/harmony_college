@@ -287,7 +287,7 @@ export const AdminSecurityView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-semibold transition-all border ${
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-semibold transition-all border ${
               activeTab === t.id
                 ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border)'
                 : 'text-(--text-secondary) hover:bg-(--hover-overlay) border-(--border-default)'

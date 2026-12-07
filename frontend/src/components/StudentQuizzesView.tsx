@@ -262,7 +262,7 @@ export const StudentQuizzesView: React.FC<StudentQuizzesViewProps> = ({ enrolled
                         <button
                           key={i}
                           onClick={() => handleSelectAnswer(currentQuestion.id, optText)}
-                          className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-4 ${
+                          className={`w-full text-left p-4 rounded-lg border-2 transition-all flex items-center gap-4 ${
                             isSelected 
                               ? 'border-(--brand-gold) bg-(--accent-gold-subtle)' 
                               : 'border-(--border-subtle) bg-(--hover-overlay) hover:border-(--border-default)'
@@ -365,7 +365,7 @@ export const StudentQuizzesView: React.FC<StudentQuizzesViewProps> = ({ enrolled
           ) : (
             <>
               <Button variant="secondary" icon={<ChevronLeft className="w-4 h-4" />} onClick={() => setIsReviewing(false)}>Back to Quiz</Button>
-              <Button variant="primary" className="bg-(--status-success) text-white" icon={<Send className="w-4 h-4" />} onClick={handleSubmitQuiz}>Submit Quiz</Button>
+              <Button variant="primary" className="bg-(--status-success) text-(--text-primary)" icon={<Send className="w-4 h-4" />} onClick={handleSubmitQuiz}>Submit Quiz</Button>
             </>
           )}
         </div>
@@ -387,7 +387,7 @@ export const StudentQuizzesView: React.FC<StudentQuizzesViewProps> = ({ enrolled
               <button
                 key={c.id || `course-${idx}`}
                 onClick={() => setSelectedCourseId(c.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                   selectedCourseId === c.id 
                     ? 'border-transparent shadow' 
                     : 'border-[var(--border-subtle)] hover:border-[var(--border-default)]'
@@ -406,7 +406,7 @@ export const StudentQuizzesView: React.FC<StudentQuizzesViewProps> = ({ enrolled
               onClick={() => fetchQuizzes(selectedCourseId)}
               disabled={quizzesLoading}
               title="Refresh assessments"
-              className="p-2 rounded-xl border transition-all"
+              className="p-2 rounded-lg border transition-all"
               style={{
                 borderColor: 'var(--border-subtle)',
                 backgroundColor: 'var(--hover-overlay)',
@@ -431,19 +431,19 @@ export const StudentQuizzesView: React.FC<StudentQuizzesViewProps> = ({ enrolled
       <div className="flex items-center gap-2 border-b border-(--border-subtle) pb-3">
         <button
           onClick={() => setAssessmentFilter('ALL')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'ALL' ? 'bg-(--brand-navy) text-white shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'ALL' ? 'bg-(--brand-navy) text-(--text-primary) shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
         >
           All Assessments ({allQuizzes.length})
         </button>
         <button
           onClick={() => setAssessmentFilter('QUIZ')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'QUIZ' ? 'bg-(--brand-navy) text-white shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'QUIZ' ? 'bg-(--brand-navy) text-(--text-primary) shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
         >
           Quizzes ({quizCount})
         </button>
         <button
           onClick={() => setAssessmentFilter('EXAM')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'EXAM' ? 'bg-(--brand-navy) text-white shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${assessmentFilter === 'EXAM' ? 'bg-(--brand-navy) text-(--text-primary) shadow-sm font-semibold' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}
         >
           Exams ({examCount})
         </button>

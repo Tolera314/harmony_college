@@ -164,7 +164,7 @@ export const FONotificationsView: React.FC<FONotificationsViewProps> = ({
             <button
               key={f}
               onClick={() => { setFilterType(f); setPage(1); }}
-              className={`px-3 py-1 rounded-full font-mono text-[11px] transition-all border ${
+              className={`px-3 py-1 rounded-full font-mono text-xs transition-all border ${
                 filterType === f
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border) font-medium'
                   : 'bg-(--hover-overlay) text-(--text-muted) border-(--border-default) hover:bg-(--hover-overlay)'
@@ -251,7 +251,7 @@ export const FONotificationsView: React.FC<FONotificationsViewProps> = ({
                   <button
                     onClick={() => onMarkRead(n.id)}
                     title="Mark as Read"
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-(--accent-gold-subtle) hover:bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-(--brand-gold) font-mono text-[11px] transition-all hover:scale-105 touch-target"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-(--accent-gold-subtle) hover:bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-(--brand-gold) font-mono text-xs transition-all touch-target"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Mark Read</span>

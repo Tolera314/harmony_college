@@ -110,7 +110,7 @@ export function AnnouncementsTab() {
               border: `1px solid ${item.type === 'urgent' ? 'var(--accent-gold-border)' : 'var(--border-card)'}`,
             }}>
             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: item.type === 'urgent' ? 'var(--brand-gold)' : 'var(--hover-overlay)' }}>
-              <Megaphone className="w-4 h-4" style={{ color: item.type === 'urgent' ? 'var(--bg-base)' : 'var(--text-muted)' }} />
+              <Megaphone className="w-4 h-4" style={{ color: item.type === 'urgent' ? 'var(--text-inverse)' : 'var(--text-muted)' }} />
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -186,7 +186,7 @@ export function GalleryTab() {
             <img src={img.src} alt={img.caption} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-4 group-hover:translate-y-0 transition-transform">
-              <p className="text-xs font-semibold text-white">{img.caption}</p>
+              <p className="text-xs font-semibold text-(--text-primary)">{img.caption}</p>
               <p className="text-[10px] font-mono" style={{ color: 'var(--brand-gold)' }}>{img.category}</p>
             </div>
           </motion.div>
@@ -236,7 +236,7 @@ export function AdmissionTab({ onNavigate }: { onNavigate: (t: PortalTab) => voi
             <motion.div key={item.step} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.05 }}
               className="flex items-start gap-4 p-4 rounded-2xl"
               style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}>
-              <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-mono text-sm font-black" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>{item.step}</div>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-mono text-sm font-black" style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>{item.step}</div>
               <div>
                 <p className="text-sm font-semibold font-sans" style={{ color: 'var(--text-primary)' }}>{item.title}</p>
                 <p className="text-xs font-sans mt-0.5" style={{ color: 'var(--text-muted)' }}>{item.desc}</p>
@@ -399,7 +399,7 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
       <div className="flex gap-1.5 mb-7 flex-wrap">
         {NAV.map(n => (
           <button key={n.id} onClick={() => setSection(n.id)}
-            className="px-4 py-2 rounded-xl font-sans text-xs font-semibold border transition-all"
+            className="px-4 py-2 rounded-lg font-sans text-xs font-semibold border transition-all"
             style={{
               backgroundColor: section === n.id ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)',
               borderColor:     section === n.id ? 'var(--accent-gold-border)' : 'var(--border-default)',
@@ -469,8 +469,8 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
                 {!s.done && (
                   <button
                     onClick={() => window.location.href = `/onboarding?step=${s.step}`}
-                    className="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold font-sans transition-all"
-                    style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)' }}>
+                    className="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all"
+                    style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)' }}>
                     {s.step === 5 ? 'Submit' : 'Fill In →'}
                   </button>
                 )}
@@ -519,7 +519,7 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
                 {phoneVerified
                   ? <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--status-success)' }}>✓ Verified</span>
                   : <button onClick={() => sendOtp('phone')} disabled={sending || otpSent === 'phone'}
-                      className="text-[11px] font-semibold px-3 py-1.5 rounded-lg transition-all"
+                      className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
                       style={{ backgroundColor: 'var(--accent-gold-subtle)', color: 'var(--brand-gold)', border: '1px solid var(--accent-gold-border)', opacity: sending ? 0.6 : 1 }}>
                       {sending && otpSent === null ? 'Sending…' : 'Send Code'}
                     </button>
@@ -536,7 +536,7 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
                 {emailVerified
                   ? <span className="text-[10px] font-mono font-bold" style={{ color: 'var(--status-success)' }}>✓ Verified</span>
                   : <button onClick={() => sendOtp('email')} disabled={sending || otpSent === 'email'}
-                      className="text-[11px] font-semibold px-3 py-1.5 rounded-lg transition-all"
+                      className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
                       style={{ backgroundColor: 'var(--accent-gold-subtle)', color: 'var(--brand-gold)', border: '1px solid var(--accent-gold-border)', opacity: sending ? 0.6 : 1 }}>
                       {sending && otpSent === null ? 'Sending…' : 'Send Code'}
                     </button>
@@ -557,7 +557,7 @@ export function SettingsTab({ state }: { state: OnboardingState }) {
                     style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }} />
                   <button onClick={verifyOtp} disabled={verifying || otp.length < 4}
                     className="px-4 py-2 rounded-xl text-sm font-semibold transition-all"
-                    style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--bg-base)', opacity: verifying ? 0.7 : 1 }}>
+                    style={{ backgroundColor: 'var(--brand-gold)', color: 'var(--text-inverse)', opacity: verifying ? 0.7 : 1 }}>
                     {verifying ? '…' : 'Verify'}
                   </button>
                 </div>

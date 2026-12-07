@@ -307,7 +307,7 @@ export const DHInstructorsView: React.FC<WithProgramType> = ({ programType }) =>
                   </div>
                   <button
                     onClick={() => setSelectedInstructor(null)}
-                    className="p-2 rounded-xl transition-colors shrink-0 hover:bg-(--hover-overlay) text-(--text-muted)"
+                    className="p-2 rounded-lg transition-colors shrink-0 hover:bg-(--hover-overlay) text-(--text-muted)"
                   >
                     <X className="w-5 h-5" />
                   </button>

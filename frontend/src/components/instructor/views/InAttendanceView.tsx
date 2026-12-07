@@ -445,7 +445,7 @@ export const InAttendanceView: React.FC<InAttendanceViewProps> = ({ programType 
           <div className="flex gap-2 flex-wrap">
             {([['qr', 'QR Attendance'], ['manual', 'Manual Entry'], ['history', 'Session History']] as const).map(([id, label]) => (
               <button key={id} onClick={() => setView(id)}
-                className="px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all"
+                className="px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all"
                 style={view === id
                   ? { backgroundColor: 'var(--accent-gold-subtle)', borderColor: 'var(--accent-gold-border)', color: 'var(--brand-gold)' }
                   : { backgroundColor: 'var(--hover-overlay)', borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}>
@@ -660,7 +660,7 @@ export const InAttendanceView: React.FC<InAttendanceViewProps> = ({ programType 
                                 key={s}
                                 onClick={() => !sessionFinal && handleMarkOne(student.studentRecordId, s)}
                                 disabled={sessionFinal}
-                                className="px-2 py-1 rounded-lg font-mono text-[10px] font-semibold transition-all focus:outline-none"
+                                className="px-2 py-1 rounded-lg font-mono text-xs font-semibold transition-all focus:outline-none"
                                 style={{
                                   backgroundColor: isActive ? cfg.bg : 'transparent',
                                   border: `1px solid ${isActive ? cfg.border : 'var(--border-subtle)'}`,

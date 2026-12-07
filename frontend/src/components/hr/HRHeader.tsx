@@ -46,19 +46,19 @@ export const HRHeader: React.FC<HRHeaderProps> = ({
           {onMobileMenuToggle && (
             <button
               onClick={onMobileMenuToggle}
-              className="p-2 md:hidden bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-primary) hover:text-[#E9C349] transition-colors"
+              className="inline-flex lg:hidden items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-primary) hover:text-(--brand-gold) transition-colors cursor-pointer"
               aria-label="Toggle Navigation Menu"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-5 h-5" />
             </button>
           )}
 
-          <button onClick={() => setActiveTab('overview')} className="font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
+          <button onClick={() => setActiveTab('overview')} className="whitespace-nowrap lg:hidden font-serif text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
             Harmony <span style={{ color: 'var(--brand-gold)' }}>College</span>
           </button>
-          <div className="hidden sm:block h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
+          <div className="hidden sm:block lg:hidden h-4 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
           <nav className="hidden sm:flex items-center gap-1.5 text-xs lg:text-sm" style={{ color: 'var(--text-muted)' }} aria-label="Breadcrumb">
-            <button onClick={() => setActiveTab('overview')} className="hover:text-[--brand-gold] transition-colors font-medium">HR Portal</button>
+            <button onClick={() => setActiveTab('overview')} className="hover:text-(--brand-gold) transition-colors font-medium">HR Portal</button>
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" style={{ color: 'var(--text-faint)' }} />
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{TAB_LABELS[activeTab]}</span>
           </nav>

@@ -255,7 +255,7 @@ function ResetPasswordInner() {
           />
           <motion.button type="submit" disabled={pageState === 'submitting'}
             whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-lg font-bold text-sm disabled:opacity-50"
             style={{ background: 'linear-gradient(135deg, #B49020, #D4AF37)', color: '#0F0F10' }}>
             {pageState === 'submitting'
               ? <Loader2 className="w-4 h-4 animate-spin" />

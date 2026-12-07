@@ -983,7 +983,7 @@ export function MessagingView() {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setShowArchived(v => !v)}
-                  className="p-2 rounded-xl hover:bg-(--hover-overlay) text-(--text-faint) hover:text-(--text-primary) transition-colors"
+                  className="p-2 rounded-lg hover:bg-(--hover-overlay) text-(--text-faint) hover:text-(--text-primary) transition-colors"
                   title={showArchived ? 'View Active Chats' : 'View Archived Chats'}
                 >
                   {showArchived ? (
@@ -1028,7 +1028,7 @@ export function MessagingView() {
                 <button
                   key={tab.id}
                   onClick={() => setRoleTab(tab.id)}
-                  className="shrink-0 px-2.5 py-1 rounded-full font-sans text-[11px] font-semibold transition-all"
+                  className="shrink-0 px-2.5 py-1 rounded-full font-sans text-xs font-semibold transition-all"
                   style={{
                     background: roleTab === tab.id ? GOLD_BG : 'transparent',
                     color:      roleTab === tab.id ? GOLD : 'var(--text-faint)',
@@ -1335,7 +1335,7 @@ export function MessagingView() {
                 {/* Info drawer toggle */}
                 <button
                   onClick={() => setShowInfo(v => !v)}
-                  className="p-2 rounded-xl hover:bg-(--hover-overlay) transition-colors"
+                  className="p-2 rounded-lg hover:bg-(--hover-overlay) transition-colors"
                   style={{ color: showInfo ? GOLD : 'var(--text-faint)' }}
                   title="Conversation Details"
                 >
@@ -1349,7 +1349,7 @@ export function MessagingView() {
                   <button
                     onClick={() => loadMsgs(active.id, cursor)}
                     disabled={loadingMsgs}
-                    className="block mx-auto mb-3 px-3 py-1 rounded-full font-mono text-[10px] bg-(--bg-card) border border-(--border-subtle) text-(--text-faint) hover:text-(--text-primary)"
+                    className="block mx-auto mb-3 px-3 py-1 rounded-full font-mono text-xs bg-(--bg-card) border border-(--border-subtle) text-(--text-faint) hover:text-(--text-primary)"
                   >
                     {loadingMsgs ? 'Loading…' : '↑ Load earlier messages'}
                   </button>
@@ -1454,7 +1454,7 @@ export function MessagingView() {
                   <button
                     onClick={handleSend}
                     disabled={!input.trim() || sending}
-                    className="p-2.5 rounded-xl shrink-0 transition-all"
+                    className="p-2.5 rounded-lg shrink-0 transition-all"
                     style={{
                       background: input.trim() ? SENT_BG : 'var(--bg-input, rgba(255,255,255,0.05))',
                       border: `1px solid ${input.trim() ? 'rgba(30,45,69,0.6)' : 'var(--border-default)'}`,

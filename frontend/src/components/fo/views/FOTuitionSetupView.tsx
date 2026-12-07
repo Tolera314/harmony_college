@@ -415,7 +415,6 @@ export function FOTuitionSetupView({
           <div className="flex items-center gap-3">
             <Button
               onClick={openCreateModal}
-              className="bg-[var(--brand-gold)] text-black hover:brightness-110"
             >
               <Plus className="w-4 h-4 mr-1.5" />
               Setup Fee
@@ -435,16 +434,16 @@ export function FOTuitionSetupView({
       />
 
       {/* ── VIEW TABS ── */}
-      <div className="flex items-center justify-center gap-3 p-2.5 rounded-2xl bg-zinc-900/60 border border-white/10 backdrop-blur-xl shadow-lg">
+      <div className="flex items-center justify-center gap-3 p-2.5 rounded-2xl bg-(--bg-card-solid) border border-(--border-default) backdrop-blur-xl shadow-lg">
         {/* View Mode Toggle: Fee Setups vs Student Roster */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/40 border border-white/5">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-(--bg-input) border border-(--border-subtle)">
           <button
             type="button"
             onClick={() => setActiveTab('SETUPS')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'SETUPS'
-                ? 'bg-white/15 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-white/15 text-(--text-primary) shadow-sm'
+                : 'text-zinc-400 hover:text-(--text-primary)'
             }`}
           >
             <Landmark className="w-3.5 h-3.5 text-[#E9C349]" />
@@ -456,8 +455,8 @@ export function FOTuitionSetupView({
             onClick={() => setActiveTab('STUDENTS')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               activeTab === 'STUDENTS'
-                ? 'bg-white/15 text-white shadow-sm'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-white/15 text-(--text-primary) shadow-sm'
+                : 'text-zinc-400 hover:text-(--text-primary)'
             }`}
           >
             <Users className="w-3.5 h-3.5 text-[#E9C349]" />
@@ -468,7 +467,7 @@ export function FOTuitionSetupView({
 
       {/* ── KPI METRIC CARDS ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-md hover:border-[#E9C349]/30 transition-all">
+        <div className="p-4 rounded-2xl bg-(--bg-card-solid) border border-(--border-default) backdrop-blur-md hover:border-[#E9C349]/30 transition-all">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400 font-bold">
               Total Setups
@@ -478,12 +477,12 @@ export function FOTuitionSetupView({
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-serif text-white">{filteredConfigs.length}</span>
+            <span className="text-2xl font-bold font-serif text-(--text-primary)">{filteredConfigs.length}</span>
             <span className="text-xs text-zinc-400">{academicContext === 'TVET' ? 'TVET' : 'Short Prog'}</span>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-md hover:border-emerald-500/30 transition-all">
+        <div className="p-4 rounded-2xl bg-(--bg-card-solid) border border-(--border-default) backdrop-blur-md hover:border-emerald-500/30 transition-all">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
               Published
@@ -498,7 +497,7 @@ export function FOTuitionSetupView({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-md hover:border-amber-500/30 transition-all">
+        <div className="p-4 rounded-2xl bg-(--bg-card-solid) border border-(--border-default) backdrop-blur-md hover:border-amber-500/30 transition-all">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-wider text-amber-400 font-bold">
               Drafts
@@ -513,7 +512,7 @@ export function FOTuitionSetupView({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-md hover:border-[#E9C349]/30 transition-all">
+        <div className="p-4 rounded-2xl bg-(--bg-card-solid) border border-(--border-default) backdrop-blur-md hover:border-[#E9C349]/30 transition-all">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-wider text-[#E9C349] font-bold">
               Real Students
@@ -535,14 +534,14 @@ export function FOTuitionSetupView({
       {activeTab === 'SETUPS' && (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-900/40 border border-white/10">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-2xl bg-(--bg-card-solid) border border-(--border-default)">
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/40 border border-white/5">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-(--bg-input) border border-(--border-subtle)">
               <button
                 type="button"
                 onClick={() => setStatusFilter('ALL')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  statusFilter === 'ALL' ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'
+                  statusFilter === 'ALL' ? 'bg-white/15 text-(--text-primary)' : 'text-zinc-400 hover:text-(--text-primary)'
                 }`}
               >
                 All ({filteredConfigs.length})
@@ -551,7 +550,7 @@ export function FOTuitionSetupView({
                 type="button"
                 onClick={() => setStatusFilter('PUBLISHED')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  statusFilter === 'PUBLISHED' ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-400 hover:text-white'
+                  statusFilter === 'PUBLISHED' ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-400 hover:text-(--text-primary)'
                 }`}
               >
                 Published ({publishedCount})
@@ -560,7 +559,7 @@ export function FOTuitionSetupView({
                 type="button"
                 onClick={() => setStatusFilter('DRAFT')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  statusFilter === 'DRAFT' ? 'bg-amber-500/20 text-amber-300' : 'text-zinc-400 hover:text-white'
+                  statusFilter === 'DRAFT' ? 'bg-amber-500/20 text-amber-300' : 'text-zinc-400 hover:text-(--text-primary)'
                 }`}
               >
                 Draft ({draftCount})
@@ -575,7 +574,7 @@ export function FOTuitionSetupView({
                 placeholder="Search program or month..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-white/10 bg-black/40 text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-[#E9C349]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) text-(--text-primary) text-xs placeholder:text-zinc-500 focus:outline-none focus:border-[#E9C349]"
               />
             </div>
           </div>
@@ -591,11 +590,11 @@ export function FOTuitionSetupView({
               action={{ label: 'Setup Monthly Fee', onClick: openCreateModal }}
             />
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/60 shadow-xl">
+            <div className="overflow-hidden rounded-2xl border border-(--border-default) bg-(--bg-card-solid) shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-white/5 text-zinc-400 font-mono uppercase tracking-wider text-[11px]">
+                    <tr className="border-b border-(--border-default) bg-(--hover-overlay) text-zinc-400 font-mono uppercase tracking-wider text-[11px]">
                       <th className="py-3 px-4">Period</th>
                       <th className="py-3 px-4">Program & Department</th>
                       <th className="py-3 px-4">Monthly Fee</th>
@@ -605,7 +604,7 @@ export function FOTuitionSetupView({
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-(--border-subtle)">
                     {filteredConfigs.map((cfg) => {
                       const isPublished = cfg.status === 'PUBLISHED';
                       const isPast = cfg.dueDate && new Date(cfg.dueDate) < new Date();
@@ -618,13 +617,13 @@ export function FOTuitionSetupView({
                               <div className="w-7 h-7 rounded-lg bg-[#E9C349]/10 border border-[#E9C349]/20 flex items-center justify-center text-[#E9C349]">
                                 <Calendar className="w-3.5 h-3.5" />
                               </div>
-                              <span className="font-semibold text-white">{cfg.billingLabel}</span>
+                              <span className="font-semibold text-(--text-primary)">{cfg.billingLabel}</span>
                             </div>
                           </td>
 
                           {/* Program */}
                           <td className="py-3.5 px-4 max-w-[220px]">
-                            <p className="font-semibold text-white truncate">
+                            <p className="font-semibold text-(--text-primary) truncate">
                               {cfg.program?.name || 'All Programs'}
                             </p>
                             <p className="text-[11px] text-zinc-400 truncate">
@@ -656,7 +655,7 @@ export function FOTuitionSetupView({
                             <button
                               type="button"
                               onClick={() => openConfigRoster(cfg)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 hover:border-[#E9C349]/50 hover:bg-[#E9C349]/10 transition-all text-xs font-mono font-bold text-zinc-200"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-(--hover-overlay) border border-(--border-default) hover:border-[#E9C349]/50 hover:bg-[#E9C349]/10 transition-all text-xs font-mono font-bold text-zinc-200"
                               title="Click to view enrolled students"
                             >
                               <Users className="w-3 h-3 text-[#E9C349]" />
@@ -680,7 +679,7 @@ export function FOTuitionSetupView({
                                   </Button>
                                   <button
                                     onClick={() => openEditDraftModal(cfg)}
-                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-(--text-primary) hover:bg-(--active-overlay) transition-colors"
                                     title="Edit draft"
                                   >
                                     <Edit2 className="w-3.5 h-3.5" />
@@ -722,7 +721,7 @@ export function FOTuitionSetupView({
       {activeTab === 'STUDENTS' && (
         <div className="space-y-4">
           {/* Search */}
-          <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-900/40 border border-white/10">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-(--bg-card-solid) border border-(--border-default)">
             <span className="text-xs font-bold text-zinc-300 flex items-center gap-2">
               <Users className="w-4 h-4 text-[#E9C349]" />
               <span>
@@ -737,7 +736,7 @@ export function FOTuitionSetupView({
                 placeholder="Search student, ID, program..."
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-white/10 bg-black/40 text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-[#E9C349]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) text-(--text-primary) text-xs placeholder:text-zinc-500 focus:outline-none focus:border-[#E9C349]"
               />
             </div>
           </div>
@@ -752,11 +751,11 @@ export function FOTuitionSetupView({
               description="No registered students match your search."
             />
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/60 shadow-xl">
+            <div className="overflow-hidden rounded-2xl border border-(--border-default) bg-(--bg-card-solid) shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-white/5 text-zinc-400 font-mono uppercase tracking-wider text-[11px]">
+                    <tr className="border-b border-(--border-default) bg-(--hover-overlay) text-zinc-400 font-mono uppercase tracking-wider text-[11px]">
                       <th className="py-3 px-4">Student</th>
                       <th className="py-3 px-4">Student ID</th>
                       <th className="py-3 px-4">Department</th>
@@ -765,7 +764,7 @@ export function FOTuitionSetupView({
                       <th className="py-3 px-4 text-right">Fee Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-(--border-subtle)">
                     {filteredStudents.map((st) => {
                       const hasActiveConfig = configs.some(
                         (c) => c.programId === st.programId && c.status === 'PUBLISHED'
@@ -779,7 +778,7 @@ export function FOTuitionSetupView({
                                 {st.fullName ? st.fullName.slice(0, 2).toUpperCase() : 'ST'}
                               </div>
                               <div>
-                                <p className="font-semibold text-white">{st.fullName}</p>
+                                <p className="font-semibold text-(--text-primary)">{st.fullName}</p>
                                 <p className="text-[10px] text-zinc-400">{st.email || '—'}</p>
                               </div>
                             </div>
@@ -791,7 +790,7 @@ export function FOTuitionSetupView({
 
                           <td className="py-3 px-4 text-zinc-300">{st.departmentName}</td>
 
-                          <td className="py-3 px-4 text-white font-medium">{st.programName}</td>
+                          <td className="py-3 px-4 text-(--text-primary) font-medium">{st.programName}</td>
 
                           <td className="py-3 px-4 text-center">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
@@ -812,7 +811,7 @@ export function FOTuitionSetupView({
                                   openCreateModal();
                                   setProgramId(st.programId);
                                 }}
-                                className="inline-flex items-center gap-1 text-[11px] text-[#E9C349] hover:underline font-semibold"
+                                className="inline-flex items-center gap-1 text-xs text-[#E9C349] hover:underline font-semibold"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Setup Fee</span>
@@ -863,10 +862,10 @@ export function FOTuitionSetupView({
               <button
                 type="button"
                 onClick={() => setModalCategory('TVET')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                className={`py-2 px-3 rounded-lg border text-xs font-bold transition-all ${
                   modalCategory === 'TVET'
                     ? 'border-[#E9C349] bg-[#E9C349]/10 text-[#E9C349]'
-                    : 'border-white/10 bg-white/5 text-zinc-400'
+                    : 'border-(--border-default) bg-(--hover-overlay) text-zinc-400'
                 }`}
               >
                 🎓 TVET Track
@@ -874,10 +873,10 @@ export function FOTuitionSetupView({
               <button
                 type="button"
                 onClick={() => setModalCategory('SHORT_PROGRAM')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                className={`py-2 px-3 rounded-lg border text-xs font-bold transition-all ${
                   modalCategory === 'SHORT_PROGRAM'
                     ? 'border-[#E9C349] bg-[#E9C349]/10 text-[#E9C349]'
-                    : 'border-white/10 bg-white/5 text-zinc-400'
+                    : 'border-(--border-default) bg-(--hover-overlay) text-zinc-400'
                 }`}
               >
                 🎓 Short Program Track
@@ -900,7 +899,7 @@ export function FOTuitionSetupView({
               value={programId}
               onChange={(e) => setProgramId(e.target.value)}
               style={{ backgroundColor: '#14171f', color: '#ffffff' }}
-              className="w-full px-3 py-2.5 rounded-xl border border-white/20 bg-[#14171f] text-white text-xs font-medium focus:outline-none focus:border-[#E9C349]"
+              className="w-full px-3 py-2.5 rounded-xl border border-(--border-strong) bg-(--bg-card-solid) text-(--text-primary) text-xs font-medium focus:outline-none focus:border-[#E9C349]"
               required
             >
               <option value="" disabled style={{ backgroundColor: '#14171f', color: '#9ca3af' }}>
@@ -927,9 +926,9 @@ export function FOTuitionSetupView({
 
             {/* Selected Program Mini-Summary */}
             {selectedProgramObj && (
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1.5">
+              <div className="p-3 rounded-xl bg-(--hover-overlay) border border-(--border-default) text-xs space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">{selectedProgramObj.name}</span>
+                  <span className="font-semibold text-(--text-primary)">{selectedProgramObj.name}</span>
                   <Badge variant="gold">{selectedProgramObj.departmentName}</Badge>
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
@@ -952,7 +951,7 @@ export function FOTuitionSetupView({
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
                 style={{ backgroundColor: '#14171f', color: '#ffffff' }}
-                className="w-full px-3 py-2 rounded-xl border border-white/20 bg-[#14171f] text-white text-xs focus:outline-none focus:border-[#E9C349]"
+                className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-card-solid) text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349]"
               >
                 {MONTHS.map((m) => (
                   <option key={m.value} value={m.value} style={{ backgroundColor: '#181d28', color: '#ffffff' }}>
@@ -969,7 +968,7 @@ export function FOTuitionSetupView({
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
                 style={{ backgroundColor: '#14171f', color: '#ffffff' }}
-                className="w-full px-3 py-2 rounded-xl border border-white/20 bg-[#14171f] text-white text-xs focus:outline-none focus:border-[#E9C349]"
+                className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-card-solid) text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349]"
               >
                 <option value="2025" style={{ backgroundColor: '#181d28', color: '#ffffff' }}>2025</option>
                 <option value="2026" style={{ backgroundColor: '#181d28', color: '#ffffff' }}>2026</option>
@@ -990,7 +989,7 @@ export function FOTuitionSetupView({
                     key={val}
                     type="button"
                     onClick={() => setMonthlyAmount(val)}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-zinc-400 font-mono"
+                    className="text-xs px-1.5 py-0.5 rounded-lg bg-(--hover-overlay) hover:bg-(--active-overlay) text-zinc-400 font-mono"
                   >
                     {val}
                   </button>
@@ -1006,7 +1005,7 @@ export function FOTuitionSetupView({
                 min="1"
                 value={monthlyAmount}
                 onChange={(e) => setMonthlyAmount(e.target.value)}
-                className="w-full pl-12 pr-3 py-2 rounded-xl border border-white/20 bg-black/40 text-white font-mono font-bold text-sm focus:outline-none focus:border-[#E9C349]"
+                className="w-full pl-12 pr-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-input) text-(--text-primary) font-mono font-bold text-sm focus:outline-none focus:border-[#E9C349]"
                 required
               />
             </div>
@@ -1021,7 +1020,7 @@ export function FOTuitionSetupView({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-white/20 bg-black/40 text-white text-xs focus:outline-none focus:border-[#E9C349]"
+              className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-input) text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349]"
               required
             />
           </div>
@@ -1038,7 +1037,7 @@ export function FOTuitionSetupView({
                     { id: Date.now().toString(), label: 'New Bank', account: '', icon: '🏦' }
                   ]);
                 }}
-                className="text-[10px] font-semibold text-[#E9C349] hover:text-[#E9C349]/80 flex items-center gap-1"
+                className="text-xs font-semibold text-[#E9C349] hover:text-[#E9C349]/80 flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" />
                 Add Account
@@ -1055,7 +1054,7 @@ export function FOTuitionSetupView({
               {bankAccounts.map((bank, index) => (
                 <div
                   key={bank.id}
-                  className="space-y-2 p-3 rounded-lg bg-black/40 border border-white/10"
+                  className="space-y-2 p-3 rounded-lg bg-(--bg-input) border border-(--border-default)"
                 >
                   <div className="flex items-center gap-2">
                     <select
@@ -1065,7 +1064,7 @@ export function FOTuitionSetupView({
                         updated[index].icon = e.target.value;
                         setBankAccounts(updated);
                       }}
-                      className="w-16 px-2 py-1 rounded-lg border border-white/10 bg-black/60 text-white text-sm focus:outline-none focus:border-[#E9C349]"
+                      className="w-16 px-2 py-1 rounded-lg border border-(--border-default) bg-black/60 text-(--text-primary) text-sm focus:outline-none focus:border-[#E9C349]"
                     >
                       <option value="🏦">🏦</option>
                       <option value="📱">📱</option>
@@ -1083,7 +1082,7 @@ export function FOTuitionSetupView({
                         setBankAccounts(updated);
                       }}
                       placeholder="Bank Name"
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-white/10 bg-black/60 text-white text-xs focus:outline-none focus:border-[#E9C349] placeholder:text-zinc-600"
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-(--border-default) bg-black/60 text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349] placeholder:text-zinc-600"
                     />
                     
                     {bankAccounts.length > 1 && (
@@ -1092,7 +1091,7 @@ export function FOTuitionSetupView({
                         onClick={() => {
                           setBankAccounts(bankAccounts.filter((_, i) => i !== index));
                         }}
-                        className="p-1.5 rounded-lg border border-white/10 hover:border-rose-500 hover:bg-rose-500/10 transition-all"
+                        className="p-1.5 rounded-lg border border-(--border-default) hover:border-rose-500 hover:bg-rose-500/10 transition-all"
                         title="Remove account"
                       >
                         <Trash2 className="w-3.5 h-3.5 text-rose-400" />
@@ -1109,7 +1108,7 @@ export function FOTuitionSetupView({
                       setBankAccounts(updated);
                     }}
                     placeholder="Account Number"
-                    className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-black/60 text-white text-xs font-mono focus:outline-none focus:border-[#E9C349] placeholder:text-zinc-600"
+                    className="w-full px-3 py-1.5 rounded-lg border border-(--border-default) bg-black/60 text-(--text-primary) text-xs font-mono focus:outline-none focus:border-[#E9C349] placeholder:text-zinc-600"
                   />
                 </div>
               ))}
@@ -1124,7 +1123,7 @@ export function FOTuitionSetupView({
           </div>
 
           {/* Buttons */}
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-(--border-default) flex items-center justify-between gap-3">
             <Button
               type="button"
               variant="secondary"
@@ -1160,7 +1159,7 @@ export function FOTuitionSetupView({
         maxWidth="max-w-md"
       >
         <div className="space-y-3">
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
+          <div className="p-2.5 rounded-xl bg-(--hover-overlay) border border-(--border-default) flex items-center justify-between text-xs">
             <span className="text-zinc-400 font-mono">{rosterConfig?.billingLabel}</span>
             <span className="font-bold text-[#E9C349] font-mono">{fmtETB(rosterConfig?.monthlyAmount || 0)}</span>
           </div>
@@ -1179,10 +1178,10 @@ export function FOTuitionSetupView({
                 {list.map((st) => (
                   <div
                     key={st.id}
-                    className="p-2.5 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-between text-xs"
+                    className="p-2.5 rounded-xl bg-(--bg-card-solid) border border-(--border-subtle) flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-white">{st.fullName}</p>
+                      <p className="font-semibold text-(--text-primary)">{st.fullName}</p>
                       <p className="text-[10px] text-zinc-400 font-mono">{st.studentId}</p>
                     </div>
                     <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
@@ -1227,7 +1226,7 @@ export function FOTuitionSetupView({
               min="1"
               value={reviseAmount}
               onChange={(e) => setReviseAmount(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-white/20 bg-black/40 text-white font-mono font-bold text-sm focus:outline-none focus:border-[#E9C349]"
+              className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-input) text-(--text-primary) font-mono font-bold text-sm focus:outline-none focus:border-[#E9C349]"
               required
             />
           </div>
@@ -1240,7 +1239,7 @@ export function FOTuitionSetupView({
               type="date"
               value={reviseDueDate}
               onChange={(e) => setReviseDueDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-white/20 bg-black/40 text-white text-xs focus:outline-none focus:border-[#E9C349]"
+              className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-input) text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349]"
               required
             />
           </div>
@@ -1254,7 +1253,7 @@ export function FOTuitionSetupView({
               placeholder="e.g. Approved deadline extension"
               value={reviseReason}
               onChange={(e) => setReviseReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-white/20 bg-black/40 text-white text-xs focus:outline-none focus:border-[#E9C349]"
+              className="w-full px-3 py-2 rounded-xl border border-(--border-strong) bg-(--bg-input) text-(--text-primary) text-xs focus:outline-none focus:border-[#E9C349]"
             />
           </div>
 

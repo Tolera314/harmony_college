@@ -485,18 +485,17 @@ export const DHSemestersView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
       <div className="flex items-center justify-between gap-4">
         <Button 
           variant="primary" 
-          size="lg" 
+          size="md" 
           onClick={() => setViewMode('assignments')}
-          className="bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-black font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 border-2 border-[var(--brand-gold)] px-6 py-3"
         >
-          <GitBranch className="w-5 h-5 mr-2" />
+          <GitBranch className="w-4 h-4" />
           Course Assignments →
         </Button>
         
         <div className="flex gap-2">
           <Button 
             variant="primary" 
-            size="sm" 
+            size="md" 
             icon={<Send className="w-4 h-4" />} 
             onClick={() => setPublishConfirm(true)}
             disabled={courses.length === 0}
@@ -505,17 +504,16 @@ export const DHSemestersView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
           </Button>
           <Button 
             variant="primary" 
-            size="lg" 
-            icon={<Plus className="w-5 h-5 mr-2" />} 
+            size="md" 
+            icon={<Plus className="w-4 h-4" />} 
             onClick={() => {
               setCourseForm(prev => ({ ...prev, programType: programType || 'TVET' }));
               setAddCourseOpen(true);
             }}
-            className="bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-black font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 border-2 border-[var(--brand-gold)] px-6 py-3"
           >
             Add Course
           </Button>
-          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => load(page)}>
+          <Button variant="secondary" size="md" icon={<RefreshCw className="w-4 h-4" />} onClick={() => load(page)}>
             Refresh
           </Button>
         </div>

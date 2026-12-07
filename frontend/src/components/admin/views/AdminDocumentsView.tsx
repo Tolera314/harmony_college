@@ -209,7 +209,7 @@ export const AdminDocumentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
             <button
               key={tab.id}
               onClick={() => { setCategoryFilter(tab.id); setPage(1); }}
-              className={`px-3 py-1.5 rounded-xl font-sans text-xs font-semibold transition-all border ${
+              className={`px-3 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all border ${
                 categoryFilter === tab.id
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border)'
                   : 'text-(--text-secondary) hover:bg-(--hover-overlay) border-(--border-default)'

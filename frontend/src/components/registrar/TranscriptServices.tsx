@@ -111,18 +111,18 @@ export const TranscriptServices: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button onClick={() => loadPreview(req.studentRecordId)}
-                            className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-[10px] hover:text-(--brand-gold) transition-all">
+                            className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-xs hover:text-(--brand-gold) transition-all">
                             Preview
                           </button>
                           {req.status === 'PENDING' && (
                             <button onClick={() => doAction(req.id, 'approve')} disabled={actionLoading === req.id}
-                              className="px-2.5 py-1.5 bg-(--status-success-bg) border border-(--status-success-border) rounded-lg text-[10px] text-(--status-success) hover:opacity-80 transition-all">
+                              className="px-2.5 py-1.5 bg-(--status-success-bg) border border-(--status-success-border) rounded-lg text-xs text-(--status-success) hover:opacity-80 transition-all">
                               {actionLoading === req.id ? '…' : 'Approve'}
                             </button>
                           )}
                           {req.status === 'PROCESSING' && (
                             <button onClick={() => doAction(req.id, 'issue')} disabled={actionLoading === req.id}
-                              className="px-2.5 py-1.5 bg-(--accent-gold-subtle) border border-(--brand-gold)/30 rounded-lg text-[10px] text-(--brand-gold) hover:opacity-80 transition-all">
+                              className="px-2.5 py-1.5 bg-(--accent-gold-subtle) border border-(--brand-gold)/30 rounded-lg text-xs text-(--brand-gold) hover:opacity-80 transition-all">
                               {actionLoading === req.id ? '…' : 'Issue'}
                             </button>
                           )}

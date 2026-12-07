@@ -217,7 +217,6 @@ export const AcademicPeriodsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
       <div className="flex items-center gap-3 flex-wrap">
         <Button
           onClick={() => setShowCreate(true)}
-          className="bg-[var(--brand-gold)] text-black hover:brightness-110"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           Create {periodLabel}

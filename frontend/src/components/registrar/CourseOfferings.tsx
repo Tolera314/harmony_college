@@ -305,7 +305,7 @@ export const CourseOfferings: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
                       <Badge variant={STATUS_BADGE[off.status] ?? 'glass'}>{STATUS_LABEL[off.status] ?? off.status}</Badge>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <button onClick={() => openEdit(off)} className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-[10px] font-semibold hover:text-(--brand-gold) transition-all">
+                      <button onClick={() => openEdit(off)} className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-xs font-semibold hover:text-(--brand-gold) transition-all">
                         Configure
                       </button>
                     </td>

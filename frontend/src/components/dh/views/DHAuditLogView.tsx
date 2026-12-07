@@ -75,7 +75,7 @@ export const DHAuditLogView: React.FC = () => {
         <div className="flex gap-2 flex-wrap">
           {(['ALL', 'OFFERING_APPROVED', 'OFFERING_REJECTED', 'LEAVE_APPROVED', 'LEAVE_REJECTED'] as const).map(a => (
             <button key={a} onClick={() => { setActionFilter(a); setPage(1); }}
-              className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all whitespace-nowrap ${actionFilter === a ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+              className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all whitespace-nowrap ${actionFilter === a ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
               {a === 'ALL' ? 'All Actions' : ACTION_CONFIG[a]?.label ?? a}
             </button>
           ))}

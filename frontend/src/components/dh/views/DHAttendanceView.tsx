@@ -93,7 +93,7 @@ export const DHAttendanceView: React.FC = () => {
       <div className="flex gap-2">
         {(['courses', 'students'] as const).map(v => (
           <button key={v} onClick={() => setView(v)}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all capitalize ${view === v ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all capitalize ${view === v ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             By {v}
           </button>
         ))}

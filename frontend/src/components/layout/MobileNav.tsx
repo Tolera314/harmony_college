@@ -6,15 +6,11 @@ import {
   LayoutDashboard,
   BookOpen,
   CalendarDays,
-  GraduationCap,
+  ClipboardList,
   CreditCard,
-  BarChart3,
-  HelpCircle,
-  UserCheck,
-  UserCircle
+  Menu,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { GESTURE, SPRING } from '@/src/lib/motion';
 
 export interface GenericMobileNavItem<T extends string = string> {
   id: T;
@@ -27,24 +23,42 @@ interface MobileNavProps<T extends string = NavTab> {
   activeTab: T;
   setActiveTab: (tab: T) => void;
   items?: GenericMobileNavItem<T>[];
+  /** Opens the full navigation menu (the ☰ drawer). Adds a "Menu" button at the end. */
+  onMenu?: () => void;
+  /** Unique id for the active-pill animation when several bars exist. */
+  pillId?: string;
 }
 
 const defaultStudentItems: GenericMobileNavItem<NavTab>[] = [
-  { id: 'dashboard',  label: 'Dash',       icon: <LayoutDashboard className="w-5 h-5" /> },
-  { id: 'my_courses', label: 'Courses',    icon: <BookOpen className="w-5 h-5" /> },
-  { id: 'timetable',  label: 'Timetable',  icon: <CalendarDays className="w-5 h-5" /> },
-  { id: 'financials', label: 'Financials', icon: <CreditCard className="w-5 h-5" /> },
-  { id: 'profile',    label: 'Profile',    icon: <UserCircle className="w-5 h-5" /> },
+  { id: 'dashboard',   label: 'Home',      icon: <LayoutDashboard /> },
+  { id: 'my_courses',  label: 'Courses',   icon: <BookOpen /> },
+  { id: 'timetable',   label: 'Timetable', icon: <CalendarDays /> },
+  { id: 'assignments', label: 'Tasks',     icon: <ClipboardList /> },
+  { id: 'financials',  label: 'Fees',      icon: <CreditCard /> },
 ];
 
-export const MobileNav = <T extends string = NavTab>({ activeTab, setActiveTab, items }: MobileNavProps<T>) => {
+/**
+ * Shared mobile bottom bar (below md): up to 5 main pages plus a ☰ Menu button
+ * that opens the full navigation drawer. Items sit in an even, compact grid.
+ */
+export const MobileNav = <T extends string = NavTab>({
+  activeTab, setActiveTab, items, onMenu, pillId = 'mobileNavPill',
+}: MobileNavProps<T>) => {
   const navItems = (items ?? defaultStudentItems) as GenericMobileNavItem<T>[];
+  const cols = navItems.length + (onMenu ? 1 : 0);
+  const isListed = navItems.some(i => i.id === activeTab);
+
+  const cell = (active: boolean) =>
+    `relative flex flex-col items-center justify-center gap-1 h-14 min-w-0 rounded-xl font-sans transition-colors cursor-pointer ${
+      active ? 'ds-mobile-nav-item-active' : 'ds-mobile-nav-item'
+    }`;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden p-3 pointer-events-none">
+    <div className="fixed bottom-0 inset-x-0 z-50 md:hidden px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pointer-events-none">
       <nav
-        aria-label="Mobile Bottom Navigation"
-        className="pointer-events-auto max-w-lg mx-auto ds-mobile-nav backdrop-blur-xl border rounded-2xl shadow-2xl flex items-center justify-around px-2 py-1.5"
+        aria-label="Mobile bottom navigation"
+        className="pointer-events-auto mx-auto max-w-md ds-mobile-nav backdrop-blur-xl border rounded-2xl shadow-lg grid gap-0.5 p-1"
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
@@ -52,29 +66,38 @@ export const MobileNav = <T extends string = NavTab>({ activeTab, setActiveTab, 
             <motion.button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              whileTap={{ scale: 0.88 }}
+              whileTap={{ scale: 0.92 }}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center w-full py-1.5 touch-target font-sans text-xs font-medium transition-colors ${
-                isActive ? 'ds-mobile-nav-item-active' : 'ds-mobile-nav-item'
-              }`}
+              className={cell(isActive)}
             >
               {isActive && (
-                <motion.div
-                  layoutId="activeMobileTabPill"
-                  className="absolute inset-0 ds-mobile-nav-pill rounded-xl border-b-2"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                <motion.span
+                  layoutId={pillId}
+                  className="absolute inset-0 ds-mobile-nav-pill rounded-xl"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 />
               )}
-              <span className="relative z-10">
+              <span className="relative z-10 [&>svg]:w-5 [&>svg]:h-5">
                 {item.icon}
-                {item.dot && <span className="absolute -top-0.5 -right-0.5 w-2 h-2 ds-mobile-nav-dot rounded-full border" />}
+                {item.dot && <span className="absolute -top-0.5 -right-1 w-2 h-2 ds-mobile-nav-dot rounded-full border" />}
               </span>
-              <span className="relative z-10 text-[10px] mt-0.5 tracking-tight leading-none">{item.label}</span>
+              <span className="relative z-10 max-w-full truncate px-0.5 text-[11px] font-medium leading-none">{item.label}</span>
             </motion.button>
           );
         })}
+        {onMenu && (
+          <motion.button
+            onClick={onMenu}
+            whileTap={{ scale: 0.92 }}
+            aria-label="Open full menu"
+            className={cell(!isListed)}
+          >
+            {!isListed && <span className="absolute inset-0 ds-mobile-nav-pill rounded-xl" />}
+            <span className="relative z-10"><Menu className="w-5 h-5" /></span>
+            <span className="relative z-10 text-[11px] font-medium leading-none">Menu</span>
+          </motion.button>
+        )}
       </nav>
     </div>
   );
 };
-

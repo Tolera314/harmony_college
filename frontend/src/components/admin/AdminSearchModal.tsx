@@ -271,7 +271,7 @@ export const AdminSearchModal: React.FC<AdminSearchModalProps> = ({ isOpen, onCl
                     <button
                       key={item.tab}
                       onClick={() => { onNavigate(item.tab); onClose(); }}
-                      className="flex items-center gap-2.5 px-3 py-2.5 ds-search-quick-btn border rounded-xl text-left transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2.5 ds-search-quick-btn border rounded-lg text-left transition-colors"
                     >
                       <span style={{ color: 'var(--brand-gold)' }}>{item.icon}</span>
                       <span className="font-sans text-xs" style={{ color: 'var(--text-secondary)' }}>{item.label}</span>

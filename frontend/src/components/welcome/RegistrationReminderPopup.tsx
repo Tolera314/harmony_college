@@ -158,7 +158,7 @@ export function RegistrationReminderPopup({ userId, fullName }: RegistrationRemi
           {/* Close button */}
           <button
             onClick={handleRemindLater}
-            className="absolute top-4 right-4 p-2 rounded-lg transition-colors hover:bg-white/5"
+            className="absolute top-4 right-4 p-2 rounded-lg transition-colors hover:bg-(--hover-overlay)"
             aria-label="Close"
           >
             <X className="w-5 h-5" style={{ color: 'var(--text-faint)' }} />
@@ -244,7 +244,7 @@ export function RegistrationReminderPopup({ userId, fullName }: RegistrationRemi
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={handleRemindLater}
-                className="flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all hover:opacity-80"
+                className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
                 style={{
                   backgroundColor: 'var(--hover-overlay)',
                   border: '1px solid var(--border-default)',
@@ -255,10 +255,10 @@ export function RegistrationReminderPopup({ userId, fullName }: RegistrationRemi
               </button>
               <button
                 onClick={handleCompleteRegistration}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-[0.98]"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all hover:opacity-90 active:scale-[0.98]"
                 style={{
                   background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))',
-                  color: 'var(--bg-base)',
+                  color: 'var(--text-inverse)',
                 }}
               >
                 Complete Registration

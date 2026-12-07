@@ -124,7 +124,7 @@ export const DHStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
             <button 
               key={filter.value} 
               onClick={() => { setAcademicFilter(filter.value); setPage(1); }}
-              className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${
+              className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${
                 academicFilter === filter.value 
                   ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' 
                   : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'

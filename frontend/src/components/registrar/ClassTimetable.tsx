@@ -289,10 +289,10 @@ export const ClassTimetable: React.FC = () => {
         )}
         {/* Actions on hover */}
         <div className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 flex gap-0.5 transition-opacity">
-          <button onClick={() => openEditForm(slot)} className="p-0.5 bg-(--bg-base) rounded text-(--brand-gold)">
+          <button onClick={() => openEditForm(slot)} className="p-0.5 bg-(--bg-base) rounded-lg text-(--brand-gold)">
             <Pencil className="w-2.5 h-2.5" />
           </button>
-          <button onClick={() => handleDeleteSlot(slot.id)} className="p-0.5 bg-(--bg-base) rounded text-(--status-danger)">
+          <button onClick={() => handleDeleteSlot(slot.id)} className="p-0.5 bg-(--bg-base) rounded-lg text-(--status-danger)">
             <X className="w-2.5 h-2.5" />
           </button>
         </div>
@@ -367,7 +367,7 @@ export const ClassTimetable: React.FC = () => {
           <div className="flex bg-(--hover-overlay) border border-(--border-default) p-1 rounded-xl">
             {(['week', 'day', 'month', 'list'] as const).map(v => (
               <button key={v} onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-(--brand-gold) text-(--text-inverse) shadow' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-(--brand-gold) text-(--text-inverse) shadow' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
                 {v === 'list' ? <List className="w-3 h-3" /> : v}
               </button>
             ))}
@@ -490,7 +490,7 @@ export const ClassTimetable: React.FC = () => {
               <div className="flex gap-1">
                 {DAY_NAMES.map((d, i) => (
                   <button key={i} onClick={() => setSelDay(i)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all ${selDay === i ? 'bg-(--brand-gold) text-(--text-inverse)' : 'bg-(--hover-overlay) text-(--text-secondary)'}`}>
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${selDay === i ? 'bg-(--brand-gold) text-(--text-inverse)' : 'bg-(--hover-overlay) text-(--text-secondary)'}`}>
                     {d.slice(0, 3)}
                   </button>
                 ))}

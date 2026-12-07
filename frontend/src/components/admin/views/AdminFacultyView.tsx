@@ -294,20 +294,20 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => openDetail(inst)}
-                    className="p-1 rounded hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+                    className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
                     aria-label="View">
                     <Eye className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => openEdit(inst)}
-                    className="p-1 rounded hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+                    className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
                     aria-label="Edit">
                     <Edit className="w-3.5 h-3.5" />
                   </button>
                   {inst.isActive && (
                     <button
                       onClick={() => setConfirmDeactivate(inst)}
-                      className="p-1 rounded hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
+                      className="p-1 rounded-lg hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
                       aria-label="Delete"
                       title="Delete Faculty">
                       <Trash2 className="w-3.5 h-3.5" />

@@ -247,7 +247,7 @@ export default function WelcomePage() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#0F0F10] text-white">
+      <div className="theme-on-dark min-h-screen w-full flex flex-col items-center justify-center bg-[#0F0F10] text-white">
         <div className="relative flex flex-col items-center gap-6 p-8">
           <div className="relative flex items-center justify-center">
             <div className="w-16 h-16 rounded-2xl border border-[#D4AF37]/30 bg-white/5 flex items-center justify-center shadow-2xl backdrop-blur-xl animate-pulse">
@@ -400,8 +400,8 @@ function CongratsScreen({ state, onClose }: CongratsScreenProps) {
           <motion.button
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             onClick={handleContinue}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold font-sans transition-all hover:opacity-90 active:scale-[0.98]"
-            style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', color: 'var(--bg-base)' }}
+            className="w-full flex items-center justify-center gap-2 rounded-lg py-3.5 text-sm font-bold font-sans transition-all hover:opacity-90 active:scale-[0.98]"
+            style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', color: 'var(--text-inverse)' }}
           >
             Continue <ArrowRight className="w-4 h-4" />
           </motion.button>

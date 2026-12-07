@@ -71,9 +71,9 @@ export default function Navbar({ onOpenSearch, onOpenApply }: NavbarProps) {
     <nav
       role="banner"
       aria-label="Harmony College main navigation"
-      className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 border-b ${
+      className={`${overHero ? 'theme-on-dark ' : ''}fixed top-0 left-0 w-full z-40 transition-all duration-300 border-b ${
         isScrolled
-          ? 'bg-[--bg-base]/90 backdrop-blur-xl py-3 border-[--border-default] shadow-xl'
+          ? 'bg-(--bg-base)/90 backdrop-blur-xl py-3 border-(--border-default) shadow-xl'
           : 'bg-transparent py-5 border-transparent'
       }`}
       style={{

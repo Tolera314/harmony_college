@@ -174,7 +174,7 @@ export const AdminSystemConfigView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
         <nav className="lg:w-52 shrink-0 space-y-1">
           {sections.map(s => (
             <button key={s.id} onClick={() => setActiveSection(s.id)}
-              className={`w-full flex items-center px-3.5 py-2.5 rounded-xl font-sans text-sm font-medium transition-all text-left ${
+              className={`w-full flex items-center px-3.5 py-2.5 rounded-lg font-sans text-sm font-medium transition-all text-left ${
                 activeSection === s.id
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)'
                   : 'text-(--text-secondary) hover:bg-(--hover-overlay) hover:text-(--text-primary) border border-transparent'

@@ -164,7 +164,7 @@ export const AdminReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
               <button
                 key={s.id}
                 onClick={() => setActiveSection(s.id)}
-                className={`px-4 py-2 rounded-xl font-sans text-xs font-semibold transition-all border ${
+                className={`px-4 py-2 rounded-lg font-sans text-xs font-semibold transition-all border ${
                   activeSection === s.id
                     ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border)'
                     : 'text-(--text-secondary) hover:bg-(--hover-overlay) border-(--border-default)'

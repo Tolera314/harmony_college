@@ -266,7 +266,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-50 px-4 py-3 rounded-xl bg-zinc-900/95 border border-[#E9C349]/40 text-white shadow-2xl text-xs font-mono flex items-center gap-2.5 backdrop-blur-md"
+            className="fixed top-6 right-6 z-50 px-4 py-3 rounded-xl bg-(--bg-card-solid) border border-[#E9C349]/40 text-(--text-primary) shadow-2xl text-xs font-mono flex items-center gap-2.5 backdrop-blur-md"
           >
             <Sparkles className="w-4 h-4 text-[#E9C349] shrink-0" />
             <span>{feedbackToast}</span>
@@ -284,7 +284,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Control Toggle 1: Teacher Grade Editing */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-black/40 backdrop-blur-md">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) backdrop-blur-md">
               <div className="flex flex-col">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Teacher Editing</span>
                 <span className={`text-xs font-bold font-mono ${gradeEditing.isOpen ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -313,7 +313,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
             </div>
 
             {/* Control Toggle 2: Student Grade Portal */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/10 bg-black/40 backdrop-blur-md">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) backdrop-blur-md">
               <div className="flex flex-col">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Student Portal</span>
                 <span className={`text-xs font-bold font-mono ${gradePortal.isOpen ? 'text-emerald-400' : 'text-amber-400'}`}>
@@ -353,7 +353,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
               className="p-2 h-9"
               title="Refresh Grade Data"
             >
-              <RefreshCw className="w-4 h-4 text-zinc-400 hover:text-white" />
+              <RefreshCw className="w-4 h-4 text-zinc-400 hover:text-(--text-primary)" />
             </Button>
           </div>
         }
@@ -364,23 +364,23 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
         <div className="space-y-6">
           {/* Institutional Stats Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+            <div className="p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md">
               <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Departments</p>
-              <p className="text-xl font-bold font-mono text-white mt-1">{deptCards.length}</p>
+              <p className="text-xl font-bold font-mono text-(--text-primary) mt-1">{deptCards.length}</p>
             </div>
-            <div className="p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+            <div className="p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md">
               <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Active Students</p>
               <p className="text-xl font-bold font-mono text-[#E9C349] mt-1">
                 {deptCards.reduce((acc, d) => acc + d.totalStudents, 0)}
               </p>
             </div>
-            <div className="p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+            <div className="p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md">
               <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Submitted Courses</p>
               <p className="text-xl font-bold font-mono text-cyan-400 mt-1">
                 {deptCards.reduce((acc, d) => acc + d.submittedOfferings, 0)}
               </p>
             </div>
-            <div className="p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+            <div className="p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md">
               <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Pending Submissions</p>
               <p className="text-xl font-bold font-mono text-amber-400 mt-1">
                 {deptCards.reduce((acc, d) => acc + d.pendingOfferings, 0)}
@@ -412,7 +412,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                     whileHover={{ y: -3 }}
                     transition={{ duration: 0.2 }}
                     onClick={() => handleOpenDepartment(dept)}
-                    className="group relative rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-md p-5 flex flex-col justify-between cursor-pointer hover:border-[#E9C349]/50 hover:shadow-xl hover:shadow-[#E9C349]/5 transition-all overflow-hidden"
+                    className="group relative rounded-2xl border border-(--border-default) bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-md p-5 flex flex-col justify-between cursor-pointer hover:border-[#E9C349]/50 hover:shadow-md transition-all overflow-hidden"
                   >
                     {/* Top Row: Code Badge & Program */}
                     <div className="flex items-start justify-between gap-3 mb-3">
@@ -421,7 +421,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                           {dept.code}
                         </div>
                         <div>
-                          <h3 className="font-serif text-sm font-bold text-white group-hover:text-[#E9C349] transition-colors line-clamp-1">
+                          <h3 className="font-serif text-sm font-bold text-(--text-primary) group-hover:text-[#E9C349] transition-colors line-clamp-1">
                             {dept.name}
                           </h3>
                           <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
@@ -443,9 +443,9 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                     <div className="my-3">
                       <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mb-1.5">
                         <span>Teacher Submissions</span>
-                        <span className="font-bold text-white">{pct}%</span>
+                        <span className="font-bold text-(--text-primary)">{pct}%</span>
                       </div>
-                      <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                      <div className="w-full h-1.5 bg-(--bg-input) rounded-full overflow-hidden border border-(--border-subtle)">
                         <div
                           className="h-full bg-gradient-to-r from-[#E9C349] to-emerald-400 rounded-full transition-all duration-500"
                           style={{ width: `${pct}%` }}
@@ -454,7 +454,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                     </div>
 
                     {/* Bottom Metadata & Button */}
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between mt-1">
+                    <div className="pt-3 border-t border-(--border-default) flex items-center justify-between mt-1">
                       <div className="flex items-center gap-1.5 text-xs text-zinc-400">
                         <Users className="w-3.5 h-3.5 text-zinc-500" />
                         <span className="font-mono font-semibold text-zinc-300">{dept.totalStudents}</span>
@@ -478,13 +478,13 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
       {viewLevel === 'department' && selectedDept && (
         <div className="space-y-6">
           {/* Breadcrumb & Navigation Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setViewLevel('departments')}
-                className="text-xs text-zinc-400 hover:text-white"
+                className="text-xs text-zinc-400 hover:text-(--text-primary)"
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 All Departments
@@ -494,20 +494,20 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                 <span className="w-7 h-7 rounded-lg bg-[#E9C349]/20 text-[#E9C349] font-mono font-bold text-xs flex items-center justify-center">
                   {selectedDept.code}
                 </span>
-                <span className="font-serif font-bold text-white text-sm sm:text-base">
+                <span className="font-serif font-bold text-(--text-primary) text-sm sm:text-base">
                   {selectedDept.name}
                 </span>
               </div>
             </div>
 
             {/* Tab Switcher inside Department */}
-            <div className="flex items-center bg-black/40 p-1 rounded-xl border border-white/10">
+            <div className="flex items-center bg-(--bg-input) p-1 rounded-xl border border-(--border-default)">
               <button
                 onClick={() => setActiveDeptTab('students')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeDeptTab === 'students'
-                    ? 'bg-[#E9C349] text-black font-semibold shadow-md'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-md'
+                    : 'text-zinc-400 hover:text-(--text-primary)'
                 }`}
               >
                 Student Grades ({deptStudents.length})
@@ -516,8 +516,8 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                 onClick={() => setActiveDeptTab('submissions')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   activeDeptTab === 'submissions'
-                    ? 'bg-[#E9C349] text-black font-semibold shadow-md'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-md'
+                    : 'text-zinc-400 hover:text-(--text-primary)'
                 }`}
               >
                 Course Submissions ({submissions.length})
@@ -558,10 +558,10 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                 }
               />
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-lg">
+              <div className="rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md overflow-hidden shadow-lg">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[960px]">
-                    <thead className="bg-black/40 border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                    <thead className="bg-(--bg-input) border-b border-(--border-default) text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                       <tr>
                         <th className="px-4 py-3.5">Student</th>
                         <th className="px-4 py-3.5">Student ID</th>
@@ -571,9 +571,9 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                         <th className="px-4 py-3.5 text-right">Academic Record</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-(--border-subtle)">
                       {filteredStudents.map((student) => (
-                        <tr key={student.id} className="hover:bg-white/5 transition-colors">
+                        <tr key={student.id} className="hover:bg-(--hover-overlay) transition-colors">
                           {/* Student Identity */}
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-3">
@@ -581,7 +581,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                                 {student.fullName[0]}
                               </div>
                               <div className="min-w-0">
-                                <p className="font-semibold text-white text-xs truncate">{student.fullName}</p>
+                                <p className="font-semibold text-(--text-primary) text-xs truncate">{student.fullName}</p>
                                 <p className="text-[10px] text-zinc-400 font-mono truncate">{student.programName}</p>
                               </div>
                             </div>
@@ -606,7 +606,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                                 {student.courses.map((course) => (
                                   <div
                                     key={course.enrollmentId}
-                                    className="px-2.5 py-1 rounded-lg border border-white/10 bg-black/30 flex items-center gap-2 text-[11px]"
+                                    className="px-2.5 py-1 rounded-lg border border-(--border-default) bg-(--bg-input) flex items-center gap-2 text-[11px]"
                                     title={`${course.courseName} | Teacher: ${course.instructorName} | Status: ${course.status}`}
                                   >
                                     <span className="font-mono text-zinc-300 font-semibold">{course.courseCode}</span>
@@ -638,7 +638,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
 
                           {/* CGPA */}
                           <td className="px-4 py-4 text-center">
-                            <span className="font-mono text-sm font-bold text-white bg-black/30 px-2.5 py-1 rounded-lg border border-white/10 inline-block">
+                            <span className="font-mono text-sm font-bold text-(--text-primary) bg-(--bg-input) px-2.5 py-1 rounded-lg border border-(--border-default) inline-block">
                               {student.cgpa.toFixed(2)}
                             </span>
                           </td>
@@ -671,10 +671,10 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                 description={`No active course offerings found in ${selectedDept.name}.`}
               />
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-lg">
+              <div className="rounded-2xl border border-(--border-default) bg-(--hover-overlay) backdrop-blur-md overflow-hidden shadow-lg">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[880px]">
-                    <thead className="bg-black/40 border-b border-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                    <thead className="bg-(--bg-input) border-b border-(--border-default) text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                       <tr>
                         <th className="px-4 py-3.5">Course</th>
                         <th className="px-4 py-3.5">Assigned Instructor</th>
@@ -684,16 +684,16 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                         <th className="px-4 py-3.5 text-right">Registrar Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-(--border-subtle)">
                       {filteredSubmissions.map((sub) => (
-                        <tr key={sub.offeringId} className="hover:bg-white/5 transition-colors">
+                        <tr key={sub.offeringId} className="hover:bg-(--hover-overlay) transition-colors">
                           {/* Course Name & Code */}
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-2.5">
                               <span className="font-mono font-bold text-[#E9C349] bg-[#E9C349]/10 px-2 py-1 rounded border border-[#E9C349]/30 text-xs">
                                 {sub.courseCode}
                               </span>
-                              <span className="font-serif font-bold text-white text-xs">
+                              <span className="font-serif font-bold text-(--text-primary) text-xs">
                                 {sub.courseName}
                               </span>
                             </div>
@@ -702,7 +702,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
                           {/* Assigned Teacher */}
                           <td className="px-4 py-4">
                             <div className="min-w-0">
-                              <p className="font-semibold text-white text-xs truncate">{sub.instructorName}</p>
+                              <p className="font-semibold text-(--text-primary) text-xs truncate">{sub.instructorName}</p>
                               {sub.instructorEmail && (
                                 <p className="text-[10px] text-zinc-400 font-mono truncate">{sub.instructorEmail}</p>
                               )}
@@ -716,7 +716,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
 
                           {/* Total Students & Breakdown */}
                           <td className="px-4 py-4 text-center">
-                            <span className="font-mono font-bold text-white text-xs">
+                            <span className="font-mono font-bold text-(--text-primary) text-xs">
                               {sub.totalStudents} enrolled
                             </span>
                             <p className="text-[10px] font-mono text-zinc-500 mt-0.5">
@@ -790,21 +790,21 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
           <div className="space-y-6">
             {/* Cumulative Summary Cards */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-xl border border-white/10 bg-black/40">
+              <div className="p-3.5 rounded-xl border border-(--border-default) bg-(--bg-input)">
                 <span className="text-[10px] font-mono uppercase text-zinc-400">Cumulative GPA</span>
                 <p className="text-xl font-bold font-mono text-[#E9C349] mt-1">
                   {studentDetail.history.academicSummary.cgpa.toFixed(2)}
                 </p>
               </div>
-              <div className="p-3.5 rounded-xl border border-white/10 bg-black/40">
+              <div className="p-3.5 rounded-xl border border-(--border-default) bg-(--bg-input)">
                 <span className="text-[10px] font-mono uppercase text-zinc-400">Total Quality Points</span>
-                <p className="text-xl font-bold font-mono text-white mt-1">
+                <p className="text-xl font-bold font-mono text-(--text-primary) mt-1">
                   {studentDetail.history.academicSummary.totalQualityPoints.toFixed(1)}
                 </p>
               </div>
-              <div className="p-3.5 rounded-xl border border-white/10 bg-black/40">
+              <div className="p-3.5 rounded-xl border border-(--border-default) bg-(--bg-input)">
                 <span className="text-[10px] font-mono uppercase text-zinc-400">Total ECTS</span>
-                <p className="text-xl font-bold font-mono text-white mt-1">
+                <p className="text-xl font-bold font-mono text-(--text-primary) mt-1">
                   {studentDetail.history.academicSummary.totalEcts}
                 </p>
               </div>
@@ -812,19 +812,19 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
 
             {/* Terms breakdown */}
             {studentDetail.history.termSummaries.length === 0 ? (
-              <div className="p-6 rounded-xl border border-white/10 text-center text-xs text-zinc-400">
+              <div className="p-6 rounded-xl border border-(--border-default) text-center text-xs text-zinc-400">
                 No submitted or published courses recorded for this student yet.
               </div>
             ) : (
               studentDetail.history.termSummaries.map((term, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-white/10 bg-white/5 overflow-hidden shadow-sm"
+                  className="rounded-xl border border-(--border-default) bg-(--hover-overlay) overflow-hidden shadow-sm"
                 >
                   {/* Term Header */}
-                  <div className="px-4 py-3 bg-white/5 border-b border-white/10 flex items-center justify-between">
+                  <div className="px-4 py-3 bg-(--hover-overlay) border-b border-(--border-default) flex items-center justify-between">
                     <div>
-                      <h4 className="font-serif font-bold text-sm text-white">{term.term}</h4>
+                      <h4 className="font-serif font-bold text-sm text-(--text-primary)">{term.term}</h4>
                       <p className="text-[11px] font-mono text-zinc-400">
                         Semester GPA: <span className="text-[#E9C349] font-bold">{term.semesterGpa.toFixed(2)}</span> · {term.totalEcts} ECTS · {term.totalQualityPoints.toFixed(1)} QP
                       </p>

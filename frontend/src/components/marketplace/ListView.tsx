@@ -48,7 +48,7 @@ export function BooksView() {
             <option value="price-high">Price: High to Low</option>
           </select>
           <button onClick={() => setFilter(f => ({ ...f, freeOnly: !f.freeOnly }))}
-            className="text-xs font-semibold font-mono px-3 py-2 rounded-xl border transition-all"
+            className="text-xs font-semibold font-mono px-3 py-2 rounded-lg border transition-all"
             style={{ backgroundColor: filter.freeOnly ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)', borderColor: filter.freeOnly ? 'var(--accent-gold-border)' : 'var(--border-default)', color: filter.freeOnly ? 'var(--brand-gold)' : 'var(--text-muted)' }}>
             Free Only
           </button>
@@ -106,7 +106,7 @@ export function CoursesView() {
         <div className="flex gap-2">
           {['', 'Beginner', 'Intermediate', 'Advanced'].map(d => (
             <button key={d} onClick={() => setDifficulty(d)}
-              className="text-xs font-semibold font-mono px-3 py-1.5 rounded-xl border transition-all"
+              className="text-xs font-semibold font-mono px-3 py-1.5 rounded-lg border transition-all"
               style={{ backgroundColor: difficulty === d ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)', borderColor: difficulty === d ? 'var(--accent-gold-border)' : 'var(--border-default)', color: difficulty === d ? 'var(--brand-gold)' : 'var(--text-muted)' }}>
               {d || 'All'}
             </button>
@@ -133,7 +133,7 @@ export function ResourcesView() {
       <div className="flex items-center justify-between mb-6">
         <SectionHeader title="Resources" label="Downloadable Assets" />
         <button onClick={() => setFreeOnly(f => !f)}
-          className="text-xs font-semibold font-mono px-3 py-2 rounded-xl border transition-all"
+          className="text-xs font-semibold font-mono px-3 py-2 rounded-lg border transition-all"
           style={{ backgroundColor: freeOnly ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)', borderColor: freeOnly ? 'var(--accent-gold-border)' : 'var(--border-default)', color: freeOnly ? 'var(--brand-gold)' : 'var(--text-muted)' }}>
           Free Only
         </button>

@@ -3,8 +3,26 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { Mail, Lock, Shield, GraduationCap, Users, BookOpen, EyeOff, Eye, ArrowRight } from 'lucide-react';
+import { Mail, Lock, GraduationCap, Users, BookOpen, EyeOff, Eye, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+
+// ── Dev-only quick login ──────────────────────────────────────────────────────
+// Shown only under `npm run dev` AND when NEXT_PUBLIC_DEV_LOGIN_PASSWORD is set in
+// frontend/.env.local (git-ignored). The password is never stored in the code, and
+// production builds (NODE_ENV=production) drop this panel entirely.
+const DEV_LOGIN_PASSWORD =
+  process.env.NODE_ENV === 'development' ? process.env.NEXT_PUBLIC_DEV_LOGIN_PASSWORD ?? '' : '';
+
+const DEV_ACCOUNTS: { label: string; email: string }[] = [
+  { label: 'Super Admin',     email: 'superadmin@test.local' },
+  { label: 'Admin',           email: 'admin@test.local' },
+  { label: 'Registrar',       email: 'registrar@test.local' },
+  { label: 'Finance Officer', email: 'finance@test.local' },
+  { label: 'HR Officer',      email: 'hr@test.local' },
+  { label: 'Department Head', email: 'departmenthead@test.local' },
+  { label: 'Instructor',      email: 'instructor@test.local' },
+  { label: 'Student',         email: 'student@test.local' },
+];
 
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,8 +42,20 @@ export default function SignInPage() {
     }
   }, []);
 
+  const [devLoginEmail, setDevLoginEmail] = useState<string | null>(null);
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    await signInWith(email, password);
+  };
+
+  const handleDevLogin = async (devEmail: string) => {
+    setDevLoginEmail(devEmail);
+    await signInWith(devEmail, DEV_LOGIN_PASSWORD);
+    setDevLoginEmail(null);
+  };
+
+  const signInWith = async (identifier: string, pwd: string) => {
     setIsLoading(true);
     setErrorMsg('');
 
@@ -34,7 +64,7 @@ export default function SignInPage() {
         method:      'POST',
         headers:     { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ identifier: email, password }),
+        body: JSON.stringify({ identifier, password: pwd }),
       });
 
       const data = await res.json();
@@ -102,7 +132,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col md:flex-row bg-[var(--bg-base)] text-white overflow-hidden font-sans relative">
+    <div className="theme-on-dark h-screen w-full flex flex-col md:flex-row bg-[var(--bg-base)] text-white overflow-hidden font-sans relative">
       
       {/* LEFT SECTION (50%) */}
       <div className="relative w-full md:w-1/2 h-[35vh] md:h-full shrink-0 overflow-hidden">
@@ -156,7 +186,7 @@ export default function SignInPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.4 + idx * 0.1 }}
-                className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-5 flex-1 shadow-2xl relative overflow-hidden group"
+                className="bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl p-5 flex-1 shadow-sm relative overflow-hidden group"
               >
                 <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
                   <stat.icon className="w-10 h-10 text-white" />
@@ -170,7 +200,7 @@ export default function SignInPage() {
       </div>
 
       {/* RIGHT SECTION (50%) */}
-      <div className="w-full md:w-1/2 h-full bg-gradient-to-br from-[#0F0F10] via-[#1A1A1D] to-[#252528] flex items-center justify-center p-6 md:p-12 relative">
+      <div className="w-full md:w-1/2 h-full bg-gradient-to-br from-[#0F0F10] via-[#1A1A1D] to-[#252528] flex p-6 md:p-12 relative overflow-y-auto">
         
         {/* Glowing background decor */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
@@ -181,7 +211,7 @@ export default function SignInPage() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="w-full max-w-lg bg-[var(--bg-base)]/60 backdrop-blur-2xl rounded-2xl border border-[#D4AF37]/30 p-8 shadow-2xl z-10"
+          className="m-auto w-full max-w-lg bg-[var(--bg-base)]/60 backdrop-blur-2xl rounded-2xl border border-[#D4AF37]/30 p-8 shadow-2xl z-10"
         >
           {/* Header */}
           <div className="flex flex-col items-center mb-8 text-center">
@@ -256,7 +286,7 @@ export default function SignInPage() {
               onHoverEnd={() => setIsHoveringBtn(false)}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="w-full bg-gradient-to-r from-[#B49020] to-[#D4AF37] text-[#0F0F10] font-bold py-3.5 rounded-xl shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:shadow-[0_0_30px_rgba(212,175,55,0.5)] transition-all flex items-center justify-center gap-2 relative overflow-hidden"
+              className="w-full bg-gradient-to-r from-[#B49020] to-[#D4AF37] text-[#0F0F10] font-bold py-3.5 rounded-lg transition-all flex items-center justify-center gap-2 relative overflow-hidden"
               type="submit"
               disabled={isLoading}
             >
@@ -286,7 +316,7 @@ export default function SignInPage() {
               type="button"
               onClick={() => { window.location.href = '/api/auth/oauth/google'; }}
               title="Sign in with Google"
-              className="flex items-center justify-center py-2.5 border border-white/10 rounded-xl hover:bg-white/10 transition-all cursor-pointer shadow-sm hover:border-[#D4AF37]/50"
+              className="flex items-center justify-center py-2.5 border border-white/10 rounded-lg hover:bg-white/10 transition-all cursor-pointer shadow-sm hover:border-[#D4AF37]/50"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -299,7 +329,7 @@ export default function SignInPage() {
               type="button"
               onClick={() => { window.location.href = '/api/auth/oauth/facebook'; }}
               title="Sign in with Facebook"
-              className="flex items-center justify-center py-2.5 border border-white/10 rounded-xl hover:bg-white/10 transition-all cursor-pointer shadow-sm hover:border-[#D4AF37]/50"
+              className="flex items-center justify-center py-2.5 border border-white/10 rounded-lg hover:bg-white/10 transition-all cursor-pointer shadow-sm hover:border-[#D4AF37]/50"
             >
               {/* Facebook Logo */}
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -308,13 +338,33 @@ export default function SignInPage() {
             </button>
           </div>
 
+          {DEV_LOGIN_PASSWORD && (
+            <div className="mb-6 rounded-xl border border-dashed border-[#D4AF37]/40 bg-[#D4AF37]/5 p-4">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-mono font-bold">
+                  Dev quick login
+                </span>
+                <span className="text-[10px] text-gray-500 font-sans">Development only</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {DEV_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    title={acc.email}
+                    disabled={isLoading}
+                    onClick={() => handleDevLogin(acc.email)}
+                    className="px-2 py-2 rounded-lg border border-white/10 bg-black/30 text-xs font-medium text-gray-200 hover:border-[#D4AF37]/60 hover:text-[#D4AF37] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {devLoginEmail === acc.email ? 'Signing in…' : acc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="text-center text-sm text-gray-500 pt-3 pb-4 border-b border-white/5">
             Don't have an account? <Link href="/apply" className="text-[#D4AF37] hover:text-[#E9C349] transition-colors font-medium ml-1">Apply for Admission</Link>
-          </div>
-
-          <div className="mt-4 flex items-center justify-center gap-2 text-gray-500">
-            <Shield className="w-4 h-4" />
-            <span className="text-[10px] uppercase tracking-wider font-sans">Protected with enterprise encryption</span>
           </div>
         </motion.div>
       </div>

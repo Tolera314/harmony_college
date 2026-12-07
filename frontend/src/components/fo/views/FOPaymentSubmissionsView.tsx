@@ -674,7 +674,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-[420px] flex items-center justify-center bg-black/10">
+                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-[420px] flex items-center justify-center bg-(--bg-input)">
                   <img
                     src={selectedSubmission.evidenceUrl}
                     alt="Payment proof screenshot"
@@ -688,7 +688,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
             <div className="flex items-center justify-between pt-5 mt-5" style={{ borderTop: '2px solid var(--border-default)' }}>
               <button
                 onClick={() => setSelectedSubmission(null)}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold font-sans transition-all flex items-center gap-2"
+                className="px-5 py-2.5 rounded-lg text-sm font-semibold font-sans transition-all flex items-center gap-2"
                 style={{
                   backgroundColor: 'var(--bg-input)',
                   borderWidth: '1.5px',
@@ -713,7 +713,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => openRejectModal(selectedSubmission)}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold font-sans transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-lg text-sm font-semibold font-sans transition-all flex items-center gap-2"
                     style={{
                       backgroundColor: 'rgba(239, 68, 68, 0.05)',
                       borderWidth: '1.5px',
@@ -736,7 +736,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                   <button
                     onClick={() => handleApprove(selectedSubmission)}
                     disabled={actionLoading}
-                    className="px-5 py-2.5 rounded-xl text-sm font-bold font-sans transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-lg text-sm font-bold font-sans transition-all flex items-center gap-2"
                     style={{
                       backgroundColor: 'var(--accent-gold-subtle)',
                       borderWidth: '1.5px',
@@ -954,7 +954,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                   viewingReceipt.sub.student?.studentId ?? '',
                   viewingReceipt.sub.student?.program?.name || viewingReceipt.sub.student?.department?.name || '',
                 )}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold font-sans transition-all text-(--bg-base)"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold font-sans transition-all text-(--text-inverse)"
                 style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))' }}
               >
                 <Printer className="w-4 h-4" /> Print PDF Voucher
@@ -966,7 +966,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                   setShareMsg('✓ Link copied to clipboard');
                   setTimeout(() => setShareMsg(''), 2500);
                 }}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
+                className="px-4 py-2.5 rounded-lg text-xs font-semibold font-sans border transition-all hover:bg-(--hover-overlay) text-(--text-secondary) border-(--border-default)"
               >
                 <Share2 className="w-4 h-4" />
               </button>
@@ -1013,7 +1013,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                     border: '2px solid var(--brand-gold)',
                   }}
                 >
-                  <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--bg-base)' }} />
+                  <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--text-inverse)' }} />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold font-sans" style={{ color: 'var(--text-primary)' }}>
@@ -1068,7 +1068,7 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                 <button
                   onClick={() => setApprovingSubmission(null)}
                   disabled={actionLoading}
-                  className="px-5 py-2.5 rounded-xl text-sm font-semibold font-sans transition-all"
+                  className="px-5 py-2.5 rounded-lg text-sm font-semibold font-sans transition-all"
                   style={{
                     backgroundColor: 'var(--bg-input)',
                     borderWidth: '1.5px',
@@ -1084,13 +1084,13 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
                 <button
                   onClick={confirmApproval}
                   disabled={actionLoading}
-                  className="px-5 py-2.5 rounded-xl text-sm font-bold font-sans transition-all flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-lg text-sm font-bold font-sans transition-all flex items-center gap-2"
                   style={{
                     backgroundColor: 'var(--accent-gold)',
                     borderWidth: '1.5px',
                     borderStyle: 'solid',
                     borderColor: 'var(--brand-gold)',
-                    color: 'var(--bg-base)',
+                    color: 'var(--text-inverse)',
                     opacity: actionLoading ? 0.7 : 1,
                     cursor: actionLoading ? 'not-allowed' : 'pointer',
                   }}

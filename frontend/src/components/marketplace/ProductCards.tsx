@@ -210,7 +210,7 @@ export function BundleCard({ bundle }: { bundle: Bundle }) {
         </div>
         <div className="flex items-center justify-between">
           <StarRating rating={bundle.rating} size="xs" />
-          <button className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: 'var(--brand-gold)' }}>
+          <button className="flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--brand-gold)' }}>
             View Bundle <ChevronRight className="w-3 h-3" />
           </button>
         </div>

@@ -57,19 +57,18 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             {onMobileMenuToggle && (
               <button
                 onClick={onMobileMenuToggle}
-                className="p-1.5 md:hidden border rounded-lg transition-colors"
-                style={{ borderColor: 'var(--border-default)', color: 'var(--text-muted)' }}
+                className="inline-flex lg:hidden items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-primary) hover:text-(--brand-gold) transition-colors cursor-pointer"
                 aria-label="Toggle Navigation Menu"
               >
-                <Menu className="w-4 h-4" />
+                <Menu className="w-5 h-5" />
               </button>
             )}
-            <button onClick={() => setActiveTab('overview')} className="font-serif text-base sm:text-xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
+            <button onClick={() => setActiveTab('overview')} className="whitespace-nowrap lg:hidden font-serif text-base sm:text-xl font-bold tracking-tight hover:opacity-80 transition-opacity" style={{ color: 'var(--text-primary)' }}>
               Harmony <span style={{ color: 'var(--brand-gold)' }}>Admin</span>
             </button>
-            <div className="hidden sm:block h-3.5 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
+            <div className="hidden sm:block lg:hidden h-3.5 w-px mx-1" style={{ backgroundColor: 'var(--border-strong)' }} />
             <nav className="hidden sm:flex items-center gap-1 text-xs" aria-label="Breadcrumb" style={{ color: 'var(--text-muted)' }}>
-              <button onClick={() => setActiveTab('overview')} className="hover:text-[--brand-gold] transition-colors font-medium">Portal</button>
+              <button onClick={() => setActiveTab('overview')} className="hover:text-(--brand-gold) transition-colors font-medium">Portal</button>
               <ChevronRight className="w-3 h-3" style={{ color: 'var(--text-faint)' }} />
               <span className="font-semibold text-xs" style={{ color: 'var(--text-primary)' }}>{TAB_LABELS[activeTab]}</span>
             </nav>
@@ -80,7 +79,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             <Badge variant="gold" className="hidden sm:inline-flex text-[10px]">{academicYear}</Badge>
 
             <button onClick={onOpenSearch}
-              className="hidden md:flex items-center justify-between gap-2 px-3 py-1.5 ds-search border rounded-full text-[11px] w-40 lg:w-48 transition-all"
+              className="hidden md:flex items-center justify-between gap-2 px-3 py-1.5 ds-search border rounded-full text-xs w-40 lg:w-48 transition-all"
               aria-label="Global search">
               <div className="flex items-center gap-1.5 truncate">
                 <Search className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-faint)' }} />
@@ -139,7 +138,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                         ))}
                       </div>
                       <div className="p-3 ds-notif-panel-header border-t">
-                        <button onClick={() => { setActiveTab('notifications'); setNotifOpen(false); }} className="w-full text-center font-sans text-[11px] hover:underline" style={{ color: 'var(--brand-gold)' }}>
+                        <button onClick={() => { setActiveTab('notifications'); setNotifOpen(false); }} className="w-full text-center font-sans text-xs hover:underline" style={{ color: 'var(--brand-gold)' }}>
                           View all notifications
                         </button>
                       </div>

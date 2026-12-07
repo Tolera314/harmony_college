@@ -237,7 +237,7 @@ export const AdminSettingsView: React.FC = () => {
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-sans text-xs font-semibold transition-all border ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-sans text-xs font-semibold transition-all border ${
               activeTab === t.id
                 ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border)'
                 : 'text-(--text-secondary) hover:bg-(--hover-overlay) border-(--border-default)'

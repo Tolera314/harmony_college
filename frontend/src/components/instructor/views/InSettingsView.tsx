@@ -119,7 +119,7 @@ export const InSettingsView: React.FC<InSettingsViewProps> = ({ profile }) => {
             <button
               key={s.id}
               onClick={() => setActiveSection(s.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-sans text-sm font-medium transition-all text-left ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-sans text-sm font-medium transition-all text-left ${
                 activeSection === s.id
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border border-(--accent-gold-border)'
                   : 'text-(--text-secondary) hover:bg-(--hover-overlay) hover:text-(--text-primary) border border-transparent'

@@ -102,7 +102,7 @@ export const DHLeaveRequestsView: React.FC = () => {
       <div className="flex gap-2 flex-wrap">
         {(['ALL', 'PENDING_DH', 'DH_APPROVED', 'DH_REJECTED', 'HR_APPROVED'] as const).map(s => (
           <button key={s} onClick={() => { setFilter(s); setPage(1); }}
-            className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             {STATUS_CONFIG[s]?.label ?? 'All'}
           </button>
         ))}

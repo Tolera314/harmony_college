@@ -47,12 +47,12 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ doc, onClose }) => {
           style={{ backgroundColor: 'rgba(0,0,0,0.9)' }}
         >
           {/* Header bar */}
-          <div className="flex items-center justify-between px-5 py-3 bg-black/60 border-b border-white/10 shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 bg-black/60 border-b border-(--border-default) shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               {fileType === 'pdf'   ? <FileText className="w-5 h-5 text-white/70 shrink-0" /> : null}
               {fileType === 'image' ? <ImageIcon className="w-5 h-5 text-white/70 shrink-0" /> : null}
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-white truncate">{doc.title}</p>
+                <p className="text-sm font-semibold text-(--text-primary) truncate">{doc.title}</p>
                 <p className="text-[11px] text-white/50 font-mono">
                   {(DOC_CATEGORY_LABEL as Record<string, string>)[doc.category] ?? doc.category}
                   {doc.fileSize ? ` · ${doc.fileSize}` : ''}
@@ -63,18 +63,18 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ doc, onClose }) => {
             <div className="flex items-center gap-2 shrink-0 ml-4">
               {url && (
                 <a href={url} download target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--active-overlay) hover:bg-white/20 text-(--text-primary) text-xs font-semibold transition-colors">
                   <Download className="w-3.5 h-3.5" /> Download
                 </a>
               )}
               {url && (
                 <a href={url} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--active-overlay) hover:bg-white/20 text-(--text-primary) text-xs font-semibold transition-colors">
                   <ExternalLink className="w-3.5 h-3.5" /> Open
                 </a>
               )}
               <button onClick={onClose}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">
+                className="p-2 rounded-lg bg-(--active-overlay) hover:bg-white/20 text-(--text-primary) transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -110,7 +110,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ doc, onClose }) => {
               >
                 <iframe
                   src={`${url}#toolbar=1&navpanes=0&scrollbar=1`}
-                  className="w-full h-full rounded-lg border border-white/10"
+                  className="w-full h-full rounded-lg border border-(--border-default)"
                   title={doc.title}
                 />
               </motion.div>
@@ -119,7 +119,7 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({ doc, onClose }) => {
               <div className="text-center text-white/70 space-y-4 max-w-sm">
                 <FileText className="w-20 h-20 mx-auto opacity-40" />
                 <div>
-                  <p className="text-base font-semibold text-white">{doc.title}</p>
+                  <p className="text-base font-semibold text-(--text-primary)">{doc.title}</p>
                   <p className="text-sm text-white/50 mt-1">
                     This file type cannot be previewed inline.
                   </p>
@@ -264,7 +264,7 @@ export const HRDocumentsView: React.FC = () => {
         <div className="flex gap-2 flex-wrap">
           {CATEGORIES.map(c => (
             <button key={c} onClick={() => setCatFilter(c)}
-              className={`px-3 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${catFilter === c ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+              className={`px-3 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${catFilter === c ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
               {c === 'All' ? 'All' : (DOC_CATEGORY_LABEL as Record<string, string>)[c] ?? c}
             </button>
           ))}

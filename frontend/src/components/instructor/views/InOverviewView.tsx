@@ -67,7 +67,7 @@ export const InOverviewView: React.FC<InOverviewViewProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-gold-subtle) border border-(--accent-gold-border) text-[11px] font-mono font-semibold text-(--brand-gold) uppercase tracking-wider">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E9C349] animate-pulse" />
-                {instructor.department.name} · Active Faculty
+                {instructor.department.name}
               </div>
 
               {/* Program Type Badge (non-interactive - main toggle is in header) */}
@@ -279,7 +279,7 @@ export const InOverviewView: React.FC<InOverviewViewProps> = ({
                 <button
                   key={item.tab}
                   onClick={() => setActiveTab(item.tab)}
-                  className="p-3 rounded-xl border border-(--border-default) bg-(--hover-overlay) hover:bg-(--active-overlay) transition-all text-left"
+                  className="p-3 rounded-lg border border-(--border-default) bg-(--hover-overlay) hover:bg-(--active-overlay) transition-all text-left"
                 >
                   <p className="font-sans text-xs font-semibold" style={{ color: item.color }}>
                     {item.label}

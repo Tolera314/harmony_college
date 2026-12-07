@@ -185,7 +185,7 @@ export const EnrollmentManagement: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
                   </td>
                   <td className="px-5 py-4 text-right" onClick={e => e.stopPropagation()}>
                     <button onClick={() => openDrawer(enroll)}
-                      className="px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--hover-overlay) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold)/30 text-[10px] font-semibold transition-all">
+                      className="px-3 py-1.5 rounded-lg border border-(--border-default) bg-(--hover-overlay) text-(--text-secondary) hover:text-(--brand-gold) hover:border-(--brand-gold)/30 text-xs font-semibold transition-all">
                       Manage
                     </button>
                   </td>
@@ -228,7 +228,7 @@ export const EnrollmentManagement: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
                   </h3>
                 </div>
                 <button onClick={() => setSelectedRecord(null)}
-                  className="p-2 bg-(--hover-overlay) border border-(--border-default) rounded-xl text-(--text-muted) hover:text-(--text-primary) transition-colors">
+                  className="p-2 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-(--text-muted) hover:text-(--text-primary) transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -266,12 +266,12 @@ export const EnrollmentManagement: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
                   <h4 className="text-xs font-mono uppercase tracking-wider text-(--text-faint)">Manual Registration Overrides</h4>
                   <div className="flex gap-3">
                     <button onClick={() => { setOverrideAction('add'); setOverrideReason(''); setOverrideError(null); }}
-                      className={`flex-1 p-3 border rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all ${overrideAction === 'add' ? 'bg-(--accent-gold-subtle) border-(--brand-gold) text-(--text-primary)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                      className={`flex-1 p-3 border rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-all ${overrideAction === 'add' ? 'bg-(--accent-gold-subtle) border-(--brand-gold) text-(--text-primary)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
                       <Plus className="w-4 h-4" /> Force Add
                     </button>
                     <button onClick={() => { setOverrideAction('drop'); setOverrideReason(''); setOverrideError(null); }}
                       disabled={activeEnrollments.length === 0}
-                      className={`flex-1 p-3 border rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${overrideAction === 'drop' ? 'bg-(--status-danger-bg) border-(--status-danger-border) text-(--text-primary)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                      className={`flex-1 p-3 border rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-30 disabled:cursor-not-allowed ${overrideAction === 'drop' ? 'bg-(--status-danger-bg) border-(--status-danger-border) text-(--text-primary)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
                       <Trash2 className="w-4 h-4" /> Force Drop
                     </button>
                   </div>

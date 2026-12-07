@@ -170,7 +170,7 @@ export const NotificationsView: React.FC = () => {
           className={`px-4 py-2 text-sm font-semibold transition-colors relative ${
             filter === 'all'
               ? 'text-[#E9C349]'
-              : 'text-zinc-400 hover:text-white'
+              : 'text-zinc-400 hover:text-(--text-primary)'
           }`}
         >
           All Notifications
@@ -183,7 +183,7 @@ export const NotificationsView: React.FC = () => {
           className={`px-4 py-2 text-sm font-semibold transition-colors relative flex items-center gap-2 ${
             filter === 'unread'
               ? 'text-[#E9C349]'
-              : 'text-zinc-400 hover:text-white'
+              : 'text-zinc-400 hover:text-(--text-primary)'
           }`}
         >
           Unread
@@ -219,9 +219,9 @@ export const NotificationsView: React.FC = () => {
               exit={{ opacity: 0, x: -100 }}
               className={`rounded-2xl border p-4 transition-all ${
                 notification.isRead
-                  ? 'bg-white/5 border-white/10'
-                  : 'bg-white/10 border-white/20'
-              } hover:bg-white/10`}
+                  ? 'bg-(--hover-overlay) border-(--border-default)'
+                  : 'bg-(--active-overlay) border-(--border-strong)'
+              } hover:bg-(--active-overlay)`}
             >
               <div className="flex items-start gap-4">
                 {/* Icon */}
@@ -240,7 +240,7 @@ export const NotificationsView: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <h3
                           className={`font-semibold text-sm ${
-                            notification.isRead ? 'text-zinc-300' : 'text-white'
+                            notification.isRead ? 'text-zinc-300' : 'text-(--text-primary)'
                           }`}
                         >
                           {notification.title}
@@ -266,7 +266,7 @@ export const NotificationsView: React.FC = () => {
                       {!notification.isRead && (
                         <button
                           onClick={() => markAsRead(notification.id)}
-                          className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-emerald-400 transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-(--active-overlay) text-zinc-400 hover:text-emerald-400 transition-colors"
                           title="Mark as read"
                         >
                           <Check className="w-4 h-4" />
@@ -274,7 +274,7 @@ export const NotificationsView: React.FC = () => {
                       )}
                       <button
                         onClick={() => deleteNotification(notification.id)}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-rose-400 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-(--active-overlay) text-zinc-400 hover:text-rose-400 transition-colors"
                         title="Delete notification"
                       >
                         <Trash2 className="w-4 h-4" />

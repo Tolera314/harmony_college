@@ -283,7 +283,7 @@ export const FOAuditLogView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
             <button
               key={m}
               onClick={() => { setModuleFilter(m); setPage(1); }}
-              className={`px-3 py-1 rounded-full font-mono text-[11px] transition-all border ${
+              className={`px-3 py-1 rounded-full font-mono text-xs transition-all border ${
                 moduleFilter === m
                   ? 'bg-(--accent-gold-subtle) text-(--brand-gold) border-(--accent-gold-border) font-medium'
                   : 'bg-(--hover-overlay) text-(--text-muted) border-(--border-default) hover:bg-(--hover-overlay)'

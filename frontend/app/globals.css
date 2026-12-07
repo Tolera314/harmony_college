@@ -34,8 +34,8 @@
   /* ── Text ────────────────────────────────────────────────────────────── */
   --text-primary: #ffffff;
   --text-secondary: #9ca3af; /* gray-400 */
-  --text-muted: #6b7280; /* gray-500 */
-  --text-faint: #4b5563; /* gray-600 */
+  --text-muted: #8b929c; /* readable on dark cards */
+  --text-faint: #737a85; /* was gray-600, too dim on dark cards */
   --text-inverse: #0f0f10; /* for text on light backgrounds */
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
@@ -118,10 +118,10 @@ html.light {
 
   /* ── Text ────────────────────────────────────────────────────────────── */
   --text-primary: #111111;
-  --text-secondary: #555555;
-  --text-muted: #777777;
-  --text-faint: #999999;
-  --text-inverse: #ffffff;
+  --text-secondary: #4a4a4a;
+  --text-muted: #666666;
+  --text-faint: #808080;
+  --text-inverse: #0f0f10; /* text on gold buttons/badges: dark in both themes */
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
   --border-subtle: rgba(15, 15, 16, 0.06);
@@ -438,6 +438,9 @@ html.light .ds-header {
   border-color: var(--border-subtle);
 }
 
+/* Alias used by several views; previously undefined (rendered transparent) */
+:root { --card-bg: var(--bg-card); }
+
 /* Card surface */
 .ds-card {
   background-color: var(--bg-card);
@@ -711,3 +714,106 @@ html.light .ds-search:hover {
 .animate-bounce-slow {
   animation: bounce-slow 2s ease-in-out infinite;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LIGHT MODE READABILITY
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Areas that stay dark in both themes (photo banners, landing hero, sign-in).
+   Inside them, use the dark theme's colours so text and controls stay readable. */
+html.light .theme-on-dark {
+  color-scheme: dark;
+  --bg-base: #0f0f10;
+  --bg-surface: #0e0e0e;
+  --bg-card: rgba(26, 26, 28, 0.6);
+  --bg-card-solid: #1a1a1c;
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --bg-input: #141313;
+  --text-primary: #ffffff;
+  --text-secondary: #c4c7cc;
+  --text-muted: #9ca3af;
+  --text-faint: #6b7280;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-card: rgba(255, 255, 255, 0.06);
+  --hover-overlay: rgba(255, 255, 255, 0.06);
+  --active-overlay: rgba(255, 255, 255, 0.1);
+  --accent-gold-border: rgba(233, 195, 73, 0.35);
+  /* a little lighter than dark mode, as on the landing page */
+  --overlay-hero-from: rgba(20, 21, 26, 0.88);
+  --overlay-hero-mid: rgba(20, 21, 26, 0.55);
+  --overlay-hero-to: rgba(20, 21, 26, 0.15);
+}
+
+/* Bright gold / amber text is unreadable on light surfaces.
+   In light mode use deeper shades with proper contrast (WCAG AA on #faf9f6).
+   Gold backgrounds, borders and icons on gold buttons are unchanged. */
+html.light :is(
+  .text-\[\#E9C349\], .text-\[\#e9c349\], .text-\[\#E9C349\]\/80,
+  .text-\[\#D4AF37\], .text-\[\#d4af37\],
+  .text-\(--brand-gold\), .text-\[var\(--brand-gold\)\],
+  .hover\:text-\(--brand-gold\):hover, .group:hover .group-hover\:text-\(--brand-gold\),
+  .hover\:text-\[\#E9C349\]:hover, .hover\:text-\[\#D4AF37\]:hover,
+  .group:hover .group-hover\:text-\[\#E9C349\]
+):not(.theme-on-dark, .theme-on-dark *) {
+  color: #8a6a0a;
+}
+
+html.light :is(.text-amber-200, .text-amber-300, .text-amber-400):not(.theme-on-dark, .theme-on-dark *) {
+  color: #b45309; /* amber-700 */
+}
+
+html.light .text-yellow-300:not(.theme-on-dark, .theme-on-dark *) {
+  color: #a16207; /* yellow-700 */
+}
+
+/* Inline styles that use the brand gold as a TEXT colour
+   (matches "color: var(--brand-gold)" but not "background-color: …") */
+html.light :is(
+  [style^="color:var(--brand-gold)"], [style*=";color:var(--brand-gold)"],
+  [style^="color: var(--brand-gold)"], [style*="; color: var(--brand-gold)"],
+  [style^="color:#E9C349"], [style*=";color:#E9C349"],
+  [style^="color: rgb(233, 195, 73)"], [style*="; color: rgb(233, 195, 73)"]
+):not(.theme-on-dark, .theme-on-dark *) {
+  color: #8a6a0a !important;
+}
+
+/* Components written for the dark theme use light-grey text and faint white
+   borders/fills that disappear on light surfaces. Remap them in light mode,
+   except inside areas that stay dark (photo banners, dark panels, overlays). */
+html.light :is(.text-zinc-200, .text-zinc-300, .text-gray-200, .text-gray-300,
+                .text-white\/90, .text-white\/80, .text-white\/75, .text-white\/70,
+                .text-white\/60, .text-white\/55, .text-white\/50):not(.theme-on-dark *, [class*="bg-black"] *, [class*="bg-zinc-9"] *, [class*="bg-gray-9"] *, [class*="bg-[#0"] *, [class*="bg-[#1"] *) {
+  color: var(--text-secondary);
+}
+html.light :is(.text-zinc-400, .text-gray-400, .text-slate-400):not(.theme-on-dark *, [class*="bg-black"] *, [class*="bg-zinc-9"] *, [class*="bg-gray-9"] *, [class*="bg-[#0"] *, [class*="bg-[#1"] *) {
+  color: var(--text-muted);
+}
+html.light :is(.text-white\/40, .text-white\/30, .text-white\/25, .text-white\/20, .text-white\/10):not(.theme-on-dark *, [class*="bg-black"] *, [class*="bg-zinc-9"] *, [class*="bg-gray-9"] *, [class*="bg-[#0"] *, [class*="bg-[#1"] *) {
+  color: var(--text-faint);
+}
+html.light .border-white\/5:not(.theme-on-dark *)  { border-color: rgba(15, 15, 16, 0.06); }
+html.light .border-white\/10:not(.theme-on-dark *) { border-color: rgba(15, 15, 16, 0.1); }
+html.light .border-white\/20:not(.theme-on-dark *) { border-color: rgba(15, 15, 16, 0.16); }
+html.light .bg-white\/5:not(.theme-on-dark *)  { background-color: rgba(15, 15, 16, 0.03); }
+html.light .bg-white\/10:not(.theme-on-dark *) { background-color: rgba(15, 15, 16, 0.05); }
+
+/* Active navigation items (sidebar + mobile bottom bar): deeper gold on light surfaces */
+html.light .ds-nav-item-active,
+html.light .ds-mobile-nav-item-active {
+  color: #8a6a0a;
+}
+
+/* Pale coloured text (…-200/300/400) is made for dark surfaces.
+   In light mode use the -700 shade of the same colour for proper contrast. */
+html.light :is(.text-emerald-200, .text-emerald-300, .text-emerald-400):not(.theme-on-dark, .theme-on-dark *) { color: #047857; }
+html.light :is(.text-green-200, .text-green-300, .text-green-400):not(.theme-on-dark, .theme-on-dark *) { color: #15803d; }
+html.light :is(.text-rose-200, .text-rose-300, .text-rose-400):not(.theme-on-dark, .theme-on-dark *) { color: #be123c; }
+html.light :is(.text-red-200, .text-red-300, .text-red-400):not(.theme-on-dark, .theme-on-dark *) { color: #b91c1c; }
+html.light :is(.text-blue-200, .text-blue-300, .text-blue-400):not(.theme-on-dark, .theme-on-dark *) { color: #1d4ed8; }
+html.light :is(.text-indigo-200, .text-indigo-300, .text-indigo-400):not(.theme-on-dark, .theme-on-dark *) { color: #4338ca; }
+html.light :is(.text-purple-200, .text-purple-300, .text-purple-400):not(.theme-on-dark, .theme-on-dark *) { color: #7e22ce; }
+html.light :is(.text-orange-200, .text-orange-300, .text-orange-400):not(.theme-on-dark, .theme-on-dark *) { color: #c2410c; }
+html.light :is(.text-sky-200, .text-sky-300, .text-sky-400):not(.theme-on-dark, .theme-on-dark *) { color: #0369a1; }
+html.light :is(.text-cyan-200, .text-cyan-300, .text-cyan-400):not(.theme-on-dark, .theme-on-dark *) { color: #0e7490; }

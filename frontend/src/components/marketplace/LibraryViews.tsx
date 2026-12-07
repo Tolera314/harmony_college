@@ -54,7 +54,7 @@ export function LibraryView() {
       <div className="flex gap-2 flex-wrap mb-6">
         {TABS.map(t => t.count >= 0 && (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className="flex items-center gap-1.5 text-xs font-semibold font-mono px-3.5 py-2 rounded-xl border transition-all"
+            className="flex items-center gap-1.5 text-xs font-semibold font-mono px-3.5 py-2 rounded-lg border transition-all"
             style={{ backgroundColor: tab === t.id ? 'var(--accent-gold-subtle)' : 'var(--hover-overlay)', borderColor: tab === t.id ? 'var(--accent-gold-border)' : 'var(--border-default)', color: tab === t.id ? 'var(--brand-gold)' : 'var(--text-muted)' }}>
             {t.label}
             <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>{t.count}</span>

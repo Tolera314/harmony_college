@@ -64,23 +64,19 @@ export function ChatSidebarButton({
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ x: variant === 'expanded' ? 4 : 0, scale: variant === 'compact' ? 1.05 : 1 }}
-      whileTap={{ scale: 0.97 }}
-      className={`relative w-full flex items-center gap-3.5 px-3.5 py-2.5 text-left rounded-xl font-sans text-sm font-medium transition-all touch-target`}
-      style={
-        isActive
-          ? { color: accent, backgroundColor: `${accent}18` }
-          : { color: 'rgba(255,255,255,0.6)' }
-      }
+      whileTap={{ scale: 0.98 }}
+      className={`relative w-full flex items-center gap-3 h-10 px-3 text-left rounded-lg font-sans text-sm font-medium transition-colors cursor-pointer ${
+        isActive ? 'ds-nav-item-active ds-nav-item-active-pill font-semibold' : 'ds-nav-item hover:bg-(--hover-overlay)'
+      }`}
       aria-label="Messages"
     >
-      <MessageCircle className="w-5 h-5 shrink-0" />
+      <MessageCircle className="w-[18px] h-[18px] shrink-0" />
       {variant === 'expanded' && (
-        <span className="hidden xl:inline truncate flex-1">Messages</span>
+        <span className="truncate flex-1">Messages</span>
       )}
       {unread > 0 && !isActive && (
         <span
-          className="shrink-0 min-w-[18px] h-[18px] rounded-full flex items-center justify-center font-mono text-[9px] font-bold text-[#0F0F10]"
+          className="shrink-0 min-w-5 h-5 px-1.5 rounded-md flex items-center justify-center text-[10px] font-semibold text-(--text-inverse)"
           style={{ backgroundColor: accent }}
         >
           {unread > 9 ? '9+' : unread}

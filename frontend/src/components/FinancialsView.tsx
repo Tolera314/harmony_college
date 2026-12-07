@@ -1073,7 +1073,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-lg overflow-hidden border border-(--border-default) max-h-48 flex items-center justify-center bg-black/10">
+                    <div className="rounded-lg overflow-hidden border border-(--border-default) max-h-48 flex items-center justify-center bg-(--bg-input)">
                       <img
                         src={evidencePreview}
                         alt="Proof Preview"
@@ -1169,7 +1169,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
                   <p className="font-semibold">{evidenceModal.submission.evidenceFileName || 'PDF Document'}</p>
                 </div>
               ) : (
-                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-80 flex items-center justify-center bg-black/10">
+                <div className="rounded-xl overflow-hidden border border-(--border-default) max-h-80 flex items-center justify-center bg-(--bg-input)">
                   <img
                     src={evidenceModal.submission.evidenceUrl}
                     alt="Submitted proof"

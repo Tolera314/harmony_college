@@ -170,7 +170,7 @@ export const FOSearchModal: React.FC<FOSearchModalProps> = ({ isOpen, onClose, o
                     <button
                       key={item.tab}
                       onClick={() => { onNavigate(item.tab); onClose(); }}
-                      className="flex items-center gap-2.5 px-3 py-2.5 bg-(--hover-overlay) hover:bg-(--hover-overlay) border border-(--border-subtle) rounded-xl text-left transition-colors"
+                      className="flex items-center gap-2.5 px-3 py-2.5 bg-(--hover-overlay) hover:bg-(--hover-overlay) border border-(--border-subtle) rounded-lg text-left transition-colors"
                     >
                       <span className="text-(--brand-gold)">{item.icon}</span>
                       <span className="font-sans text-xs text-(--text-secondary)">{item.label}</span>

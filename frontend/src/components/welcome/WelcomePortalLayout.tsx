@@ -145,7 +145,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
                 whileHover={{ x: 4 }}
                 whileTap={{ scale: 0.97 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left transition-all ${isActive ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}
+                className={`relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left transition-all ${isActive ? 'ds-nav-item-active font-semibold' : 'ds-nav-item'}`}
               >
                 {isActive && (
                   <motion.div layoutId="activePortalPill" className="absolute inset-0 ds-nav-item-active-pill rounded-xl border-l-[3px]" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
@@ -169,7 +169,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
           <motion.button
             onClick={() => setActiveTab('settings')}
             whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
-            className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left transition-all ${activeTab === 'settings' ? 'ds-nav-item-active' : 'ds-nav-item'}`}
+            className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left transition-all ${activeTab === 'settings' ? 'ds-nav-item-active' : 'ds-nav-item'}`}
           >
             <Settings className="w-4 h-4 shrink-0" />
             <span className="hidden xl:inline">Settings</span>
@@ -177,7 +177,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
           <motion.button
             onClick={handleLogout}
             whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
-            className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium font-sans text-left transition-all ds-logout-btn"
+            className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm font-medium font-sans text-left transition-all ds-logout-btn"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span className="hidden xl:inline">Sign Out</span>
@@ -198,7 +198,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
       {/* ── Top Header ── */}
       <header className="sticky top-0 z-30 ds-header backdrop-blur-xl border-b flex items-center justify-between h-14 px-4 sm:px-6 md:pl-24 xl:pl-72" style={{ borderColor: 'var(--border-default)' }}>
         <div className="flex items-center gap-3">
-          <button onClick={() => setMobileOpen(true)} className="md:hidden p-2 rounded-xl ds-nav-item" aria-label="Open menu">
+          <button onClick={() => setMobileOpen(true)} className="md:hidden p-2 rounded-lg ds-nav-item" aria-label="Open menu">
             <Menu className="w-4 h-4" />
           </button>
           <div className="hidden sm:flex items-center gap-2 text-sm">
@@ -282,7 +282,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
                     <p className="text-[10px] font-mono" style={{ color: 'var(--text-faint)' }}>Harmony College</p>
                   </div>
                 </div>
-                <button onClick={() => setMobileOpen(false)} className="p-2 rounded-xl ds-nav-item" aria-label="Close menu">
+                <button onClick={() => setMobileOpen(false)} className="p-2 rounded-lg ds-nav-item" aria-label="Close menu">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -302,7 +302,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
                   const isActive = activeTab === item.id;
                   return (
                     <button key={item.id} onClick={() => { setActiveTab(item.id); setMobileOpen(false); }}
-                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all"
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all"
                       style={{
                         backgroundColor: isActive ? 'var(--accent-gold-subtle)' : 'transparent',
                         color: isActive ? 'var(--brand-gold)' : 'var(--text-secondary)',
@@ -319,10 +319,10 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ds-nav-item">
                   <ShoppingBag className="w-4 h-4 text-[#E9C349]" /><span>Marketplace</span>
                 </a>
-                <button onClick={() => { setActiveTab('settings'); setMobileOpen(false); }} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold ds-nav-item transition-all">
+                <button onClick={() => { setActiveTab('settings'); setMobileOpen(false); }} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold ds-nav-item transition-all">
                   <Settings className="w-4 h-4" /><span>Settings</span>
                 </button>
-                <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ds-logout-btn">
+                <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ds-logout-btn">
                   <LogOut className="w-4 h-4" /><span>Sign Out</span>
                 </button>
               </div>
@@ -375,7 +375,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
         <motion.button
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
           onClick={() => isApproved ? (window.location.href = '/dashboard/student') : !isUnderReview && (window.location.href = '/onboarding/about')}
-          className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-2xl shadow-2xl"
+          className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-lg shadow-sm"
           style={{
             background: isApproved
               ? 'linear-gradient(135deg, #059669, #10B981)'
@@ -408,7 +408,7 @@ export function WelcomePortalLayout({ activeTab, setActiveTab, state, children }
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
             onClick={() => setActiveTab('profile')}
-            className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-2xl shadow-2xl"
+            className="pointer-events-auto w-full flex items-center justify-between px-5 py-3 rounded-lg shadow-sm"
             style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))', boxShadow: '0 4px 20px rgba(233,195,73,0.4)' }}
           >
             <div>

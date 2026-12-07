@@ -107,6 +107,51 @@ export function AIAssistant() {
     return () => observer.disconnect();
   }, []);
 
+  // On phones, keep the button clear of the page's bottom navigation bar and hide it
+  // while a slide-in navigation drawer is open, so it never covers either of them.
+  const [bottomOffset, setBottomOffset] = useState(20);
+  const [drawerOpen, setDrawerOpen]     = useState(false);
+
+  useEffect(() => {
+    const isShown = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none';
+    };
+
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      // Mobile bottom nav bars are fixed to the bottom edge (md:hidden on larger screens)
+      let navTop = window.innerHeight;
+      document.querySelectorAll('.fixed.bottom-0').forEach((wrap) => {
+        const nav = wrap.tagName === 'NAV' ? wrap : wrap.querySelector('nav');
+        if (!nav || !isShown(nav)) return;
+        const r = nav.getBoundingClientRect();
+        if (r.height < 160) navTop = Math.min(navTop, r.top);
+      });
+      setBottomOffset(navTop < window.innerHeight ? Math.round(window.innerHeight - navTop + 12) : 20);
+
+      // Mobile slide-in drawers: fixed to the left edge, full height
+      const drawer = Array.from(document.querySelectorAll('.fixed.top-0.left-0.bottom-0')).some(
+        (el) => isShown(el), // counted as open even while it is still sliding in
+      );
+      setDrawerOpen(drawer);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', schedule);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const hideTrigger = hidden || (drawerOpen && !open);
+
   // Scroll to bottom on new messages
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -250,8 +295,8 @@ export function AIAssistant() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-24 right-4 sm:right-6 z-[9998] w-[calc(100vw-2rem)] sm:w-[400px] max-h-[600px] flex flex-col rounded-3xl border border-white/10 shadow-2xl overflow-hidden"
-            style={{ background: 'var(--bg-panel, #141617)' }}
+            className="fixed right-4 sm:right-6 z-[9998] w-[calc(100vw-2rem)] sm:w-[400px] flex flex-col rounded-3xl border border-white/10 shadow-2xl overflow-hidden"
+            style={{ background: 'var(--bg-panel, #141617)', bottom: bottomOffset + 76, maxHeight: `min(600px, calc(100dvh - ${bottomOffset + 96}px))` }}
             role="dialog"
             aria-label="Harmony AI Assistant"
           >
@@ -326,7 +371,7 @@ export function AIAssistant() {
                   <button
                     key={s}
                     onClick={() => sendMessage(s)}
-                    className="px-3 py-1.5 bg-white/5 hover:bg-[#E9C349]/10 border border-white/10 hover:border-[#E9C349]/30 rounded-full font-sans text-[11px] text-white/60 hover:text-[#E9C349] transition-all"
+                    className="px-3 py-1.5 bg-white/5 hover:bg-[#E9C349]/10 border border-white/10 hover:border-[#E9C349]/30 rounded-full font-sans text-xs text-white/60 hover:text-[#E9C349] transition-all"
                   >
                     {s}
                   </button>
@@ -351,7 +396,7 @@ export function AIAssistant() {
                 <button
                   onClick={() => sendMessage(input)}
                   disabled={!input.trim() || loading}
-                  className="w-8 h-8 rounded-xl bg-[#E9C349] hover:bg-[#d8b238] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-[#0F0F10] transition-all shrink-0 mb-0.5"
+                  className="w-8 h-8 rounded-lg bg-(--brand-gold) hover:bg-[#d8b238] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-[#0F0F10] transition-all shrink-0 mb-0.5"
                   aria-label="Send message"
                 >
                   {loading
@@ -373,8 +418,8 @@ export function AIAssistant() {
         onClick={() => setOpen((p) => !p)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className={`fixed bottom-5 right-4 sm:right-6 z-[9999] w-14 h-14 rounded-2xl shadow-2xl flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C349] focus-visible:ring-offset-2 transition-all duration-200${hidden ? ' pointer-events-none opacity-0 scale-75' : ''}`}
-        style={{ background: 'linear-gradient(135deg, #E9C349 0%, #b8951d 100%)' }}
+        className={`fixed right-4 sm:right-6 z-[9999] w-14 h-14 rounded-lg shadow-sm flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9C349] focus-visible:ring-offset-2 transition-all duration-200${hideTrigger ? ' pointer-events-none opacity-0 scale-75' : ''}`}
+        style={{ background: 'linear-gradient(135deg, #E9C349 0%, #b8951d 100%)', bottom: bottomOffset }}
         aria-label={open ? 'Close AI Assistant' : 'Open AI Assistant'}
         aria-expanded={open}
       >

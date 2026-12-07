@@ -125,7 +125,7 @@ export const HRPerformanceView: React.FC = () => {
       <div className="flex gap-2 flex-wrap">
         {['All','PENDING','IN_PROGRESS','OVERDUE','COMPLETED'].map(s => (
           <button key={s} onClick={() => setFilter(s)}
-            className={`px-4 py-2 rounded-xl font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+            className={`px-4 py-2 rounded-lg font-sans text-xs font-medium border transition-all ${filter === s ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-default) text-(--text-secondary) hover:text-(--text-primary)'}`}>
             {s === 'All' ? 'All' : REVIEW_STATUS_LABEL[s as HRReviewStatus] ?? s}
             {s !== 'All' && <span className="ml-1 font-mono text-[10px] opacity-60">({reviews.filter(r => r.status === s).length})</span>}
           </button>
@@ -277,7 +277,7 @@ export const HRPerformanceView: React.FC = () => {
                         onClick={() => setScores(s => ({ ...s, [k]: n }))}
                         className={`w-8 h-8 rounded-lg font-mono text-xs font-bold border transition-all ${
                           scores[k] >= n
-                            ? 'bg-[#E9C349] border-[#E9C349] text-black'
+                            ? 'bg-(--brand-gold) border-[#E9C349] text-(--text-inverse)'
                             : 'bg-(--hover-overlay) border-(--border-default) text-(--text-faint) hover:border-(--brand-gold)/50'
                         }`}>
                         {n}

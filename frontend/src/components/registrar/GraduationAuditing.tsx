@@ -126,12 +126,12 @@ export const GraduationAuditing: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
                   <td className="px-5 py-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button onClick={() => runAudit(audit.studentRecordId)} disabled={runTarget === audit.studentRecordId}
-                        className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-[10px] hover:text-(--brand-gold) transition-all flex items-center gap-1">
+                        className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-xs hover:text-(--brand-gold) transition-all flex items-center gap-1">
                         <Play className="w-3 h-3" /> {runTarget === audit.studentRecordId ? '…' : 'Re-run'}
                       </button>
                       {audit.status === 'ELIGIBLE' && (
                         <button onClick={() => setSelected(audit)}
-                          className="px-2.5 py-1.5 bg-(--accent-gold-subtle) border border-(--brand-gold)/30 rounded-lg text-[10px] text-(--brand-gold) hover:opacity-80 transition-all">
+                          className="px-2.5 py-1.5 bg-(--accent-gold-subtle) border border-(--brand-gold)/30 rounded-lg text-xs text-(--brand-gold) hover:opacity-80 transition-all">
                           Review
                         </button>
                       )}

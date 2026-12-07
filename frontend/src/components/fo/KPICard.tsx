@@ -31,7 +31,7 @@ export const KPICard: React.FC<KPICardProps> = ({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => e.key === 'Enter' && onClick() : undefined}
-      className={`relative overflow-hidden rounded-2xl p-5 border transition-all duration-300 shadow-xl ${
+      className={`relative overflow-hidden rounded-2xl p-5 border transition-all duration-300 shadow-sm ${
         accent
           ? 'bg-gradient-to-br from-[#E9C349]/20 to-[#E9C349]/5 border-(--accent-gold-border)'
           : 'bg-(--hover-overlay) border-(--border-default) backdrop-blur-xl hover:bg-white/[0.07]'

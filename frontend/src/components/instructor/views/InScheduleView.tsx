@@ -163,7 +163,7 @@ export const InScheduleView: React.FC<InScheduleViewProps> = ({ setActiveTab, pr
           <div className="flex bg-(--hover-overlay) border border-(--border-default) p-1 rounded-xl">
             {(['week','day','list'] as const).map(v => (
               <button key={v} onClick={() => setView(v)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-(--brand-gold) text-(--text-inverse) shadow' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${view === v ? 'bg-(--brand-gold) text-(--text-inverse) shadow' : 'text-(--text-secondary) hover:text-(--text-primary)'}`}>
                 {v}
               </button>
             ))}
@@ -264,7 +264,7 @@ export const InScheduleView: React.FC<InScheduleViewProps> = ({ setActiveTab, pr
           <div className="flex gap-2 flex-wrap">
             {DAY_NAMES.slice(0,5).map((d, i) => (
               <button key={i} onClick={() => setSelDay(i)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                   selDay === i ? 'bg-(--brand-gold) text-(--text-inverse) border-(--brand-gold)'
                     : i === todayDow ? 'border-(--brand-gold)/40 text-(--brand-gold) bg-(--brand-gold)/10'
                     : 'border-(--border-default) text-(--text-secondary) bg-(--hover-overlay)'

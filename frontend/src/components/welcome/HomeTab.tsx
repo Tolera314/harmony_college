@@ -316,7 +316,7 @@ export function HomeTab({ state, onNavigate }: HomeTabProps) {
                 transition={{ delay: idx * 0.04 }}
                 whileHover={{ y: -3, scale: 1.01 }}
                 whileTap={{ scale: 0.97 }}
-                className="group flex flex-col items-start gap-3 p-4 rounded-2xl text-left transition-all"
+                className="group flex flex-col items-start gap-3 p-4 rounded-lg text-left transition-all"
                 style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-card)' }}
               >
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110" style={{ backgroundColor: `${action.color}18` }}>

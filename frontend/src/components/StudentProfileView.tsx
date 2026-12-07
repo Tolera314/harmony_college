@@ -160,7 +160,7 @@ function StepPersonal({ p, errors, set }: { p: ProfileData; errors: Record<strin
         <div className="flex gap-3">
           {['Male', 'Female'].map(g => (
             <button key={g} type="button" onClick={() => set('gender', g)}
-              className="flex-1 py-2.5 rounded-xl border text-sm font-semibold transition-all"
+              className="flex-1 py-2.5 rounded-lg border text-sm font-semibold transition-all"
               style={{
                 backgroundColor: p.gender === g ? 'var(--accent-gold-subtle)' : 'var(--bg-input)',
                 borderColor:     p.gender === g ? 'var(--accent-gold-border)' : 'var(--border-default)',
@@ -755,7 +755,7 @@ export function StudentProfileView({ onProfileUpdated }: Props) {
               const done   = step > s.id;
               return (
                 <button key={s.id} onClick={() => { if (done) { setStep(s.id); setErrors({}); } }}
-                  className="flex flex-col items-center gap-1 py-3.5 px-2 text-center transition-all text-[10px] font-mono uppercase tracking-wide"
+                  className="flex flex-col items-center gap-1 py-2.5 px-2 text-center transition-all text-xs font-mono uppercase tracking-wide"
                   disabled={s.id > step}
                   style={{
                     borderBottom: active ? '2px solid var(--brand-gold)' : '2px solid transparent',

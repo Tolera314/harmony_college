@@ -164,7 +164,7 @@ export const HRSalaryHistoryView: React.FC = () => {
               const isSelected = selectedEmp?.id === emp.id;
               return (
                 <button key={emp.id} onClick={() => selectEmployee(emp)}
-                  className={`w-full text-left p-3 rounded-xl border flex items-center gap-3 transition-all ${isSelected ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border)' : 'bg-(--hover-overlay) border-(--border-subtle) hover:border-(--brand-gold)/30'}`}>
+                  className={`w-full text-left p-3 rounded-lg border flex items-center gap-3 transition-all ${isSelected ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border)' : 'bg-(--hover-overlay) border-(--border-subtle) hover:border-(--brand-gold)/30'}`}>
                   <img src={emp.avatarUrl ?? '/tigist.png'} alt="" className="w-9 h-9 rounded-full border border-(--border-default) shrink-0 object-cover" />
                   <div className="flex-1 min-w-0">
                     <p className={`font-sans text-xs font-semibold truncate ${isSelected ? 'text-(--brand-gold)' : 'text-(--text-primary)'}`}>{emp.fullName}</p>
@@ -219,7 +219,7 @@ export const HRSalaryHistoryView: React.FC = () => {
               <div className="flex gap-2">
                 {(['salary', 'contracts'] as const).map(t => (
                   <button key={t} onClick={() => setSubTab(t)}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${subTab === t ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-subtle) text-(--text-secondary) hover:text-(--text-primary)'}`}>
+                    className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-all ${subTab === t ? 'bg-(--accent-gold-subtle) border-(--accent-gold-border) text-(--brand-gold)' : 'bg-(--hover-overlay) border-(--border-subtle) text-(--text-secondary) hover:text-(--text-primary)'}`}>
                     {t === 'salary' ? `Salary History (${history.length})` : `Contract Renewals (${renewals.length})`}
                   </button>
                 ))}

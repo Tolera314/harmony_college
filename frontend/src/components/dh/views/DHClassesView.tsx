@@ -47,7 +47,7 @@ const CreateClassPanel: React.FC<CreateClassPanelProps> = ({ courses, semesters,
     <form onSubmit={handleSubmit} className="flex flex-col h-full">
       <div className="flex items-center justify-between p-6 border-b border-(--border-default)">
         <h2 className="font-serif text-xl font-bold text-(--text-primary)">Create Class / Section</h2>
-        <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
+        <button type="button" onClick={onClose} className="p-2 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) transition-colors"><X className="w-5 h-5" /></button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
