@@ -49,6 +49,10 @@ function formatDate(dateStr: string) {
 // COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 
+const PARTY_LABEL: Record<string, string> = {
+  student: 'Student', staff: 'Staff payroll', applicant: 'Registration fee', expense: 'Expense', other: '—',
+};
+
 export const AdminPaymentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> = ({ programType }) => {
   // Reference Stats & Departments
   const [stats, setStats]               = useState<AdminFinanceStats | null>(null);
@@ -294,10 +298,10 @@ export const AdminPaymentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
                 {transactions.map(t => (
                   <tr key={t.id} className="hover:bg-(--hover-overlay) transition-colors">
                     <td className="px-4 py-3 font-semibold text-(--text-primary)">
-                      {t.student.fullName}
-                      <span className="block text-[11px] text-(--text-muted)">{t.student.department?.code ?? 'N/A'}</span>
+                      {t.student?.fullName ?? t.party?.name ?? 'Unknown'}
+                      <span className="block text-[11px] text-(--text-muted)">{t.student ? (t.student.department?.code ?? 'N/A') : PARTY_LABEL[t.party?.kind ?? 'other']}</span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-(--text-secondary)">{t.student.studentId}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-(--text-secondary)">{t.student?.studentId ?? t.party?.detail ?? '—'}</td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-(--text-primary)">{t.description}</span>
                       <span className="block text-[11px] text-(--text-muted)">{t.category}</span>
@@ -474,13 +478,13 @@ export const AdminPaymentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="text-(--text-muted) font-mono text-[10px]">STUDENT NAME</span>
-                  <p className="font-semibold text-(--text-primary)">{receiptTx.student.fullName}</p>
-                  <p className="font-mono text-(--text-secondary)">ID: {receiptTx.student.studentId}</p>
+                  <p className="font-semibold text-(--text-primary)">{receiptTx.student?.fullName ?? receiptTx.party?.name ?? 'Unknown'}</p>
+                  <p className="font-mono text-(--text-secondary)">ID: {receiptTx.student?.studentId ?? receiptTx.party?.detail ?? '—'}</p>
                 </div>
                 <div>
                   <span className="text-(--text-muted) font-mono text-[10px]">DEPARTMENT / PROGRAM</span>
-                  <p className="font-semibold text-(--text-primary)">{receiptTx.student.department?.code ?? 'N/A'}</p>
-                  <p className="text-(--text-secondary)">{receiptTx.student.program?.name ?? ''}</p>
+                  <p className="font-semibold text-(--text-primary)">{receiptTx.student ? (receiptTx.student.department?.code ?? 'N/A') : PARTY_LABEL[receiptTx.party?.kind ?? 'other']}</p>
+                  <p className="text-(--text-secondary)">{receiptTx.student?.program?.name ?? ''}</p>
                 </div>
               </div>
 

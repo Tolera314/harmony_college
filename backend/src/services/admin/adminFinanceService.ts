@@ -211,6 +211,10 @@ export async function listTransactions(q: AdminFinanceTransactionListQuery) {
             },
           },
         },
+        // Rows without a student account: payroll, registration fees, expenses.
+        staffPayment: { select: { employee: { select: { fullName: true, employeeCode: true } } } },
+        registrationFeePayment: { select: { user: { select: { fullName: true, email: true } } } },
+        expense: { select: { title: true, payee: true } },
       },
     }),
   ]);
@@ -234,6 +238,16 @@ export async function listTransactions(q: AdminFinanceTransactionListQuery) {
       department: t.financialAccount.studentRecord.department,
       program: t.financialAccount.studentRecord.program,
     } : null,
+    /** Who the row is about, for display — always present. */
+    party: t.financialAccount
+      ? { kind: 'student' as const, name: t.financialAccount.studentRecord.user.fullName, detail: t.financialAccount.studentRecord.studentId }
+      : t.staffPayment
+        ? { kind: 'staff' as const, name: t.staffPayment.employee.fullName, detail: t.staffPayment.employee.employeeCode }
+        : t.registrationFeePayment
+          ? { kind: 'applicant' as const, name: t.registrationFeePayment.user.fullName, detail: t.registrationFeePayment.user.email }
+          : t.expense
+            ? { kind: 'expense' as const, name: t.expense.payee || t.expense.title, detail: null }
+            : { kind: 'other' as const, name: null, detail: null },
   }));
 
   return {

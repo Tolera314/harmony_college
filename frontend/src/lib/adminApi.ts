@@ -1369,7 +1369,9 @@ export interface AdminFinanceTransactionItem {
     email:      string | null;
     department: { id: string; name: string; code: string } | null;
     program:    { id: string; name: string; code: string } | null;
-  };
+  } | null;
+  /** Who the row is about (student, staff payroll, applicant fee, expense). */
+  party?: { kind: 'student' | 'staff' | 'applicant' | 'expense' | 'other'; name: string | null; detail: string | null };
 }
 
 export interface AdminTransactionsListResponse {

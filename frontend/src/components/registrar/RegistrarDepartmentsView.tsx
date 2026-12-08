@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { DURATION, EASE } from '@/src/lib/motion';
+import { GESTURE, DURATION, EASE } from '@/src/lib/motion';
 import {
   Building2, Plus, Users, BookOpen, GraduationCap, UserCog,
   Pencil, UserCheck, UserX, Power, X, Loader2, Search, ChevronDown, ChevronUp,
@@ -229,79 +229,96 @@ interface DeptRowProps {
   onToggle: () => void;
 }
 
+const iconBtn = 'p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors';
+
 const DeptRow: React.FC<DeptRowProps> = ({ dept, onEdit, onAssignHod, onToggle }) => {
   const hod = dept.assignedHod;
   const hasBranches = dept.branches.length > 0;
 
   return (
-    <Card className="p-4 flex items-center gap-4 hover:border-(--brand-gold) transition-all">
-      {/* Icon */}
-      <div className="w-10 h-10 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold) shrink-0">
-        <Building2 className="w-5 h-5" />
-      </div>
-
-      {/* Department Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <span className="font-mono text-xs font-bold text-(--brand-gold) bg-(--accent-gold-subtle) px-2 py-0.5 rounded-lg">{dept.code}</span>
-          <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">TVET</span>
-          {hasBranches && (
-            <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">SP</span>
-          )}
-          <Badge variant={dept.isActive ? 'emerald' : 'glass'} className="text-[10px]">{dept.isActive ? 'Active' : 'Inactive'}</Badge>
+    <motion.div
+      whileHover={GESTURE.cardHover}
+      className={`bg-(--hover-overlay) border border-(--border-default) rounded-2xl px-4 py-3 flex items-center gap-4 transition-all ${dept.isActive ? '' : 'opacity-70'}`}
+    >
+      {/* Identity — same as the card */}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <div className="relative shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold)">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <span
+            title={dept.isActive ? 'Active' : 'Inactive'}
+            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-(--bg-base) ${dept.isActive ? 'bg-(--status-success)' : 'bg-(--active-overlay)'}`}
+          />
         </div>
-        <h3 className="font-serif text-base font-bold text-(--text-primary) truncate">{dept.name}</h3>
-      </div>
-
-      {/* Stats */}
-      <div className="hidden lg:flex items-center gap-4 shrink-0">
-        <div className="text-center">
-          <p className="font-mono text-sm font-bold text-(--text-primary)">{dept._count.studentRecords}</p>
-          <p className="font-sans text-[10px] text-(--text-faint)">Students</p>
-        </div>
-        <div className="text-center">
-          <p className="font-mono text-sm font-bold text-(--text-primary)">{dept._count.courses}</p>
-          <p className="font-sans text-[10px] text-(--text-faint)">Courses</p>
-        </div>
-        <div className="text-center">
-          <p className="font-mono text-sm font-bold text-(--text-primary)">{dept._count.instructors}</p>
-          <p className="font-sans text-[10px] text-(--text-faint)">Instructors</p>
+        <div className="min-w-0">
+          <p className="font-serif text-sm font-bold text-(--text-primary) truncate" title={dept.name}>{dept.name}</p>
+          <div className="flex items-center gap-1 mt-1 flex-wrap">
+            <Badge variant="gold" className="text-[10px]">{dept.code}</Badge>
+            <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">TVET</span>
+            {hasBranches && (
+              <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">SP</span>
+            )}
+            {!dept.isActive && <Badge variant="glass" className="text-[10px]">Inactive</Badge>}
+          </div>
         </div>
       </div>
 
-      {/* HOD Info */}
-      <div className="hidden md:flex items-center gap-2 shrink-0 min-w-[160px]">
+      {/* Stats — same boxes as the card */}
+      <div className="hidden lg:grid grid-cols-4 gap-1.5 shrink-0 w-[260px]">
+        {[
+          { icon: <GraduationCap className="w-3 h-3" />, value: dept._count.studentRecords, label: 'Students' },
+          { icon: <BookOpen className="w-3 h-3" />,      value: dept._count.courses,        label: 'Courses' },
+          { icon: <UserCog className="w-3 h-3" />,       value: dept._count.instructors,    label: 'Staff' },
+          { icon: <Users className="w-3 h-3" />,         value: dept._count.programs,       label: 'Programs' },
+        ].map(s => (
+          <div key={s.label} className="text-center rounded-lg py-1.5 border border-(--border-subtle)" title={s.label}>
+            <p className="font-mono text-sm font-bold text-(--text-primary) leading-tight">{s.value}</p>
+            <p className="flex items-center justify-center gap-0.5 font-sans text-[9px] text-(--text-faint)">{s.icon}{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* HOD */}
+      <div className="hidden md:flex items-center shrink-0 w-[170px] min-w-0">
         {hod ? (
-          <>
-            <div className="w-8 h-8 rounded-lg bg-(--status-success-bg) border border-(--status-success)/20 flex items-center justify-center text-(--status-success) font-bold text-sm font-serif shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-6 h-6 rounded-md bg-(--status-success-bg) border border-(--status-success)/20 flex items-center justify-center text-(--status-success) font-bold text-[11px] font-serif shrink-0">
               {hod.name.charAt(0)}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-sans text-xs font-semibold text-(--text-primary) truncate">{hod.name}</p>
-              <p className="font-mono text-[10px] text-(--text-faint)">HOD</p>
-            </div>
-          </>
-        ) : (
-          <div className="flex items-center gap-2">
-            <UserX className="w-4 h-4 text-(--text-faint)" />
-            <p className="font-sans text-xs text-(--text-faint)">No HOD</p>
+            <p className="font-sans text-xs text-(--text-secondary) truncate" title={`${hod.name} · ${hod.employeeId} · manages TVET & SP`}>
+              <span className="font-semibold text-(--text-primary)">{hod.name}</span>
+              <span className="font-mono text-[10px] text-(--text-faint)"> · HOD</span>
+            </p>
           </div>
+        ) : (
+          <button onClick={onAssignHod} className="flex items-center gap-2 text-left group">
+            <div className="w-6 h-6 rounded-md bg-(--status-danger-bg) flex items-center justify-center text-(--status-danger) shrink-0">
+              <UserX className="w-3.5 h-3.5" />
+            </div>
+            <p className="font-sans text-xs font-semibold text-(--status-danger) group-hover:underline">No HOD assigned</p>
+          </button>
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-2 shrink-0">
-        <Button variant="ghost" size="sm" icon={<Pencil className="w-3.5 h-3.5" />} onClick={onEdit} className="hidden sm:flex">
-          <span className="sr-only">Edit</span>
-        </Button>
-        <Button variant="ghost" size="sm" icon={<UserCheck className="w-3.5 h-3.5" />} onClick={onAssignHod} className="hidden sm:flex">
-          <span className="sr-only">Assign HOD</span>
-        </Button>
-        <Button variant="ghost" size="sm" icon={<Power className="w-3.5 h-3.5" />} onClick={onToggle}>
-          <span className="sr-only">{dept.isActive ? 'Disable' : 'Enable'}</span>
-        </Button>
+      {/* Actions — same icon buttons as the card */}
+      <div className="flex items-center gap-1 shrink-0 pl-3 border-l border-(--border-subtle)">
+        <button onClick={onEdit} className={iconBtn} aria-label="Edit department" title="Edit">
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+        <button onClick={onAssignHod} className={iconBtn} aria-label={hod ? 'Change HOD' : 'Assign HOD'} title={hod ? 'Change HOD' : 'Assign HOD'}>
+          <UserCheck className="w-3.5 h-3.5" />
+        </button>
+        <button
+          onClick={onToggle}
+          aria-label={dept.isActive ? 'Disable department' : 'Enable department'}
+          title={dept.isActive ? 'Disable' : 'Enable'}
+          className={`p-1.5 rounded-lg transition-colors text-(--text-muted) ${dept.isActive ? 'hover:bg-(--status-danger-bg) hover:text-(--status-danger)' : 'hover:bg-(--status-success-bg) hover:text-(--status-success)'}`}
+        >
+          <Power className="w-3.5 h-3.5" />
+        </button>
       </div>
-    </Card>
+    </motion.div>
   );
 };
 
@@ -322,76 +339,95 @@ const DeptCard: React.FC<DeptCardProps> = ({ dept, onEdit, onAssignHod, onToggle
   const hasBranches = dept.branches.length > 0;
 
   return (
-    <Card className="p-5 flex flex-col gap-4">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <span className="font-mono text-xs font-bold text-(--brand-gold) bg-(--accent-gold-subtle) px-2 py-0.5 rounded-lg">{dept.code}</span>
+    <motion.div
+      whileHover={GESTURE.cardHover}
+      className={`h-full bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-4 flex flex-col gap-3 transition-all ${dept.isActive ? '' : 'opacity-70'}`}
+    >
+      {/* Identity — same layout as the Faculty card */}
+      <div className="flex items-center gap-3">
+        <div className="relative shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold)">
+            <Building2 className="w-5 h-5" />
+          </div>
+          <span
+            title={dept.isActive ? 'Active' : 'Inactive'}
+            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-(--bg-base) ${dept.isActive ? 'bg-(--status-success)' : 'bg-(--active-overlay)'}`}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-serif text-sm font-bold text-(--text-primary) truncate" title={dept.name}>{dept.name}</p>
+          <div className="flex items-center gap-1 mt-1 flex-wrap">
+            <Badge variant="gold" className="text-[10px]">{dept.code}</Badge>
             <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">TVET</span>
             {hasBranches && (
               <span className="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">SP</span>
             )}
-            <Badge variant={dept.isActive ? 'emerald' : 'glass'}>{dept.isActive ? 'Active' : 'Inactive'}</Badge>
+            {!dept.isActive && <Badge variant="glass" className="text-[10px]">Inactive</Badge>}
           </div>
-          <h3 className="font-serif text-base font-bold text-(--text-primary)">{dept.name}</h3>
-          {dept.description && <p className="font-sans text-xs text-(--text-faint) mt-1 line-clamp-2">{dept.description}</p>}
-        </div>
-        <div className="w-10 h-10 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold) shrink-0">
-          <Building2 className="w-5 h-5" />
         </div>
       </div>
 
-      {/* Aggregate stats */}
-      <div className="grid grid-cols-4 gap-2">
+      {dept.description && (
+        <p className="font-sans text-xs text-(--text-muted) line-clamp-2" title={dept.description}>{dept.description}</p>
+      )}
+
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-1.5">
         {[
-          { icon: <GraduationCap className="w-3.5 h-3.5" />, value: dept._count.studentRecords, label: 'Students' },
-          { icon: <BookOpen className="w-3.5 h-3.5" />,      value: dept._count.courses,        label: 'Courses' },
-          { icon: <UserCog className="w-3.5 h-3.5" />,       value: dept._count.instructors,    label: 'Instructors' },
-          { icon: <Users className="w-3.5 h-3.5" />,         value: dept._count.programs,       label: 'Programs' },
+          { icon: <GraduationCap className="w-3 h-3" />, value: dept._count.studentRecords, label: 'Students' },
+          { icon: <BookOpen className="w-3 h-3" />,      value: dept._count.courses,        label: 'Courses' },
+          { icon: <UserCog className="w-3 h-3" />,       value: dept._count.instructors,    label: 'Staff' },
+          { icon: <Users className="w-3 h-3" />,         value: dept._count.programs,       label: 'Programs' },
         ].map(s => (
-          <div key={s.label} className="text-center bg-(--hover-overlay) rounded-xl p-2">
-            <div className="flex justify-center text-(--text-faint) mb-0.5">{s.icon}</div>
-            <p className="font-mono text-sm font-bold text-(--text-primary)">{s.value}</p>
-            <p className="font-sans text-[10px] text-(--text-faint)">{s.label}</p>
+          <div key={s.label} className="text-center rounded-lg py-1.5 border border-(--border-subtle)" title={s.label}>
+            <p className="font-mono text-sm font-bold text-(--text-primary) leading-tight">{s.value}</p>
+            <p className="flex items-center justify-center gap-0.5 font-sans text-[9px] text-(--text-faint)">{s.icon}{s.label}</p>
           </div>
         ))}
       </div>
 
       {/* HOD */}
-      <div className={`p-3 rounded-xl border ${hod ? 'border-(--status-success)/20 bg-(--status-success-bg)' : 'border-(--border-subtle) bg-(--hover-overlay)'}`}>
-        {hod ? (
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-(--status-success-bg) border border-(--status-success)/20 flex items-center justify-center text-(--status-success) font-bold text-sm font-serif shrink-0">
-              {hod.name.charAt(0)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-sans text-xs font-semibold text-(--status-success)">Head of Department</p>
-              <p className="font-sans text-sm font-bold text-(--text-primary) truncate">{hod.name}</p>
-              <p className="font-mono text-[10px] text-(--text-faint)">{hod.employeeId} · manages TVET & SP</p>
-            </div>
+      {hod ? (
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-md bg-(--status-success-bg) border border-(--status-success)/20 flex items-center justify-center text-(--status-success) font-bold text-[11px] font-serif shrink-0">
+            {hod.name.charAt(0)}
           </div>
-        ) : (
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-(--hover-overlay) border border-(--border-subtle) flex items-center justify-center text-(--text-faint)">
-              <UserX className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="font-sans text-xs font-semibold text-(--status-danger)">No HOD Assigned</p>
-              <p className="font-sans text-xs text-(--text-faint)">Click "Assign HOD" to set one</p>
-            </div>
+          <p className="font-sans text-xs text-(--text-secondary) truncate" title={`${hod.name} · ${hod.employeeId} · manages TVET & SP`}>
+            <span className="font-semibold text-(--text-primary)">{hod.name}</span>
+            <span className="font-mono text-[10px] text-(--text-faint)"> · HOD</span>
+          </p>
+        </div>
+      ) : (
+        <button onClick={onAssignHod} className="flex items-center gap-2 text-left group">
+          <div className="w-6 h-6 rounded-md bg-(--status-danger-bg) flex items-center justify-center text-(--status-danger) shrink-0">
+            <UserX className="w-3.5 h-3.5" />
           </div>
-        )}
-      </div>
+          <p className="font-sans text-xs font-semibold text-(--status-danger) group-hover:underline">No HOD assigned</p>
+        </button>
+      )}
 
-      {/* TVET + SP branches toggle */}
+      {/* Programs (single-branch departments) */}
+      {dept.programs.length > 0 && !hasBranches && (
+        <div className="flex flex-wrap gap-1">
+          {dept.programs.slice(0, 4).map(p => (
+            <span key={p.id} className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${p.isActive ? 'bg-(--accent-gold-subtle) text-(--brand-gold)' : 'bg-(--hover-overlay) text-(--text-faint)'}`}>
+              {p.code}
+            </span>
+          ))}
+          {dept.programs.length > 4 && (
+            <span className="font-sans text-[10px] text-(--text-faint) self-center">+{dept.programs.length - 4}</span>
+          )}
+        </div>
+      )}
+
+      {/* TVET + SP branches */}
       {hasBranches && (
         <div className="space-y-2">
           <button
             onClick={() => setBranchesOpen(v => !v)}
-            className="w-full flex items-center justify-between text-xs font-semibold text-(--text-secondary) uppercase tracking-wide hover:text-(--text-primary) transition-colors"
+            className="w-full flex items-center justify-between font-mono text-[10px] uppercase tracking-wide text-(--text-faint) hover:text-(--text-primary) transition-colors"
           >
-            <span>Academic Branches (TVET + Short Program)</span>
+            <span>Branches · TVET + SP</span>
             {branchesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
           <AnimatePresence initial={false}>
@@ -425,31 +461,29 @@ const DeptCard: React.FC<DeptCardProps> = ({ dept, onEdit, onAssignHod, onToggle
         </div>
       )}
 
-      {/* Programs row (parent TVET programs) */}
-      {dept.programs.length > 0 && !hasBranches && (
-        <div className="flex flex-wrap gap-1.5">
-          {dept.programs.slice(0, 4).map(p => (
-            <span key={p.id} className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${p.isActive ? 'bg-(--accent-gold-subtle) text-(--brand-gold)' : 'bg-(--hover-overlay) text-(--text-faint)'}`}>
-              {p.code}
-            </span>
-          ))}
-          {dept.programs.length > 4 && (
-            <span className="font-sans text-[10px] text-(--text-faint) self-center">+{dept.programs.length - 4} more</span>
-          )}
+      {/* Footer: same icon actions as the Faculty card */}
+      <div className="mt-auto pt-2 flex items-center justify-between border-t border-(--border-subtle)">
+        <span className="font-mono text-[10px] text-(--text-faint)">
+          {dept.branches.length + 1} branch{dept.branches.length ? 'es' : ''}
+        </span>
+        <div className="flex items-center gap-1">
+          <button onClick={onEdit} className={iconBtn} aria-label="Edit department" title="Edit">
+            <Pencil className="w-3.5 h-3.5" />
+          </button>
+          <button onClick={onAssignHod} className={iconBtn} aria-label={hod ? 'Change HOD' : 'Assign HOD'} title={hod ? 'Change HOD' : 'Assign HOD'}>
+            <UserCheck className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={onToggle}
+            aria-label={dept.isActive ? 'Disable department' : 'Enable department'}
+            title={dept.isActive ? 'Disable' : 'Enable'}
+            className={`p-1.5 rounded-lg transition-colors text-(--text-muted) ${dept.isActive ? 'hover:bg-(--status-danger-bg) hover:text-(--status-danger)' : 'hover:bg-(--status-success-bg) hover:text-(--status-success)'}`}
+          >
+            <Power className="w-3.5 h-3.5" />
+          </button>
         </div>
-      )}
-
-      {/* Actions */}
-      <div className="flex gap-2 pt-1 border-t border-(--border-subtle)">
-        <Button variant="ghost" size="sm" className="flex-1" icon={<Pencil className="w-3.5 h-3.5" />} onClick={onEdit}>Edit</Button>
-        <Button variant="ghost" size="sm" className="flex-1" icon={<UserCheck className="w-3.5 h-3.5" />} onClick={onAssignHod}>
-          {hod ? 'Change HOD' : 'Assign HOD'}
-        </Button>
-        <Button variant="ghost" size="sm" icon={<Power className="w-3.5 h-3.5" />} onClick={onToggle}>
-          {dept.isActive ? 'Disable' : 'Enable'}
-        </Button>
       </div>
-    </Card>
+    </motion.div>
   );
 };
 
@@ -612,7 +646,20 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
 
       {/* Cards Grid or Rows List */}
       {loading ? (
-        <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-(--text-faint)" /></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="bg-(--hover-overlay) border border-(--border-default) rounded-2xl p-4 space-y-3 animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-(--hover-overlay) shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 bg-(--hover-overlay) rounded w-3/4" />
+                  <div className="h-2 bg-(--hover-overlay) rounded w-1/2" />
+                </div>
+              </div>
+              <div className="h-10 bg-(--hover-overlay) rounded-lg" />
+            </div>
+          ))}
+        </div>
       ) : filtered.length === 0 ? (
         <Card hoverable={false} className="py-16 text-center">
           <Building2 className="w-10 h-10 text-(--text-faint) mx-auto mb-3" />
@@ -627,7 +674,7 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
           transition={{ duration: 0.2 }}
         >
           {viewMode === 'cards' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filtered.map(dept => (
                 <DeptCard
                   key={dept.id}

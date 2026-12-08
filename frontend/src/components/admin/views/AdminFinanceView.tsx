@@ -522,11 +522,15 @@ export const AdminFinanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
                     {transactions.map(t => (
                       <tr key={t.id} className="hover:bg-(--hover-overlay) transition-colors">
                         <td className="px-4 py-3 font-semibold text-(--text-primary)">
-                          <button onClick={() => openStudentDetail(t.student.id)} className="hover:underline text-(--brand-gold) text-left font-medium">
-                            {t.student.fullName}
-                          </button>
+                          {t.student ? (
+                            <button onClick={() => openStudentDetail(t.student!.id)} className="hover:underline text-(--brand-gold) text-left font-medium">
+                              {t.student.fullName}
+                            </button>
+                          ) : (
+                            <span className="font-medium">{t.party?.name ?? 'Unknown'}</span>
+                          )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-(--text-secondary)">{t.student.studentId}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-(--text-secondary)">{t.student?.studentId ?? t.party?.detail ?? '—'}</td>
                         <td className="px-4 py-3">
                           <span className="font-semibold text-(--text-primary)">{t.description}</span>
                           <span className="block text-[11px] text-(--text-muted)">{t.category}</span>
@@ -814,13 +818,13 @@ export const AdminFinanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="text-(--text-muted) font-mono text-[10px]">STUDENT NAME</span>
-                  <p className="font-semibold text-(--text-primary)">{receiptTx.student.fullName}</p>
-                  <p className="font-mono text-(--text-secondary)">ID: {receiptTx.student.studentId}</p>
+                  <p className="font-semibold text-(--text-primary)">{receiptTx.student?.fullName ?? receiptTx.party?.name ?? 'Unknown'}</p>
+                  <p className="font-mono text-(--text-secondary)">ID: {receiptTx.student?.studentId ?? receiptTx.party?.detail ?? '—'}</p>
                 </div>
                 <div>
                   <span className="text-(--text-muted) font-mono text-[10px]">DEPARTMENT / PROGRAM</span>
-                  <p className="font-semibold text-(--text-primary)">{receiptTx.student.department?.code}</p>
-                  <p className="text-(--text-secondary)">{receiptTx.student.program?.name}</p>
+                  <p className="font-semibold text-(--text-primary)">{receiptTx.student?.department?.code ?? '—'}</p>
+                  <p className="text-(--text-secondary)">{receiptTx.student?.program?.name}</p>
                 </div>
               </div>
 
