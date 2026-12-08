@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { GraduationCap, Search, RefreshCw, ChevronDown, Sparkles } from 'lucide-react';
@@ -126,7 +127,16 @@ export const DHStudentsView: React.FC<{
         title="Student Directory"
         subtitle={loading ? 'Loading…' : `${total} students in department`}
         icon={<GraduationCap className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => { setPage(1); load(1); }}>Refresh</Button>}
+        actions={<div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Department_Students', title: 'Department Students',
+            subtitle: [programType === 'SHORT_PROGRAM' ? 'Short programs' : programType === 'TVET' ? 'TVET' : '', statusFilter && `Status: ${statusFilter}`, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Student', 'Student ID', 'Program', programType === 'SHORT_PROGRAM' ? 'Duration' : 'Year', 'GPA', 'Credits', 'Attendance', 'Status'],
+            rows: students.map(s => [s.fullName, s.studentId, s.program?.name, s.programType === 'SHORT_PROGRAM' ? levelLabel(s) : s.yearLevel, s.gpa.toFixed(2),
+              `${s.totalCredits}${s.program ? `/${s.program.totalCredits}` : ''}`, s.attendanceRate !== null ? `${s.attendanceRate}%` : '', s.status]),
+          })} />
+          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => { setPage(1); load(1); }}>Refresh</Button>
+        </div>}
       />
 
       {/* Filters */}

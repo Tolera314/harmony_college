@@ -21,6 +21,9 @@ import {
   type DepartmentItem, type StudentAcademicRecord,
 } from '@/src/lib/registrarApi';
 import { AcademicPeriodCourseTable } from '../academic/AcademicPeriodCourseTable';
+import { SavePdfButton } from '../ui/SavePdfButton';
+import { IdCardDialog, idCardFromStudent } from './IdCardDialog';
+import type { IdCardData } from '@/src/utils/pdf/idCardPdf';
 
 const STATUS_BADGE: Record<string, any> = {
   ACTIVE: 'emerald', ON_LEAVE: 'amber', SUSPENDED: 'rose', GRADUATED: 'glass', WITHDRAWN: 'rose',
@@ -50,6 +53,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
 
   const [suspendTarget, setSuspendTarget] = useState<StudentListItem | null>(null);
   const [suspendLoading, setSuspendLoading] = useState(false);
+  const [idCards, setIdCards] = useState<IdCardData[] | null>(null);
 
   // Reminder popup state
   const [reminderPopup, setReminderPopup] = useState<{
@@ -235,7 +239,26 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
         subtitle={`${data?.total ?? 0} students organized by official Harmony College departments`}
         icon={<Users className="w-5 h-5 text-[#E9C349]" />}
         actions={
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
+            <SavePdfButton compact csv label="Save list" build={() => {
+              const shown = displayedGroups.flatMap(g => g.students);
+              const deptName = selectedDeptFilter === 'ALL' ? null : displayedGroups[0]?.dept.name;
+              return {
+                filename: 'Student_Records',
+                title: 'Student Records',
+                subtitle: [deptName && `Department: ${deptName}`, statusFilter && `Status: ${STATUS_LABEL[statusFilter] ?? statusFilter}`, search && `Search: "${search}"`, profileIncompleteFilter && 'Incomplete profiles only', `${shown.length} students`].filter(Boolean).join(' · '),
+                headers: ['Student', 'Student ID', 'Email', 'Department', 'Program', 'Year', 'Profile %', 'GPA', 'Credits', 'Status'],
+                rows: shown.map(st => [st.user.fullName, st.studentId, st.user.email, st.department?.name, st.program?.name, st.yearLevel, `${(st as any).profileCompletion ?? 0}%`, st.gpa?.toFixed(2), st.totalCredits, STATUS_LABEL[st.status] ?? st.status]),
+              };
+            }} />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setIdCards(displayedGroups.flatMap(g => g.students).map(idCardFromStudent))}
+              disabled={!displayedGroups.some(g => g.students.length > 0)}
+            >
+              ID cards
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -541,6 +564,13 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
 
                                 <td className="px-4 py-3.5 text-right">
                                   <div className="flex items-center justify-end gap-1.5">
+                                    <button
+                                      onClick={(e) => { e.stopPropagation(); setIdCards([idCardFromStudent(student)]); }}
+                                      className="px-2 py-1 rounded-lg bg-(--hover-overlay) border border-(--border-default) text-(--text-secondary) hover:text-(--brand-gold) transition-colors text-xs font-semibold"
+                                      title="Preview and print this student's ID card"
+                                    >
+                                      ID card
+                                    </button>
                                     {isIncomplete && (
                                       <button
                                         onClick={(e) => {
@@ -898,6 +928,7 @@ export const RegistrarStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PRO
           </>
         )}
       </AnimatePresence>
+      <IdCardDialog cards={idCards} onClose={() => setIdCards(null)} />
     </motion.div>
   );
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -221,6 +222,13 @@ export const AdminStudentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
         title="Students"
         subtitle={`${total} total students`}
         icon={<GraduationCap className="w-5 h-5" />}
+        actions={<SavePdfButton compact csv build={() => ({
+          filename: 'Students',
+          title: 'Students',
+          subtitle: [statusFilter && `Status: ${STUDENT_STATUS_LABELS[statusFilter as keyof typeof STUDENT_STATUS_LABELS] ?? statusFilter}`, deptFilter && `Department: ${departments.find(d => d.id === deptFilter)?.name ?? ''}`, search && `Search: "${search}"`, `${students.length} of ${total} students`].filter(Boolean).join(' · '),
+          headers: ['Student', 'Student ID', 'Program', 'Department', 'Year', 'GPA', 'Status'],
+          rows: students.map(s => [s.user.fullName, s.studentId, s.program?.code, s.department?.code, s.yearLevel, s.gpa != null ? Number(s.gpa).toFixed(2) : '—', STUDENT_STATUS_LABELS[s.status as keyof typeof STUDENT_STATUS_LABELS] ?? s.status]),
+        })} />}
       />
 
       {/* Filters */}

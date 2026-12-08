@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Landmark,
@@ -413,6 +414,17 @@ export function FOTuitionSetupView({
         subtitle="Configure monthly tuition schedules and monitor enrolled students."
         actions={
           <div className="flex items-center gap-3">
+            <SavePdfButton compact csv build={() => activeTab === 'SETUPS' ? ({
+              filename: `Monthly_Fees_${academicContext}`, title: 'Monthly Fee Setup',
+              subtitle: [academicContext.replace('_', ' '), statusFilter !== 'ALL' && statusFilter, searchQuery && `Search: ${searchQuery}`].filter(Boolean).join(' · '),
+              headers: ['Period', 'Program', 'Department', 'Monthly Fee (ETB)', 'Deadline', 'Status', 'Enrolled'],
+              rows: filteredConfigs.map(c => [c.billingLabel, c.program?.name || 'All Programs', c.department?.name, Number(c.monthlyAmount ?? 0), formatDate(c.dueDate), c.status, c.enrolledStudentCount ?? 0]),
+            }) : ({
+              filename: `Fee_Students_${academicContext}`, title: 'Registered Students — Monthly Fees',
+              subtitle: [academicContext.replace('_', ' '), studentSearch && `Search: ${studentSearch}`].filter(Boolean).join(' · '),
+              headers: ['Student', 'Student ID', 'Email', 'Department', 'Program', 'Status'],
+              rows: filteredStudents.map(st => [st.fullName, st.studentId, st.email, st.departmentName, st.programName, st.status || 'Active']),
+            })} />
             <Button
               onClick={openCreateModal}
             >

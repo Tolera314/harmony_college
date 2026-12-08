@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Building2, Users, BookOpen, Plus, Edit, Eye, EyeOff, Trash2 } from 'lucide-react';
@@ -41,6 +45,7 @@ export const AdminDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
   const [deleting, setDeleting]         = useState(false);
 
   const { toast, show: showToast, hide: hideToast } = useToast();
+  const [viewMode, setViewMode] = useViewMode('admin-departments');
 
   const fetchDepts = useCallback(async () => {
     setLoading(true); setError('');
@@ -113,6 +118,32 @@ export const AdminDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
     }
   };
 
+  const DeptActions = ({ dept }: { dept: ApiDepartment }) => (
+    <>
+      <button
+        onClick={() => openEdit(dept)}
+        className="p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+        aria-label="Edit department"
+        title="Edit Department">
+        <Edit className="w-3.5 h-3.5" />
+      </button>
+      <button
+        onClick={() => { setToggleTarget(dept); setToggleError(''); }}
+        className="p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--brand-gold) transition-colors"
+        aria-label={dept.isActive ? "Hide department" : "Show department"}
+        title={dept.isActive ? "Hide Department (Deactivate)" : "Show Department (Activate)"}>
+        {dept.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+      </button>
+      <button
+        onClick={() => { setDeleteTarget(dept); setDeleteError(''); }}
+        className="p-1.5 rounded-lg hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
+        aria-label="Delete department"
+        title="Delete Department">
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    </>
+  );
+
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
       <ToastContainer variant={toast.variant} message={toast.message} visible={toast.visible} onDismiss={hideToast} />
@@ -121,7 +152,12 @@ export const AdminDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
         title="Departments"
         subtitle={`${depts.length} departments · ${depts.filter(d => d.isActive).length} active`}
         icon={<Building2 className="w-5 h-5" />}
-        actions={<Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { setCreateOpen(true); setCreateError(''); }}>Add Department</Button>}
+        actions={<div className="flex items-center gap-2"><SavePdfButton compact csv build={() => ({
+          filename: 'Departments', title: 'Departments',
+          subtitle: `${depts.length} departments · ${depts.filter(d => d.isActive).length} active`,
+          headers: ['Department', 'Code', 'Description', 'Programs', 'Courses', 'Staff', 'Status'],
+          rows: depts.map(d => [d.name, d.code, d.description, d._count.programs, d._count.courses, d._count.instructors, d.isActive ? 'Active' : 'Inactive']),
+        })} /><ViewToggle value={viewMode} onChange={setViewMode} /><Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { setCreateOpen(true); setCreateError(''); }}>Add Department</Button></div>}
       />
 
       {loading ? (
@@ -132,6 +168,31 @@ export const AdminDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
         <ErrorState compact description={error} onRetry={fetchDepts} />
       ) : depts.length === 0 ? (
         <div className="text-center py-16 text-(--text-faint)">No departments found.</div>
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Departments"
+          data={depts}
+          keyExtractor={d => d.id}
+          columns={[
+            { header: 'Department', cell: d => (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold) shrink-0">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif font-bold text-(--text-primary) truncate">{d.name}</p>
+                  {d.description && <p className="text-[11px] text-(--text-muted) truncate max-w-[280px]">{d.description}</p>}
+                </div>
+              </div>
+            ) },
+            { header: 'Code', cell: d => <span className="font-mono text-xs text-(--brand-gold)">{d.code}</span> },
+            { header: 'Programs', align: 'center', cell: d => <span className="font-mono font-bold">{d._count.programs}</span> },
+            { header: 'Courses', align: 'center', cell: d => <span className="font-mono font-bold">{d._count.courses}</span> },
+            { header: 'Staff', align: 'center', cell: d => <span className="font-mono font-bold">{d._count.instructors}</span> },
+            { header: 'Status', cell: d => <Badge variant={d.isActive ? 'emerald' : 'glass'} className="text-[10px]">{d.isActive ? 'Active' : 'Inactive'}</Badge> },
+            { header: 'Actions', align: 'right', cell: d => <div className="flex items-center justify-end gap-1"><DeptActions dept={d} /></div> },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {depts.map(dept => (
@@ -144,27 +205,7 @@ export const AdminDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
                   <Badge variant={dept.isActive ? 'emerald' : 'glass'} className="text-[10px] mr-1">
                     {dept.isActive ? 'Active' : 'Inactive'}
                   </Badge>
-                  <button
-                    onClick={() => openEdit(dept)}
-                    className="p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
-                    aria-label="Edit department"
-                    title="Edit Department">
-                    <Edit className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => { setToggleTarget(dept); setToggleError(''); }}
-                    className="p-1.5 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--brand-gold) transition-colors"
-                    aria-label={dept.isActive ? "Hide department" : "Show department"}
-                    title={dept.isActive ? "Hide Department (Deactivate)" : "Show Department (Activate)"}>
-                    {dept.isActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    onClick={() => { setDeleteTarget(dept); setDeleteError(''); }}
-                    className="p-1.5 rounded-lg hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
-                    aria-label="Delete department"
-                    title="Delete Department">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <DeptActions dept={dept} />
                 </div>
               </div>
               <div>

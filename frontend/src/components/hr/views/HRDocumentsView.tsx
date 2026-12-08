@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { FolderOpen, Search, Plus, Trash2, Download, Upload, Eye, X, FileText, Image as ImageIcon, ExternalLink } from 'lucide-react';
@@ -159,6 +163,7 @@ export const HRDocumentsView: React.FC = () => {
   const [saving,    setSaving]    = useState(false);
   const [saveError, setSaveError] = useState('');
   const [uploadPct, setUploadPct] = useState(0);
+  const [viewMode, setViewMode] = useViewMode('hr-documents');
 
   // File input ref for actual file upload
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -242,6 +247,30 @@ export const HRDocumentsView: React.FC = () => {
 
   const CATEGORIES = ['All', ...Object.keys(DOC_CATEGORY_LABEL)];
 
+  const DocActions = ({ doc }: { doc: HRDocumentApi }) => (
+    <>
+      {doc.fileUrl && (
+        <button
+          title="View document"
+          onClick={() => setViewDoc(doc)}
+          className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--brand-gold) transition-colors">
+          <Eye className="w-3.5 h-3.5" />
+        </button>
+      )}
+      {doc.fileUrl && (
+        <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"
+          className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+          title="Download" download>
+          <Download className="w-3.5 h-3.5" />
+        </a>
+      )}
+      <button onClick={() => setDeleteDoc(doc)}
+        className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--status-danger) transition-colors">
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    </>
+  );
+
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
       <DHPageHeader
@@ -249,9 +278,16 @@ export const HRDocumentsView: React.FC = () => {
         subtitle={`${docs.length} document${docs.length !== 1 ? 's' : ''} on file`}
         icon={<FolderOpen className="w-5 h-5" />}
         actions={
-          <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { setAddModal(true); setSaveError(''); }}>
-            Upload Document
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'HR_Documents', title: 'Employee Documents',
+              headers: ['Employee', 'Code', 'Title', 'Category', 'Version', 'Size', 'Uploaded By', 'Uploaded'],
+              rows: docs.map(d => [d.employee?.fullName, d.employee?.employeeCode, d.title, d.category, `v${d.version}`, d.fileSize, d.uploadedByName, new Date(d.uploadedAt).toLocaleDateString()]),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} />
+            <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { setAddModal(true); setSaveError(''); }}>
+              Upload Document
+            </Button>
+          </div>
         }
       />
 
@@ -276,6 +312,30 @@ export const HRDocumentsView: React.FC = () => {
         <div className="py-16 text-center text-(--text-faint) text-sm border border-dashed border-(--border-default) rounded-2xl">
           No documents match your search.
         </div>
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Documents"
+          data={docs}
+          keyExtractor={d => d.id}
+          columns={[
+            { header: 'Document', cell: d => <p className="text-xs font-semibold text-(--text-primary) max-w-[260px] truncate">{d.title}</p> },
+            { header: 'Category', cell: d => (
+              <Badge variant={catVariant[d.category] ?? 'glass'} className="text-[10px]">
+                {(DOC_CATEGORY_LABEL as Record<string, string>)[d.category] ?? d.category}
+              </Badge>
+            ) },
+            { header: 'Employee', cell: d => (
+              <div className="flex items-center gap-2 text-xs">
+                <img src={d.employee?.avatarUrl ?? '/tigist.png'} alt="" className="w-6 h-6 rounded-full border border-(--border-default) shrink-0" />
+                <span className="truncate">{d.employee?.fullName}</span>
+              </div>
+            ) },
+            { header: 'Size', cell: d => <span className="font-mono text-[11px] text-(--text-faint)">{d.fileSize ?? '—'}</span> },
+            { header: 'Version', cell: d => <span className="font-mono text-[11px] text-(--text-faint)">v{d.version} · {new Date(d.uploadedAt).toLocaleDateString()}</span> },
+            { header: 'Uploaded by', cell: d => <span className="text-[11px] text-(--text-faint)">{d.uploadedByName ?? 'HR Office'}</span> },
+            { header: 'Actions', align: 'right', cell: d => <div className="flex items-center justify-end gap-1"><DocActions doc={d} /></div> },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {docs.map(doc => (
@@ -289,25 +349,7 @@ export const HRDocumentsView: React.FC = () => {
                   <p className="font-sans text-xs font-semibold text-(--text-primary) leading-snug truncate">{doc.title}</p>
                 </div>
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                  {doc.fileUrl && (
-                    <button
-                      title="View document"
-                      onClick={() => setViewDoc(doc)}
-                      className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--brand-gold) transition-colors">
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  {doc.fileUrl && (
-                    <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
-                      title="Download" download>
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                  <button onClick={() => setDeleteDoc(doc)}
-                    className="p-1.5 rounded-lg bg-(--hover-overlay) text-(--text-muted) hover:text-(--status-danger) transition-colors">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <DocActions doc={doc} />
                 </div>
               </div>
 

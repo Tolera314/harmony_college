@@ -19,6 +19,8 @@ export interface TableProps<T> {
   caption?: string;
   /** aria-label used when caption is visually hidden */
   ariaLabel?: string;
+  /** Makes rows clickable (e.g. open a detail panel), like clicking a card. */
+  onRowClick?: (item: T) => void;
 }
 
 export function Table<T>({
@@ -28,6 +30,7 @@ export function Table<T>({
   className = '',
   caption,
   ariaLabel,
+  onRowClick,
 }: TableProps<T>) {
   return (
     <div
@@ -76,7 +79,14 @@ export function Table<T>({
           {data.map((item) => (
             <tr
               key={keyExtractor(item)}
-              className="ds-table-row transition-colors"
+              className={`ds-table-row transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
+              onClick={onRowClick ? (e) => {
+                // Buttons/links inside the row keep their own behaviour.
+                if ((e.target as HTMLElement).closest('button, a, input, select, textarea, label')) return;
+                onRowClick(item);
+              } : undefined}
+              onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onRowClick(item); } : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
               onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--hover-overlay)')}
               onMouseLeave={e => (e.currentTarget.style.backgroundColor = '')}
             >

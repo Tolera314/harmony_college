@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Plus, Layers, Users, BookOpen, Power, Pencil, X, ChevronRight, Loader2 } from 'lucide-react';
@@ -101,6 +105,7 @@ export const DHProgramsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
   const [panel,    setPanel]    = useState<'create' | DHProgram | null>(null);
   const [saving,   setSaving]   = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useViewMode('hod-programs');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -152,7 +157,15 @@ export const DHProgramsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
           <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Programs</h1>
           <p className="font-sans text-sm text-(--text-secondary) mt-1">Manage academic programs in your department</p>
         </div>
-        <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setPanel('create')}>New Program</Button>
+        <div className="flex items-center gap-3">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Department_Programs', title: 'Department Programs',
+            headers: ['Program', 'Code', 'Students', 'Duration', 'Credits', 'Status'],
+            rows: programs.map(p => [p.name, p.code, p.enrolledCount ?? 0, p.durationYears ? `${p.durationYears} years` : '', p.totalCredits, p.isActive ? 'Active' : 'Inactive']),
+          })} />
+          <ViewToggle value={viewMode} onChange={setViewMode} />
+          <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setPanel('create')}>New Program</Button>
+        </div>
       </div>
 
       {/* Stats Row */}
@@ -180,6 +193,35 @@ export const DHProgramsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
           <p className="font-sans text-sm text-(--text-secondary)">No programs yet. Create the first one.</p>
           <Button variant="primary" size="sm" className="mt-4" onClick={() => setPanel('create')}>Create Program</Button>
         </Card>
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Programs"
+          data={programs}
+          keyExtractor={p => p.id}
+          columns={[
+            { header: 'Program', cell: p => (
+              <div className="min-w-0">
+                <p className="font-serif font-bold text-(--text-primary)">{p.name}</p>
+                {p.description && <p className="text-[11px] text-(--text-faint) truncate max-w-[300px]">{p.description}</p>}
+              </div>
+            ) },
+            { header: 'Code', cell: p => <span className="font-mono text-xs font-bold text-(--brand-gold)">{p.code}</span> },
+            { header: 'Students', align: 'center', cell: p => <span className="font-mono font-bold">{p.enrolledCount ?? 0}</span> },
+            { header: 'Duration', align: 'center', cell: p => <span className="font-mono">{p.durationYears ? `${p.durationYears}y` : '—'}</span> },
+            { header: 'Credits', align: 'center', cell: p => <span className="font-mono">{p.totalCredits ?? '—'}</span> },
+            { header: 'Status', cell: p => <Badge variant={p.isActive ? 'emerald' : 'glass'} className="text-[10px]">{p.isActive ? 'Active' : 'Inactive'}</Badge> },
+            { header: 'Actions', align: 'right', cell: p => (
+              <div className="flex items-center justify-end gap-1">
+                <Button variant="ghost" size="sm" icon={<Pencil className="w-3.5 h-3.5" />} onClick={() => setPanel(p)}>Edit</Button>
+                <Button variant="ghost" size="sm"
+                  icon={togglingId === p.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Power className="w-3.5 h-3.5" />}
+                  disabled={togglingId === p.id} onClick={() => handleToggle(p)}>
+                  {p.isActive ? 'Deactivate' : 'Activate'}
+                </Button>
+              </div>
+            ) },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {programs.map(prog => (

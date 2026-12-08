@@ -8,6 +8,25 @@ import { Button } from '../ui/Button';
 import { SkeletonTable, EmptyState, ErrorState } from '../ui/States';
 import { SlidePanel } from '../ui/SlidePanel';
 import { certificatesApi, studentsApi } from '@/src/lib/registrarApi';
+import { SavePdfButton } from '../ui/SavePdfButton';
+import { PdfPreviewDialog } from '../ui/PdfPreviewDialog';
+import type { CertificateData } from '@/src/utils/pdf/certificatePdf';
+
+const toCertData = (c: any): CertificateData => ({
+  certificateNumber: c.certificateNumber,
+  holderName: c.studentRecord?.user?.fullName ?? '—',
+  program: c.studentRecord?.program?.name ?? '—',
+  department: c.studentRecord?.department?.name ?? null,
+  programType: c.studentRecord?.programType ?? null,
+  duration: c.studentRecord?.shortProgramDuration ?? null,
+  issuedAt: c.issuedAt,
+  status: c.status,
+  photoUrl: c.studentRecord?.user?.studentProfile?.profilePictureUrl ?? null,
+});
+const buildCerts = async (d: CertificateData | CertificateData[]) => (await import('@/src/utils/pdf/certificatePdf')).buildCertificatePdf(d);
+const certName = (d: CertificateData | CertificateData[]) => Array.isArray(d)
+  ? `Certificates_${d.length}.pdf`
+  : `Certificate_${d.certificateNumber.replace(/[^A-Za-z0-9-]+/g, '_')}_${d.holderName.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`;
 
 export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> = ({ programType }) => {
   const [data, setData]         = useState<any>(null);
@@ -22,6 +41,7 @@ export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
   const [revokeReason, setRR]   = useState('');
   const [actionLoading, setAL]  = useState<string | null>(null);
   const [actionError, setAE]    = useState<string | null>(null);
+  const [previewCert, setPreviewCert] = useState<CertificateData | CertificateData[] | null>(null);
 
   // Issue panel
   const [issuePanel, setIP]     = useState(false);
@@ -83,7 +103,20 @@ export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
           <h2 className="text-2xl font-serif font-bold text-(--text-primary)">Digital Certificates</h2>
           <p className="text-xs text-(--text-muted)">Issue, manage, and verify academic certificates from PostgreSQL.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <SavePdfButton compact csv label="Save list" build={() => ({
+            filename: 'Certificates',
+            title: 'Digital Certificates',
+            subtitle: [statusFilter && `Status: ${statusFilter}`, search && `Search: "${search}"`, data && `Page ${page} of ${data.totalPages || 1} · ${data.total} total`].filter(Boolean).join(' · ') || undefined,
+            headers: ['Student', 'Student ID', 'Program', 'Certificate #', 'Verification code', 'Issued', 'Status'],
+            rows: (data?.certificates ?? []).map((c: any) => [c.studentRecord?.user?.fullName, c.studentRecord?.studentId, c.studentRecord?.program?.name, c.certificateNumber, c.verificationCode, new Date(c.issuedAt).toLocaleDateString(), c.status]),
+          })} />
+          {(data?.certificates ?? []).some((c: any) => c.status === 'ISSUED') && (
+            <Button variant="secondary" size="sm" className="text-xs"
+              onClick={() => setPreviewCert((data?.certificates ?? []).filter((c: any) => c.status === 'ISSUED').map(toCertData))}>
+              Print all on this page
+            </Button>
+          )}
           <Button variant="secondary" size="sm" onClick={() => load(page, search, statusFilter)}><RefreshCw className="w-3.5 h-3.5" /></Button>
           <Button variant="gold" size="sm" onClick={() => { setIP(true); setIE(null); }} className="flex items-center gap-1.5 text-xs">
             <Award className="w-4 h-4" /> Issue Certificate
@@ -136,12 +169,18 @@ export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
                     <Badge variant={cert.status === 'ISSUED' ? 'emerald' : 'rose'}>{cert.status}</Badge>
                   </td>
                   <td className="px-5 py-4 text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                    <button onClick={() => setPreviewCert(toCertData(cert))}
+                      className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-xs hover:text-(--brand-gold) transition-all">
+                      {cert.status === 'ISSUED' ? 'View / Print' : 'View'}
+                    </button>
                     {cert.status === 'ISSUED' && (
                       <button onClick={() => { setRT(cert); setRR(''); setAE(null); }}
                         className="px-2.5 py-1.5 bg-(--status-danger-bg) border border-(--status-danger-border) rounded-lg text-xs text-(--status-danger) hover:opacity-80 transition-all">
                         Revoke
                       </button>
                     )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -219,6 +258,17 @@ export const DigitalCertificates: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
           </div>
         )}
       </SlidePanel>
+      <PdfPreviewDialog
+        open={!!previewCert}
+        onClose={() => setPreviewCert(null)}
+        title={Array.isArray(previewCert) ? `${previewCert.length} certificates` : `Certificate ${previewCert?.certificateNumber ?? ''}`}
+        data={previewCert}
+        build={buildCerts}
+        fileName={certName}
+        orientation="landscape"
+        invalidReason={d => (!Array.isArray(d) && d.status === 'REVOKED') ? 'This certificate was revoked, so it cannot be downloaded or printed. The public verification page shows it as revoked.' : null}
+        note="Each certificate carries a QR code that opens its public verification page."
+      />
     </motion.div>
   );
 };

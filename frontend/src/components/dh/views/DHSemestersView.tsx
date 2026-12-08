@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Calendar, Clock, BookOpen, Users, RefreshCw, ChevronDown, ChevronUp, Search, Eye, CheckCircle2, XCircle, Loader2, Plus, Edit, Trash2, Send, GitBranch, AlertTriangle } from 'lucide-react';
@@ -523,6 +524,14 @@ export const DHSemestersView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
         title="Terms & Semesters"
         subtitle={loading ? 'Loading…' : `${programType || 'TVET'} • ${semesters.length} semester${semesters.length === 1 ? '' : 's'} · ${total} offerings · ${pendingCount} pending approval`}
         icon={<Calendar className="w-5 h-5" />}
+        actions={<SavePdfButton compact csv build={() => ({
+          filename: 'Semester_Offerings', title: 'Terms & Semesters — Offerings',
+          subtitle: [programType || 'TVET', statusFilter && `Status: ${statusFilter}`, search && `Search: ${search}`].filter(Boolean).join(' · '),
+          headers: ['Semester', 'Code', 'Course', 'Section', 'Credits', 'ECTS', 'Instructor', 'Enrolled', 'Status'],
+          rows: semesters.filter(s => !semFilter || s.id === semFilter).flatMap(s => s.offerings.map(o => [
+            `${s.academicYear.name} ${s.name}`, o.course.code, o.course.name, o.section, o.course.creditHours, o.course.ects, o.instructor?.user.fullName ?? 'Unassigned',
+            o.enrolledCount ?? o._count?.enrollments ?? '', o.status])),
+        })} />}
       />
 
       {/* Filters */}

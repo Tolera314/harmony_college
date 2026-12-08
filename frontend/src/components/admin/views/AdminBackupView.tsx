@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -154,6 +155,13 @@ export const AdminBackupView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
   };
 
   // ── Export CSV Handler
+  const backupPdf = () => ({
+    filename: 'Backup_Snapshots', title: 'Backup & Disaster Recovery Report',
+    subtitle: stats ? `${stats.totalSnapshots} snapshots · ${stats.totalSizeMB} MB · last backup ${formatDate(stats.lastBackupAt)} · ${stats.maintenanceActive ? 'MAINTENANCE' : 'ONLINE'}` : undefined,
+    headers: ['Snapshot file', 'Type', 'Size', 'Status', 'Created'],
+    rows: snapshots.map(s => [s.filename, s.type, formatBytes(s.sizeBytes), s.status, formatDate(s.createdAt)]),
+  });
+
   const handleExportCSV = () => {
     if (snapshots.length === 0) return;
     const csvRows = ['Snapshot ID,Filename,Type,Size (Bytes),Status,Created At'];
@@ -262,9 +270,12 @@ export const AdminBackupView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
               Encrypted database export files stored in `uploads/backups/` directory
             </p>
           </div>
-          <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportCSV}>
-            Export History CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact build={backupPdf} />
+            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportCSV}>
+              Export History CSV
+            </Button>
+          </div>
         </div>
 
         {snapshotsLoading ? (
@@ -450,7 +461,7 @@ export const AdminBackupView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setPrintOpen(false)}>Close</Button>
-            <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print DR Report</Button>
+            <SavePdfButton label="Print / Save report" build={backupPdf} />
           </div>
         </div>
       </Modal>

@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { BookOpen, Users, Calendar, MapPin, Clock, RefreshCw } from 'lucide-react';
@@ -41,6 +45,7 @@ export const InMyClassesView: React.FC<InMyClassesViewProps> = ({ setActiveTab, 
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState<string | null>(null);
   const [filter,    setFilter]    = useState<'current' | 'all'>('current');
+  const [viewMode, setViewMode] = useViewMode('instructor-classes');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -77,9 +82,18 @@ export const InMyClassesView: React.FC<InMyClassesViewProps> = ({ setActiveTab, 
         subtitle={`${currentCount} current · ${offerings.length} total`}
         icon={<BookOpen className="w-5 h-5" />}
         actions={
-          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'My_Classes', title: 'My Classes',
+              headers: ['Code', 'Course', 'Section', 'Program', 'Semester', 'Schedule', 'Room', 'Credits', 'Enrolled', 'Assignments', 'Quizzes'],
+              rows: displayed.map(o => [o.course.code, o.course.name, o.section, o.programType, `${o.semester.name} ${o.semester.academicYear}`,
+                o.schedule.map(s => `${s.day} ${s.startTime}-${s.endTime}`).join(', '), o.room ? `${o.room.name}, ${o.room.building}` : '',
+                o.course.creditHours, `${o.enrolled}/${o.capacity}`, o.stats.assignments, o.stats.quizzes]),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} />
+            <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -108,6 +122,55 @@ export const InMyClassesView: React.FC<InMyClassesViewProps> = ({ setActiveTab, 
           description={filter === 'current'
             ? 'You have no courses assigned for the current semester.'
             : 'No course offerings found.'}
+        />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="My classes"
+          data={displayed}
+          keyExtractor={o => o.id}
+          columns={[
+            { header: 'Course', cell: o => (
+              <div className="min-w-0 max-w-[260px]">
+                <p className="font-serif font-bold text-(--text-primary) truncate">{o.course.name}</p>
+                <p className="font-mono text-[10px]"><span className="font-bold text-(--brand-gold)">{o.course.code}</span> <span className="text-(--text-faint)">· Section {o.section}</span></p>
+              </div>
+            ) },
+            { header: 'Program', cell: o => (
+              <div className="flex gap-1 flex-wrap">
+                <Badge variant={statusVariant(o.status)} className="text-[10px]">{statusLabel(o.status)}</Badge>
+                {o.programType && <Badge variant={o.programType === 'TVET' ? 'info' : 'amber'} className="text-[10px]">{o.programType === 'TVET' ? 'TVET' : 'Short Program'}</Badge>}
+                {o.semester.isCurrent && <Badge variant="emerald" className="text-[10px]">Current</Badge>}
+              </div>
+            ) },
+            { header: 'Semester', cell: o => <span className="font-mono text-[11px] text-(--text-faint) whitespace-nowrap">{o.semester.name} · {o.semester.academicYear}</span> },
+            { header: 'Schedule', cell: o => (
+              <div className="text-[11px] text-(--text-secondary) max-w-[200px]">
+                <p className="truncate">{o.schedule.map(s => `${s.day} ${s.startTime}–${s.endTime}`).join(', ') || '—'}</p>
+                {o.room && <p className="text-(--text-faint) truncate">{o.room.name} · {o.room.building}</p>}
+              </div>
+            ) },
+            { header: 'Credits', align: 'center', cell: o => <span className="font-mono font-bold">{o.course.creditHours}</span> },
+            { header: 'Enrolled', cell: o => {
+              const pct = o.capacity > 0 ? Math.round((o.enrolled / o.capacity) * 100) : 0;
+              return (
+                <div className="min-w-[90px]">
+                  <p className="font-mono text-xs"><b>{o.enrolled}</b><span className="text-(--text-faint)"> / {o.capacity}</span></p>
+                  <div className="h-1 mt-1 bg-(--hover-overlay) rounded-full overflow-hidden">
+                    <div className="h-full rounded-full bg-[#E9C349]" style={{ width: `${Math.min(pct, 100)}%` }} />
+                  </div>
+                </div>
+              );
+            } },
+            { header: 'Work', cell: o => <span className="font-mono text-[11px] text-(--text-faint) whitespace-nowrap">{o.stats.assignments} asg · <span className="text-(--brand-gold)">{o.stats.quizzes} quiz</span></span> },
+            { header: 'Open', align: 'right', cell: () => (
+              <div className="flex gap-1 justify-end">
+                <Button variant="primary"   size="sm" onClick={() => setActiveTab('attendance')}>Attendance</Button>
+                <Button variant="secondary" size="sm" onClick={() => setActiveTab('grades')}>Grades</Button>
+                <Button variant="secondary" size="sm" onClick={() => setActiveTab('students')}>Roster</Button>
+                <Button variant="ghost"     size="sm" onClick={() => setActiveTab('assignments')}>Assignments</Button>
+              </div>
+            ) },
+          ]}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

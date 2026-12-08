@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { ViewToggle } from './ui/ViewToggle';
+import { Table } from './ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { NavTab, StudentProfile, Course, TimetableEvent, AlertItem } from '../types';
 import {
   Sparkles,
@@ -101,6 +104,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   degreeCompletionPct, upcomingEvents = [],
 }) => {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [coursesView, setCoursesView] = useViewMode('student-dashboard-courses');
 
   // Calendar: derive from upcoming events or fall back to current month
   const today = new Date();
@@ -260,9 +264,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <h2 className="font-serif text-xl sm:text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>My Courses</h2>
               <p className="font-sans text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Enrolled curriculum courses</p>
             </div>
-            <button onClick={() => setActiveTab('my_courses')} className="font-sans text-xs sm:text-sm font-semibold hover:underline flex items-center gap-1" style={{ color: 'var(--brand-gold)' }}>
-              View All Courses <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-3">
+              {activeCourses.length > 0 && <ViewToggle value={coursesView} onChange={setCoursesView} />}
+              <button onClick={() => setActiveTab('my_courses')} className="font-sans text-xs sm:text-sm font-semibold hover:underline flex items-center gap-1" style={{ color: 'var(--brand-gold)' }}>
+                View All Courses <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {activeCourses.length === 0 ? (
@@ -283,6 +290,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Your courses will appear here once assigned by the Registrar.
               </p>
             </div>
+          ) : coursesView === 'rows' ? (
+            <Table
+              ariaLabel="My courses"
+              data={activeCourses}
+              keyExtractor={c => c.id || c.code || c.title}
+              onRowClick={c => setSelectedCourse(c)}
+              columns={[
+                { header: 'Course', cell: c => (
+                  <div className="flex items-center gap-2 min-w-0">
+                    {c.code && <Badge variant="gold">{c.code}</Badge>}
+                    <span className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>{c.title}</span>
+                  </div>
+                ) },
+                { header: 'Instructor', cell: c => <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{c.instructor || 'TBA'}</span> },
+                { header: 'Progress', cell: c => typeof c.progress === 'number' && !isNaN(c.progress) ? (
+                  <div className="flex items-center gap-2 min-w-[120px]">
+                    <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--hover-overlay)' }}>
+                      <div className="h-full" style={{ width: `${c.progress}%`, backgroundColor: 'var(--brand-gold)' }} />
+                    </div>
+                    <span className="font-mono text-xs font-bold">{c.progress}%</span>
+                  </div>
+                ) : <span className="text-xs" style={{ color: 'var(--text-faint)' }}>—</span> },
+                { header: 'Tasks', cell: c => c.midtermAlert
+                  ? <span className="font-mono text-xs font-bold" style={{ color: 'var(--status-danger)' }}>{c.midtermAlert}</span>
+                  : <span className="font-mono text-xs" style={{ color: c.assignmentsDueText ? 'var(--text-secondary)' : 'var(--text-faint)' }}>{c.assignmentsDueText || 'No pending tasks'}</span> },
+              ]}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {activeCourses.map((course, idx) => (

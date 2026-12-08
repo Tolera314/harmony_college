@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -658,7 +659,17 @@ export const AdminSettingsView: React.FC = () => {
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setPrintOpen(false)}>Close</Button>
-            <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Governance Report</Button>
+            <SavePdfButton label="Print / Save report" disabled={!config} build={() => ({
+              filename: 'IT_Governance_Report', title: 'IT Governance & System Configuration Report',
+              subtitle: 'Official institutional IT parameter document. Confidential.',
+              headers: ['Parameter', 'Value'],
+              rows: config ? [
+                ['Institution name', config.identity.institutionName],
+                ['Academic year', `${config.academics.academicYear} (${config.academics.currentSemester})`],
+                ['Credit hour fee', `ETB ${config.financials.defaultCreditHourFee}`],
+                ['Max credit hours', `${config.academics.maxCreditHours} credits`],
+              ] : [],
+            })} />
           </div>
         </div>
       </Modal>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { ClipboardList, Loader2, BookOpen, CalendarCheck, FileText } from 'lucide-react';
@@ -50,9 +51,26 @@ export const DHAcademicMonitoringView: React.FC<{ programType?: 'TVET' | 'SHORT_
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
 
       {/* Header */}
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Academic Monitoring</h1>
-        <p className="font-sans text-sm text-(--text-secondary) mt-1">Department-wide attendance, exam progress, and course activity</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Academic Monitoring</h1>
+          <p className="font-sans text-sm text-(--text-secondary) mt-1">Department-wide attendance, exam progress, and course activity</p>
+        </div>
+        <SavePdfButton compact csv disabled={!data} build={() => {
+          const codes = new Map<string, string>();
+          const att = data?.attendance?.byCourse ?? [], exam = data?.examProgress?.byCourse ?? [], prog = data?.courseProgress?.byCourse ?? [];
+          for (const c of [...att, ...exam, ...prog]) codes.set(c.courseCode, c.courseName);
+          return {
+            filename: 'Academic_Monitoring', title: 'Academic Monitoring',
+            subtitle: data ? `Attendance ${data.attendance.attendanceRate}% · Mid marks ${data.examProgress.midSubmissionRate}% · Final marks ${data.examProgress.finalSubmissionRate}%` : '',
+            headers: ['Code', 'Course', 'Sessions Held', 'Expected', 'Progress', 'Attendance', 'Mid Submitted', 'Final Submitted'],
+            rows: [...codes].map(([code, name]) => {
+              const a = att.find(x => x.courseCode === code), e = exam.find(x => x.courseCode === code), p = prog.find(x => x.courseCode === code);
+              return [code, name, p?.sessionsHeld ?? a?.sessionsHeld ?? '', p?.expectedSessions ?? '', p ? `${p.progressPct}%` : '',
+                a ? `${a.attendanceRate}%` : '', e ? `${e.midSubmitted}/${e.total}` : '', e ? `${e.finalSubmitted}/${e.total}` : ''];
+            }),
+          };
+        }} />
       </div>
 
       {loading ? (

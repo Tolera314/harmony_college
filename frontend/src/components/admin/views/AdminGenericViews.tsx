@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -101,9 +102,17 @@ export const AdminRegistrarView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
       <Card hoverable={false} className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-serif text-lg font-bold text-(--text-primary)">Admissions</h3>
+          <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Admissions', title: 'Admissions',
+            subtitle: [search && `Search: "${search}"`, `Page ${adPage} of ${adPages || 1} · ${adTotal} applications`].filter(Boolean).join(' · '),
+            headers: ['Applicant', 'Email / Phone', 'Program', 'Year', 'Onboarding', 'Status'],
+            rows: admissions.map(a => [a.user.fullName, a.user.email ?? a.user.phone, a.program, a.academicYear, a.onboardingStatus, STATUS_LABEL[a.status] ?? a.status]),
+          })} />
           <div className="w-64">
             <Input icon={<Search className="w-4 h-4" />} placeholder="Search applicants..."
               value={search} onChange={e => { setSearch(e.target.value); setAdPage(1); }} />
+          </div>
           </div>
         </div>
         {loading ? <SkeletonTable rows={6} cols={5} /> : admissions.length === 0 ? (

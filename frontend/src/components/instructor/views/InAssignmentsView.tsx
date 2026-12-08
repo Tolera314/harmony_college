@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -95,6 +99,7 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
   const [selectedCourseId,    setSelectedCourseId]   = useState<string>('');
   const [selectedOffering,    setSelectedOffering]   = useState<string>('');
   const [viewMode,            setViewMode]           = useState<'assignments' | 'submissions'>('assignments');
+  const [layout, setLayout] = useViewMode('instructor-assignments');
   const [assignments,         setAssignments]        = useState<AssignmentSummary[]>([]);
   const [classSubmissions,    setClassSubmissions]   = useState<ClassSubmissionItem[]>([]);
   const [search,              setSearch]             = useState('');
@@ -409,6 +414,35 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
   const selectedClass = classes.find(c => c.id === selectedOffering);
   const selectedCourse = assignedCourses.find(c => c.id === selectedCourseId);
 
+  const AssignmentActions = ({ a }: { a: (typeof filteredAssignments)[number] }) => (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon={<Eye className="w-3.5 h-3.5" />}
+        onClick={() => { openDetail(a.id); setGradingSubId(null); }}
+      >
+        Submissions ({a.submissionCount})
+      </Button>
+      {a.status === 'DRAFT' && (
+        <Button variant="primary" size="sm" onClick={() => togglePublish(a)}>Publish</Button>
+      )}
+      {a.status === 'PUBLISHED' && (
+        <Button variant="secondary" size="sm" onClick={() => togglePublish(a)}>Unpublish</Button>
+      )}
+      {a.status === 'DRAFT' && (
+        <Button
+          variant="danger"
+          size="sm"
+          icon={<Trash2 className="w-3.5 h-3.5" />}
+          onClick={() => handleDelete(a.id)}
+        >
+          Delete
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -427,6 +461,16 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
         icon={<ClipboardCheck className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => viewMode === 'assignments' ? ({
+              filename: 'Assignments', title: 'Assignments',
+              headers: ['Title', 'Course', 'Section', 'Status', 'Points', 'Submissions', 'Due'],
+              rows: filteredAssignments.map(a => [a.title, a.courseCode, a.section, a.status, a.totalPoints, a.submissionCount, a.dueDate ? new Date(a.dueDate).toLocaleString() : '']),
+            }) : ({
+              filename: 'Assignment_Submissions', title: 'Assignment Submissions',
+              headers: ['Student', 'Student ID', 'Assignment', 'Submitted', 'Late', 'Score', 'Status'],
+              rows: filteredSubmissions.map(s => [s.studentName, s.studentId, s.assignmentTitle, s.submittedAt ? new Date(s.submittedAt).toLocaleString() : '',
+                s.isLate ? 'Yes' : '', s.score != null ? `${s.score}/${s.totalPoints}` : '', s.status]),
+            })} />
             <Button
               variant="secondary"
               size="sm"
@@ -561,11 +605,14 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
             </button>
           </div>
 
-          {selectedClass && (
-            <span className="font-mono text-[11px] text-(--text-faint)">
-              Active Scope: <strong className="text-(--brand-gold)">{selectedClass.course.code}</strong> · Section {selectedClass.section}
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {selectedClass && (
+              <span className="font-mono text-[11px] text-(--text-faint)">
+                Active Scope: <strong className="text-(--brand-gold)">{selectedClass.course.code}</strong> · Section {selectedClass.section}
+              </span>
+            )}
+            {viewMode === 'assignments' && <ViewToggle value={layout} onChange={setLayout} />}
+          </div>
         </div>
       </div>
 
@@ -585,6 +632,45 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
                 ? { label: 'Create Assignment', onClick: openCreateModal, icon: <Plus className="w-4 h-4" /> }
                 : undefined
             }
+          />
+        ) : layout === 'rows' ? (
+          <Table
+            ariaLabel="Assignments"
+            data={filteredAssignments}
+            keyExtractor={a => a.id}
+            columns={[
+              { header: 'Assignment', cell: a => (
+                <div className="min-w-0 max-w-[300px]">
+                  <p className="font-semibold text-(--text-primary) truncate">{a.title}</p>
+                  <p className="font-mono text-[10px] text-(--text-faint) flex items-center gap-1.5">
+                    <span className="text-(--brand-gold) font-bold">{a.courseCode}</span>
+                    {a.section && <span>· Sec {a.section}</span>}
+                    {a.attachmentCount > 0 && <span className="flex items-center gap-0.5"><Paperclip className="w-2.5 h-2.5" />{a.attachmentCount}</span>}
+                  </p>
+                </div>
+              ) },
+              { header: 'Status', cell: a => {
+                const sb = statusBadge(a.status);
+                const past = new Date(a.dueDate) < new Date();
+                return (
+                  <div className="flex gap-1 flex-wrap">
+                    <Badge variant={sb.variant} className="text-[10px]">{sb.label}</Badge>
+                    {past && a.status !== 'CLOSED' && <Badge variant="rose" className="text-[10px]">Past Due</Badge>}
+                  </div>
+                );
+              } },
+              { header: 'Points', align: 'center', cell: a => <span className="font-mono font-bold">{a.totalPoints}</span> },
+              { header: 'Submissions', align: 'center', cell: a => <span className="font-mono font-bold text-(--brand-gold)">{a.submissionCount}</span> },
+              { header: 'Due', cell: a => {
+                const past = new Date(a.dueDate) < new Date();
+                return (
+                  <span className="font-mono text-[11px] whitespace-nowrap" style={{ color: past ? 'var(--status-danger)' : 'var(--text-secondary)' }}>
+                    {new Date(a.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                );
+              } },
+              { header: 'Actions', align: 'right', cell: a => <div className="flex gap-2 justify-end"><AssignmentActions a={a} /></div> },
+            ]}
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -632,30 +718,7 @@ export const InAssignmentsView: React.FC<InAssignmentsViewProps> = ({ programTyp
                   </div>
 
                   <div className="flex gap-2 flex-wrap mt-auto pt-1">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={<Eye className="w-3.5 h-3.5" />}
-                      onClick={() => { openDetail(a.id); setGradingSubId(null); }}
-                    >
-                      Submissions ({a.submissionCount})
-                    </Button>
-                    {a.status === 'DRAFT' && (
-                      <Button variant="primary" size="sm" onClick={() => togglePublish(a)}>Publish</Button>
-                    )}
-                    {a.status === 'PUBLISHED' && (
-                      <Button variant="secondary" size="sm" onClick={() => togglePublish(a)}>Unpublish</Button>
-                    )}
-                    {a.status === 'DRAFT' && (
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        icon={<Trash2 className="w-3.5 h-3.5" />}
-                        onClick={() => handleDelete(a.id)}
-                      >
-                        Delete
-                      </Button>
-                    )}
+                    <AssignmentActions a={a} />
                   </div>
                 </Card>
               );

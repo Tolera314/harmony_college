@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -74,6 +75,24 @@ export const AdminReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
   useEffect(() => { fetchAllData(); }, [fetchAllData]);
 
   // ── CSV Export Handler
+  /** The table for the current section — used by both PDF and CSV. */
+  const reportTable = () => {
+    const label = ({ enrollment: 'Enrollment', academic: 'Academic', attendance: 'Attendance', faculty: 'Faculty', finance: 'Finance & Revenue', hr: 'HR & Staff' } as const)[activeSection];
+    let headers: string[] = ['Metric', 'Value'];
+    let rows: (string | number | null)[][] = [];
+    if (analytics && activeSection === 'enrollment') { headers = ['Code', 'Department', 'Students']; rows = analytics.enrollment.byDepartment.map(d => [d.code, d.name, d.count]); }
+    else if (analytics && activeSection === 'academic') { headers = ['Code', 'Department', 'Average GPA']; rows = analytics.academic.gpaByDept.map(d => [d.code, d.name, d.avgGpa.toFixed(2)]); }
+    else if (analytics && activeSection === 'attendance') { headers = ['Code', 'Department', 'Attendance rate (%)']; rows = analytics.attendance.byDepartment.map(d => [d.code, d.name, d.rate ?? 0]); }
+    else if (analytics && activeSection === 'faculty') { headers = ['Code', 'Department', 'Faculty']; rows = analytics.faculty.byDepartment.map(d => [d.code, d.name, d.count]); }
+    else if (activeSection === 'finance' && financeStats) rows = [
+      ['Total revenue collected (ETB)', financeStats.totalRevenue], ['Total outstanding debt (ETB)', financeStats.totalOutstanding],
+      ['Total scholarships granted (ETB)', financeStats.totalScholarships], ['Cleared students', financeStats.clearedCount]];
+    else if (activeSection === 'hr' && hrOverview) rows = [
+      ['Total staff', hrOverview.kpis.totalEmployees], ['Active employees', hrOverview.kpis.activeEmployees],
+      ['On leave', hrOverview.kpis.onLeave], ['Pending leave requests', hrOverview.kpis.pendingLeaveRequests]];
+    return { filename: `${label.replace(/\W+/g, '_')}_Report`, title: `${label} Report`, subtitle: 'Institutional analytics', headers, rows };
+  };
+
   const handleExportCSV = () => {
     if (!analytics) return;
     let csvRows: string[] = [];
@@ -144,6 +163,7 @@ export const AdminReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
             <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => setPrintOpen(true)}>
               Print Executive Summary
             </Button>
+            <SavePdfButton compact build={reportTable} />
             <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportCSV}>
               Export {activeSection.toUpperCase()} CSV
             </Button>
@@ -435,7 +455,7 @@ export const AdminReportsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setPrintOpen(false)}>Close</Button>
-              <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Executive Summary</Button>
+              <SavePdfButton label="Print / Save report" build={reportTable} />
             </div>
           </div>
         )}

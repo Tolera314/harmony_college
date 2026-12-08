@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -165,6 +166,12 @@ export const AdminDocumentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
         icon={<FolderOpen className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Documents', title: 'Document Repository',
+              subtitle: [search && `Search: "${search}"`, `${documents.length} of ${total} documents`].filter(Boolean).join(' · '),
+              headers: ['Title', 'Description', 'Category', 'Entity / Owner', 'Format', 'Date added'],
+              rows: documents.map(d => [d.title, d.description, CATEGORY_LABEL[d.category] ?? d.category, d.entityName, d.fileType, formatDate(d.uploadedAt)]),
+            })} />
             <Button variant="primary" size="sm" icon={<Upload className="w-4 h-4" />} onClick={() => setUploadOpen(true)}>
               Upload Institutional Document
             </Button>

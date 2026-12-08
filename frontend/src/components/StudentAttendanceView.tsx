@@ -8,6 +8,10 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from './ui/SavePdfButton';
+import { ViewToggle } from './ui/ViewToggle';
+import { Table } from './ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -66,6 +70,7 @@ function RateCircle({ rate, size = 80 }: { rate: number; size?: number }) {
 
 export const StudentAttendanceView: React.FC = () => {
   const [summary, setSummary] = useState<any>(null);
+  const [courseView, setCourseView] = useViewMode('student-attendance-courses');
   const [loading,  setLoading]  = useState(true);
   const [error,    setError]    = useState<string | null>(null);
   const [qrOpen,   setQrOpen]   = useState(false);
@@ -232,11 +237,53 @@ export const StudentAttendanceView: React.FC = () => {
 
       {/* ── Per-course breakdown ── */}
       <section className="space-y-3">
-        <h2 className="font-serif text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Attendance by Course</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-serif text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Attendance by Course</h2>
+          {byCourse.length > 0 && <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'My_Attendance_By_Course', title: 'My Attendance by Course',
+              headers: ['Code', 'Course', 'Sessions', 'Present', 'Late', 'Absent', 'Rate'],
+              rows: byCourse.map(c => [c.courseCode, c.courseName, c.total, c.present, c.late, c.absent, `${c.rate}%`]),
+            })} />
+            <ViewToggle value={courseView} onChange={setCourseView} />
+          </div>}
+        </div>
         {byCourse.length === 0 ? (
           <Card hoverable={false} className="py-10 text-center">
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No course attendance data yet.</p>
           </Card>
+        ) : courseView === 'rows' ? (
+          <Table
+            ariaLabel="Attendance by course"
+            data={byCourse as any[]}
+            keyExtractor={(c: any) => c.courseCode}
+            columns={[
+              { header: 'Course', cell: (c: any) => (
+                <div className="flex items-center gap-2 min-w-0">
+                  <Badge variant="gold">{c.courseCode}</Badge>
+                  <span className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>{c.courseName}</span>
+                  {liveOfferingIds.has(c.courseOfferingId) && (
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono border shrink-0"
+                      style={{ backgroundColor: 'var(--status-success-bg)', borderColor: 'var(--status-success-border)', color: 'var(--status-success)' }}>
+                      <Radio className="w-2.5 h-2.5 animate-pulse" /> LIVE
+                    </span>
+                  )}
+                </div>
+              ) },
+              { header: 'Rate', cell: (c: any) => (
+                <div className="flex items-center gap-2 min-w-[140px]">
+                  <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--hover-overlay)' }}>
+                    <div className="h-full rounded-full" style={{ width: `${c.rate}%`, backgroundColor: c.rate >= 90 ? 'var(--status-success)' : c.rate >= 75 ? 'var(--brand-gold)' : 'var(--status-danger)' }} />
+                  </div>
+                  <span className="font-mono text-xs font-bold">{c.rate}%</span>
+                </div>
+              ) },
+              { header: 'Sessions', align: 'center', cell: (c: any) => <span className="font-mono text-xs">{c.present}/{c.total}</span> },
+              { header: 'Present', align: 'center', cell: (c: any) => <span className="font-mono text-xs" style={{ color: 'var(--status-success)' }}>{c.present}</span> },
+              { header: 'Late', align: 'center', cell: (c: any) => <span className="font-mono text-xs" style={{ color: 'var(--status-warning)' }}>{c.late}</span> },
+              { header: 'Absent', align: 'center', cell: (c: any) => <span className="font-mono text-xs" style={{ color: 'var(--status-danger)' }}>{c.absent}</span> },
+            ]}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {byCourse.map((c: any) => (
@@ -290,7 +337,14 @@ export const StudentAttendanceView: React.FC = () => {
 
       {/* ── Recent sessions ── */}
       <section className="space-y-3">
-        <h2 className="font-serif text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Recent Sessions</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-serif text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Recent Sessions</h2>
+          {recent.length > 0 && <SavePdfButton compact csv build={() => ({
+            filename: 'My_Recent_Attendance', title: 'My Recent Attendance',
+            headers: ['Date', 'Course', 'Status', 'Method', 'Marked At'],
+            rows: recent.map(r => [r.date ? new Date(r.date).toLocaleDateString() : '', r.courseCode, r.status, r.method, r.markedAt ? new Date(r.markedAt).toLocaleTimeString() : '']),
+          })} />}
+        </div>
         {recent.length === 0 ? (
           <Card hoverable={false} className="py-8 text-center">
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No recent session records.</p>

@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
+import { ViewToggle } from '../ui/ViewToggle';
+import { Table } from '../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Building2, ChevronRight, Search, CheckCircle2, Clock,
@@ -71,6 +75,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
   const [deptCards, setDeptCards] = useState<DepartmentGradeCard[]>([]);
   const [cardsLoading, setCardsLoading] = useState(true);
   const [cardsError, setCardsError] = useState<string | null>(null);
+  const [cardsView, setCardsView] = useViewMode('registrar-grade-departments');
 
   // Department detail state
   const [deptStudents, setDeptStudents] = useState<DepartmentStudentGradeItem[]>([]);
@@ -90,12 +95,23 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
   // Modals
   const [publishTarget, setPublishTarget] = useState<CourseSubmissionStatusItem | null>(null);
   const [publishing, setPublishing] = useState(false);
-  const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const showToast = (msg: string) => {
-    setFeedbackToast(msg);
-    setTimeout(() => setFeedbackToast(null), 4000);
+  /** Popup card with the result of an action. Success closes itself after 6 s; errors stay until closed. */
+  const showToast = (message: string, title = 'Done', tone: Feedback['tone'] = 'success') => {
+    setFeedback({ message, title, tone, id: Date.now() });
   };
+  useEffect(() => {
+    if (!feedback || feedback.tone === 'error') return;
+    const t = setTimeout(() => setFeedback(null), 6000);
+    return () => clearTimeout(t);
+  }, [feedback]);
+  useEffect(() => {
+    if (!feedback) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') setFeedback(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [feedback]);
 
   // 1. Load Settings (Editing & Portal)
   const loadSettings = useCallback(async () => {
@@ -162,11 +178,13 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
       setGradeEditing(updated);
       showToast(
         updated.isOpen
-          ? 'Teacher grade editing is now OPEN across all departments.'
+          ? 'Teacher grade editing is now OPEN across all departments. Instructors can enter and change marks.'
           : 'Teacher grade editing is now CLOSED. Teachers cannot edit marks.',
+        updated.isOpen ? 'Grade editing opened' : 'Grade editing closed',
+        updated.isOpen ? 'success' : 'warning',
       );
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to update grade editing status');
+      showToast(err instanceof Error ? err.message : 'Failed to update grade editing status', 'Could not change grade editing', 'error');
     } finally {
       setTogglingEditing(false);
     }
@@ -184,9 +202,11 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
         updated.isOpen
           ? 'Student Grade Portal is now OPEN. Students can view published grades.'
           : 'Student Grade Portal is now CLOSED. Grades are hidden from students.',
+        updated.isOpen ? 'Grades published to students' : 'Grades hidden from students',
+        updated.isOpen ? 'success' : 'warning',
       );
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to update grade portal status');
+      showToast(err instanceof Error ? err.message : 'Failed to update grade portal status', 'Could not change the student portal', 'error');
     } finally {
       setTogglingPortal(false);
     }
@@ -208,7 +228,7 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
       const detail = await gradeManagementApi.getStudentGradeDetail(studentRecordId);
       setStudentDetail(detail);
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to load student academic record');
+      showToast(err instanceof Error ? err.message : 'Failed to load student academic record', 'Could not load the record', 'error');
     } finally {
       setDetailLoading(false);
     }
@@ -220,14 +240,14 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
     setPublishing(true);
     try {
       const res = await gradeManagementApi.publishOfferingGrades(publishTarget.offeringId);
-      showToast(res.message);
+      showToast(res.message, 'Grades published');
       setPublishTarget(null);
       if (selectedDept) {
         loadDeptData(selectedDept.id);
       }
       loadCards();
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to publish grades');
+      showToast(err instanceof Error ? err.message : 'Failed to publish grades', 'Could not publish grades', 'error');
     } finally {
       setPublishing(false);
     }
@@ -259,19 +279,9 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
+      {/* Result popup */}
       <AnimatePresence>
-        {feedbackToast && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-50 px-4 py-3 rounded-xl bg-(--bg-card-solid) border border-[#E9C349]/40 text-(--text-primary) shadow-2xl text-xs font-mono flex items-center gap-2.5 backdrop-blur-md"
-          >
-            <Sparkles className="w-4 h-4 text-[#E9C349] shrink-0" />
-            <span>{feedbackToast}</span>
-          </motion.div>
-        )}
+        {feedback && <FeedbackCard key={feedback.id} feedback={feedback} onClose={() => setFeedback(null)} />}
       </AnimatePresence>
 
       {/* Page Header */}
@@ -282,82 +292,82 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
         }`}
         icon={<GraduationCap className="w-6 h-6 text-[#E9C349]" />}
         actions={
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Control Toggle 1: Teacher Grade Editing */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) backdrop-blur-md">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Teacher Editing</span>
-                <span className={`text-xs font-bold font-mono ${gradeEditing.isOpen ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {gradeEditing.isOpen ? '● OPEN' : '○ CLOSED'}
-                </span>
-              </div>
-              <Button
-                variant={gradeEditing.isOpen ? 'danger' : 'primary'}
-                size="sm"
-                onClick={handleToggleGradeEditing}
-                disabled={togglingEditing}
-                className="text-xs h-7 px-2.5 py-0"
-              >
-                {togglingEditing ? (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                ) : gradeEditing.isOpen ? (
-                  <>
-                    <Lock className="w-3 h-3 mr-1" /> Close Editing
-                  </>
-                ) : (
-                  <>
-                    <Unlock className="w-3 h-3 mr-1" /> Open Editing
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {/* Control Toggle 2: Student Grade Portal */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-(--border-default) bg-(--bg-input) backdrop-blur-md">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Student Portal</span>
-                <span className={`text-xs font-bold font-mono ${gradePortal.isOpen ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {gradePortal.isOpen ? '● PUBLISHED' : '○ HIDDEN'}
-                </span>
-              </div>
-              <Button
-                variant={gradePortal.isOpen ? 'secondary' : 'primary'}
-                size="sm"
-                onClick={handleToggleGradePortal}
-                disabled={togglingPortal}
-                className="text-xs h-7 px-2.5 py-0"
-              >
-                {togglingPortal ? (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                ) : gradePortal.isOpen ? (
-                  <>
-                    <Lock className="w-3 h-3 mr-1" /> Close Portal
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-3 h-3 mr-1" /> Open Portal
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {/* Refresh Button */}
+          <div className="flex flex-wrap items-center gap-2">
+            <SavePdfButton compact csv build={() => {
+              if (viewLevel === 'departments') return {
+                filename: 'Grade_Departments', title: 'Student Grades — Departments',
+                subtitle: programType === 'SHORT_PROGRAM' ? 'Short programs' : 'TVET',
+                headers: ['Code', 'Department', 'Courses', 'Teachers', 'Students', 'Submitted', 'Pending', 'Offerings'],
+                rows: deptCards.map(d => [d.code, d.name, d.totalCourses, d.totalInstructors, d.totalStudents, d.submittedOfferings, d.pendingOfferings, d.totalOfferings]),
+              };
+              const dept = selectedDept ? `${selectedDept.code} ${selectedDept.name}` : 'Department';
+              if (activeDeptTab === 'students') return {
+                filename: `Grades_${selectedDept?.code ?? 'dept'}`, title: `Student Grades — ${dept}`,
+                subtitle: search ? `Search: ${search}` : undefined,
+                headers: ['Student', 'Student ID', 'Program', 'Year', 'Course', 'Instructor', 'Final Mark', 'Grade', 'Grade Pt.', 'Status', 'CGPA'],
+                rows: filteredStudents.flatMap(s => (s.courses.length ? s.courses : [null]).map(c => [s.fullName, s.studentId, s.programName, s.yearLevel,
+                  c ? `${c.courseCode} ${c.courseName}` : '', c?.instructorName, c?.finalMark, c?.letterGrade, c?.gradePoints, c?.status, s.cgpa.toFixed(2)])),
+              };
+              return {
+                filename: `Grade_Submissions_${selectedDept?.code ?? 'dept'}`, title: `Teacher Grade Submissions — ${dept}`,
+                subtitle: search ? `Search: ${search}` : undefined,
+                headers: ['Code', 'Course', 'Instructor', 'Semester', 'Students', 'Submitted', 'Draft', 'Published', 'Status'],
+                rows: filteredSubmissions.map(s => [s.courseCode, s.courseName, s.instructorName, `${s.semesterName} ${s.academicYear}`, s.totalStudents,
+                  s.submittedCount, s.draftCount, s.publishedCount, s.submissionStatus.replace('_', ' ')]),
+              };
+            }} />
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
+              icon={<RefreshCw className="w-4 h-4" />}
               onClick={() => {
                 loadSettings();
                 loadCards();
                 if (selectedDept) loadDeptData(selectedDept.id);
               }}
-              className="p-2 h-9"
-              title="Refresh Grade Data"
+              title="Reload grade data"
             >
-              <RefreshCw className="w-4 h-4 text-zinc-400 hover:text-(--text-primary)" />
+              Refresh
             </Button>
           </div>
         }
       />
+
+      {/* Grade controls: who can edit, and whether students can see results */}
+      <section aria-label="Grade controls" className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <GradeControl
+          icon={<FileText className="w-5 h-5" />}
+          title="Teacher grade editing"
+          description={gradeEditing.isOpen
+            ? 'Instructors can enter and change marks.'
+            : 'Marks are locked. Instructors cannot change them.'}
+          on={gradeEditing.isOpen}
+          onLabel="Open"
+          offLabel="Closed"
+          offTone="danger"
+          busy={togglingEditing}
+          actionLabel={gradeEditing.isOpen ? 'Close editing' : 'Open editing'}
+          actionIcon={gradeEditing.isOpen ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+          actionVariant={gradeEditing.isOpen ? 'danger' : 'primary'}
+          onAction={handleToggleGradeEditing}
+        />
+        <GradeControl
+          icon={<Eye className="w-5 h-5" />}
+          title="Student results portal"
+          description={gradePortal.isOpen
+            ? 'Students can see their published grades.'
+            : 'Grades are hidden from students.'}
+          on={gradePortal.isOpen}
+          onLabel="Published"
+          offLabel="Hidden"
+          offTone="warning"
+          busy={togglingPortal}
+          actionLabel={gradePortal.isOpen ? 'Hide from students' : 'Publish to students'}
+          actionIcon={gradePortal.isOpen ? <Lock className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          actionVariant={gradePortal.isOpen ? 'secondary' : 'primary'}
+          onAction={handleToggleGradePortal}
+        />
+      </section>
 
       {/* VIEW LEVEL 1: DEPARTMENT CARDS */}
       {viewLevel === 'departments' && (
@@ -389,6 +399,9 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
           </div>
 
           {/* Department Cards Grid */}
+          <div className="flex justify-end">
+            <ViewToggle value={cardsView} onChange={setCardsView} />
+          </div>
           {cardsLoading ? (
             <SkeletonTable />
           ) : cardsError ? (
@@ -398,6 +411,48 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
               variant="default"
               title="No Departments Found"
               description={`No departments currently exist for ${programType}.`}
+            />
+          ) : cardsView === 'rows' ? (
+            <Table
+              ariaLabel="Departments"
+              data={deptCards}
+              keyExtractor={d => d.id}
+              onRowClick={d => handleOpenDepartment(d)}
+              columns={[
+                { header: 'Department', cell: d => (
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#E9C349]/15 border border-[#E9C349]/30 flex items-center justify-center text-[#E9C349] font-mono font-bold text-[10px] shrink-0">{d.code}</div>
+                    <p className="font-serif font-bold text-(--text-primary) truncate">{d.name}</p>
+                  </div>
+                ) },
+                { header: 'Courses', align: 'center', cell: d => <span className="font-mono">{d.totalCourses}</span> },
+                { header: 'Teachers', align: 'center', cell: d => <span className="font-mono">{d.totalInstructors}</span> },
+                { header: 'Students', align: 'center', cell: d => <span className="font-mono font-semibold">{d.totalStudents}</span> },
+                { header: 'Teacher submissions', cell: d => {
+                  const pct = d.totalOfferings > 0 ? Math.round((d.submittedOfferings / d.totalOfferings) * 100) : 0;
+                  return (
+                    <div className="flex items-center gap-2 min-w-[140px]">
+                      <div className="flex-1 h-1.5 bg-(--bg-input) rounded-full overflow-hidden border border-(--border-subtle)">
+                        <div className="h-full bg-gradient-to-r from-[#E9C349] to-emerald-400 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="font-mono text-[11px] font-bold">{pct}%</span>
+                    </div>
+                  );
+                } },
+                { header: 'Status', cell: d => {
+                  const sub = d.submittedOfferings, tot = d.totalOfferings;
+                  return (
+                    <Badge variant={sub > 0 && sub === tot ? 'emerald' : sub > 0 ? 'info' : 'amber'}>
+                      {sub > 0 && sub === tot ? 'Complete' : sub > 0 ? `${sub}/${tot} Submitted` : 'Pending'}
+                    </Badge>
+                  );
+                } },
+                { header: '', align: 'right', cell: d => (
+                  <button onClick={() => handleOpenDepartment(d)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#E9C349] hover:underline whitespace-nowrap">
+                    Manage Grades <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                ) },
+              ]}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -861,3 +916,70 @@ export const StudentGradesView: React.FC<StudentGradesViewProps> = ({
 };
 
 export default StudentGradesView;
+
+/** One labelled on/off control: status on the left, a clear action on the right. */
+function GradeControl({ icon, title, description, on, onLabel, offLabel, offTone, busy, actionLabel, actionIcon, actionVariant, onAction }: {
+  icon: React.ReactNode; title: string; description: string; on: boolean; onLabel: string; offLabel: string;
+  offTone: 'danger' | 'warning'; busy: boolean; actionLabel: string; actionIcon: React.ReactNode;
+  actionVariant: 'primary' | 'secondary' | 'danger'; onAction: () => void;
+}) {
+  const tone = on ? 'success' : offTone;
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4 rounded-2xl border border-(--border-default) bg-(--bg-card)">
+      <div className="flex items-start gap-3 flex-1 min-w-0">
+        <div className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border"
+          style={{ backgroundColor: `var(--status-${tone}-bg)`, borderColor: `var(--status-${tone}-border)`, color: `var(--status-${tone})` }}>
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="font-semibold text-sm text-(--text-primary)">{title}</p>
+            <span role="status"
+              className="inline-flex items-center gap-1.5 h-6 px-2 rounded-full border text-[11px] font-bold"
+              style={{ backgroundColor: `var(--status-${tone}-bg)`, borderColor: `var(--status-${tone}-border)`, color: `var(--status-${tone})` }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: `var(--status-${tone})` }} />
+              {on ? onLabel : offLabel}
+            </span>
+          </div>
+          <p className="text-xs text-(--text-muted) mt-1">{description}</p>
+        </div>
+      </div>
+      <Button variant={actionVariant} size="sm" onClick={onAction} disabled={busy}
+        icon={busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : actionIcon}
+        className="shrink-0 w-full sm:w-auto justify-center">
+        {busy ? 'Saving…' : actionLabel}
+      </Button>
+    </div>
+  );
+}
+
+interface Feedback { id: number; title: string; message: string; tone: 'success' | 'warning' | 'error' }
+
+/** Centred popup card for action results (grade editing, portal, publishing). */
+function FeedbackCard({ feedback, onClose }: { feedback: Feedback; onClose: () => void }) {
+  const tone = feedback.tone === 'error' ? 'danger' : feedback.tone;
+  const Icon = feedback.tone === 'success' ? CheckCircle2 : feedback.tone === 'warning' ? Lock : AlertCircle;
+  return (
+    <motion.div className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
+      <motion.div role="alertdialog" aria-modal="true" aria-labelledby="grade-feedback-title" aria-describedby="grade-feedback-msg"
+        initial={{ opacity: 0, scale: 0.94, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 8 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        className="relative w-full max-w-sm rounded-2xl border shadow-2xl overflow-hidden bg-(--bg-modal) border-(--border-default)">
+        <div className="h-1.5" style={{ backgroundColor: `var(--status-${tone})` }} />
+        <div className="p-6 flex flex-col items-center text-center gap-3">
+          <div className="w-14 h-14 rounded-full flex items-center justify-center border"
+            style={{ backgroundColor: `var(--status-${tone}-bg)`, borderColor: `var(--status-${tone}-border)`, color: `var(--status-${tone})` }}>
+            <Icon className="w-7 h-7" />
+          </div>
+          <h2 id="grade-feedback-title" className="font-serif text-lg font-bold text-(--text-primary)">{feedback.title}</h2>
+          <p id="grade-feedback-msg" className="text-sm text-(--text-secondary) leading-relaxed">{feedback.message}</p>
+          <Button variant={feedback.tone === 'error' ? 'secondary' : 'primary'} size="sm" onClick={onClose} autoFocus className="mt-2 min-w-28 justify-center">
+            OK
+          </Button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

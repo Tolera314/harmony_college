@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -211,6 +212,12 @@ export const AcademicPeriodsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
         icon={<Calendar className="w-5 h-5" />}
         title={`Academic Periods — ${isSP ? 'Short Program Terms' : 'TVET Semesters'}`}
         subtitle={`Create, configure, open, close, and manage ${isSP ? 'terms' : 'semesters'} for ${isSP ? 'Short Program' : 'TVET'} courses.`}
+        actions={<SavePdfButton compact csv build={() => ({
+          filename: `Academic_Periods_${isSP ? 'Short_Program' : 'TVET'}`, title: `Academic Periods — ${isSP ? 'Short Program Terms' : 'TVET Semesters'}`,
+          headers: ['Academic Year', periodLabel, 'Start', 'End', 'Weeks', 'Courses', 'Students', 'Status'],
+          rows: groupKeys.flatMap(y => grouped[y].map(p => [y, p.name, new Date(p.startDate).toLocaleDateString(), new Date(p.endDate).toLocaleDateString(),
+            p.durationWeeks ?? '', p.courseCount ?? '', p.studentCount ?? '', p.isClosed ? 'Closed' : p.isCurrent ? 'Current' : 'Open'])),
+        })} />}
       />
 
       {/* ── Toolbar ──────────────────────────────────────────────────────── */}

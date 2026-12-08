@@ -37,8 +37,9 @@ export async function listCertificates(q: {
       include: {
         studentRecord: {
           include: {
-            user: { select: { fullName: true } },
+            user: { select: { fullName: true, studentProfile: { select: { profilePictureUrl: true } } } },
             program: { select: { name: true } },
+            department: { select: { name: true } },
           },
         },
       },
@@ -144,9 +145,11 @@ export async function revokeCertificate(id: string, reason: string, registrarUse
   });
 }
 
-export async function verifyCertificate(verificationCode: string) {
-  const cert = await prisma.certificate.findUnique({
-    where: { verificationCode: verificationCode.toUpperCase() },
+/** Public check by verification code or certificate number (QR links use the number). */
+export async function verifyCertificate(codeOrNumber: string) {
+  const key = codeOrNumber.trim().toUpperCase();
+  const cert = await prisma.certificate.findFirst({
+    where: { OR: [{ verificationCode: key }, { certificateNumber: key }] },
     include: {
       studentRecord: {
         include: {

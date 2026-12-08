@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import {
   Users, Search, X, Calendar, DollarSign, CheckCircle2,
@@ -225,15 +226,24 @@ export function FOStaffPaymentsView() {
         title="Staff Payments"
         subtitle="Manage monthly staff salary payments using HR-assigned salaries"
         actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
-            onClick={loadData}
-            disabled={loading}
-          >
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: `Staff_Payments_${selectedYear}_${selectedMonth}`, title: 'Staff Payments',
+              subtitle: [`${selectedMonth} ${selectedYear}`, departmentFilter !== 'ALL' && (departments.find(d => d.id === departmentFilter)?.name ?? departmentFilter), statusFilter !== 'ALL' && statusFilter, searchQuery && `Search: ${searchQuery}`, `Page ${page} of ${totalPages}`].filter(Boolean).join(' · '),
+              headers: ['Employee', 'Code', 'Position', 'Department', 'Salary (ETB)', 'Period', 'Status', 'Paid On', 'Method', 'Reference'],
+              rows: payments.map(p => [p.employee.fullName, p.employee.employeeCode, p.employee.position, p.employee.department?.name, p.assignedSalary,
+                `${p.payrollMonth} ${p.payrollYear}`, p.status, p.paymentDate ? new Date(p.paymentDate).toLocaleDateString() : '', p.paymentMethod, p.transactionReference]),
+            })} />
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+              onClick={loadData}
+              disabled={loading}
+            >
+              Refresh
+            </Button>
+          </div>
         }
       />
 

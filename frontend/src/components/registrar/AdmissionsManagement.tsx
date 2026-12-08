@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, X, CheckCircle2, XCircle, AlertCircle, FileText,
@@ -75,6 +76,16 @@ const StaffInvitationsTab: React.FC = () => {
 
   return (
     <div className="space-y-5">
+      <div className="flex justify-end">
+        <SavePdfButton compact csv build={() => ({
+          filename: 'Staff_Invitations', title: 'Staff Onboarding Invitations',
+          subtitle: [roleFilter && (ROLE_LABEL[roleFilter as keyof typeof ROLE_LABEL] ?? roleFilter), statusFilter, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+          headers: ['Name', 'Email', 'Employee ID', 'Role', 'Position', 'Department', 'Invited By', 'Invited On', 'Accepted'],
+          rows: invitations.map(i => [i.fullName, i.email, i.employeeId, ROLE_LABEL[i.role as keyof typeof ROLE_LABEL] ?? i.role, i.positionTitle, i.department?.name,
+            i.invitedByUser?.fullName, new Date(i.createdAt).toLocaleDateString(), i.acceptedAt ? new Date(i.acceptedAt).toLocaleDateString() : '']),
+        })} />
+      </div>
+
       {/* Filters */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-(--hover-overlay) border border-(--border-default) p-4 rounded-2xl">
         <div className="relative md:col-span-1">
@@ -341,6 +352,18 @@ const StudentApplicationsTab: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
             {data && subTab === 'approved' && <Badge variant="emerald" className="ml-1">{data.total}</Badge>}
           </div>
         </button>
+      </div>
+
+      <div className="flex justify-end">
+        <SavePdfButton compact csv build={() => ({
+          filename: `Applications_${subTab}`, title: `Student Applications — ${subTab === 'awaiting' ? 'Awaiting finance' : subTab === 'pending' ? 'Pending review' : 'Approved'}`,
+          subtitle: [programFilter, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+          headers: ['Student', 'Email', 'Phone', 'Program', 'Department', 'Registered', 'Payment Verified', 'Profile'],
+          rows: (data?.admissions ?? []).map(s => [s.user.fullName, s.user.email, s.user.phone, String(s.program ?? s.programType ?? ''),
+            s.selectedDepartment ? `${s.selectedDepartment.code} (${s.selectedDepartment.name})` : '', new Date(s.user.createdAt).toLocaleDateString(),
+            s.paymentVerifiedByFinance ? (s.paymentVerifiedAt ? new Date(s.paymentVerifiedAt).toLocaleDateString() : 'Yes') : 'No',
+            s.user.profileCompleted ? 'Complete' : 'Incomplete']),
+        })} />
       </div>
 
       {/* Filters */}

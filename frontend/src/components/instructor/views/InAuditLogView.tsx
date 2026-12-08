@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { FileText, Search, RefreshCw } from 'lucide-react';
@@ -76,9 +77,17 @@ export const InAuditLogView: React.FC = () => {
         subtitle={`${total} events recorded`}
         icon={<FileText className="w-5 h-5" />}
         actions={
-          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => loadLogs(1)}>
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'My_Audit_Log', title: 'My Activity Log',
+              subtitle: [search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+              headers: ['Date & Time', 'Action', 'Entity', 'Description'],
+              rows: logs.map(e => [new Date(e.createdAt).toLocaleString(), e.action.replace(/_/g, ' '), e.entityType, e.description]),
+            })} />
+            <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => loadLogs(1)}>
+              Refresh
+            </Button>
+          </div>
         }
       />
 

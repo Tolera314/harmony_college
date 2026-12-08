@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { GESTURE, DURATION, EASE } from '@/src/lib/motion';
 import { Users, Search, Mail, BookOpen, Clock, RefreshCw } from 'lucide-react';
@@ -27,6 +31,7 @@ export const DHFacultyView: React.FC = () => {
   const [selected, setSelected] = useState<FacultyDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const LIMIT = 12;
+  const [viewMode, setViewMode] = useViewMode('hod-faculty');
 
   const load = useCallback(async (p = 1, q = '') => {
     setLoading(true);
@@ -64,7 +69,12 @@ export const DHFacultyView: React.FC = () => {
         title="Faculty Management"
         subtitle={loading ? 'Loading…' : `${activeFaculty} active · ${total} total in department`}
         icon={<Users className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => load(page, search)}>Refresh</Button>}
+        actions={<div className="flex items-center gap-2"><SavePdfButton compact csv build={() => ({
+          filename: 'Department_Faculty', title: 'Department Faculty',
+          subtitle: [search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+          headers: ['Name', 'Title', 'Email', 'Specialization', 'Current Offerings', 'Status'],
+          rows: faculty.map(f => [f.fullName, f.title, f.email, f.specialization, f.currentOfferings, f.isActive ? 'Active' : 'Inactive']),
+        })} /><ViewToggle value={viewMode} onChange={setViewMode} /><Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => load(page, search)}>Refresh</Button></div>}
       />
 
       {/* Search */}
@@ -86,6 +96,40 @@ export const DHFacultyView: React.FC = () => {
         </div>
       ) : faculty.length === 0 ? (
         <EmptyState variant="faculty" description="No faculty members found matching your search." compact />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Faculty"
+          data={faculty}
+          keyExtractor={f => f.id}
+          onRowClick={f => openDetail(f.id)}
+          columns={[
+            { header: 'Faculty', cell: f => (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center font-serif font-bold text-(--brand-gold)">
+                    {f.fullName.charAt(0)}
+                  </div>
+                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-(--bg-base) ${f.isActive ? 'bg-(--status-success)' : 'bg-(--status-warning)'}`} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif font-bold text-(--text-primary) truncate">{f.fullName}</p>
+                  <p className="text-[11px] text-(--text-muted) truncate">{f.title}</p>
+                </div>
+              </div>
+            ) },
+            { header: 'Specialization', cell: f => <span className="text-xs text-(--text-secondary)">{f.specialization ?? '—'}</span> },
+            { header: 'Email', cell: f => <span className="text-xs text-(--text-muted)">{f.email ?? '—'}</span> },
+            { header: 'Current load', cell: f => (
+              <div className="flex items-center gap-2 min-w-[120px]">
+                <div className="h-1.5 flex-1 bg-(--hover-overlay) rounded-full overflow-hidden">
+                  <div className="h-full rounded-full" style={{ width: `${Math.min(100, (f.currentOfferings / 5) * 100)}%`, backgroundColor: workloadColor(f.currentOfferings) }} />
+                </div>
+                <span className="font-mono text-[11px]" style={{ color: workloadColor(f.currentOfferings) }}>{f.currentOfferings}</span>
+              </div>
+            ) },
+            { header: 'Status', cell: f => <Badge variant={f.isActive ? 'emerald' : 'amber'} className="text-[10px]">{f.isActive ? 'Active' : 'Inactive'}</Badge> },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {faculty.map(f => (

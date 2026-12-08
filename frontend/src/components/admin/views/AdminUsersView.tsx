@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Users, Search, Plus, Eye, Edit, Lock, Unlock, UserX, UserCheck, RotateCcw, ChevronLeft, ChevronRight, X, Trash2, Mail, Send, CheckCircle2, ShieldAlert, Clock, Building2, Copy, Link2 } from 'lucide-react';
@@ -430,6 +431,20 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
         subtitle={activeTab === 'users' ? `${total} total accounts` : `${invTotal} staff invitations`}
         icon={<Users className="w-5 h-5" />}
         actions={
+          <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => activeTab === 'users' ? ({
+            filename: 'Users',
+            title: 'Users & Roles',
+            subtitle: [roleFilter && `Role: ${ROLE_DISPLAY[roleFilter] ?? roleFilter}`, statusFilter && `Status: ${STATUS_DISPLAY[statusFilter] ?? statusFilter}`, search && `Search: "${search}"`, `${users.length} of ${total} accounts`].filter(Boolean).join(' · '),
+            headers: ['Name', 'Email / Phone', 'Role', 'Status', 'Last login', 'Active sessions'],
+            rows: users.map(u => [u.fullName, u.email ?? u.phone, ROLE_DISPLAY[u.role] ?? u.role, STATUS_DISPLAY[u.status] ?? u.status, u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—', u.activeSessions]),
+          }) : ({
+            filename: 'Staff_Invitations',
+            title: 'Staff Invitations',
+            subtitle: `${invitations.length} of ${invTotal} invitations`,
+            headers: ['Recipient', 'Email', 'Role', 'Department', 'Status', 'Invited by', 'Expires'],
+            rows: invitations.map(i => [i.fullName, i.email, ROLE_DISPLAY[i.role] ?? i.role, i.department?.name, i.status, i.invitedByUser?.fullName ?? 'Admin', new Date(i.expiresAt).toLocaleDateString()]),
+          })} />
           <Button
             variant="gold"
             size="sm"
@@ -438,6 +453,7 @@ export const AdminUsersView: React.FC<{ callerRole?: string; programType?: 'TVET
           >
             Invite Staff
           </Button>
+          </div>
         }
       />
 

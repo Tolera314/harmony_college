@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { ClipboardList, Search, X, Download, Filter, CheckCircle2, AlertTriangle, XCircle, Eye, ShieldAlert, Laptop } from 'lucide-react';
 import { FOPageHeader } from '../FOPageHeader';
@@ -216,10 +217,18 @@ export const FOAuditLogView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }
         subtitle="Complete chronological audit trail of finance officer activities and transactions"
         icon={<ClipboardList className="w-5 h-5" />}
         actions={
-          <Button variant="ghost" size="sm" icon={<Download className="w-4 h-4" />}
-            onClick={handleExportCSV}>
-            Export CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact build={() => ({
+              filename: 'FO_Audit_Log', title: 'Finance Audit Log',
+              subtitle: [search && `Search: ${search}`, moduleFilter !== 'All' && moduleFilter, statusFilter !== 'All' && statusFilter, `Page ${page} of ${totalPages}`].filter(Boolean).join(' · '),
+              headers: ['Date & Time', 'Officer', 'Student', 'Action', 'Module', 'Amount (ETB)', 'Status'],
+              rows: logs.map(l => [`${l.date} ${l.time}`, l.officerName, l.studentName ?? l.studentId ?? '', l.action, l.module, l.amount ?? '', l.status]),
+            })} />
+            <Button variant="ghost" size="sm" icon={<Download className="w-4 h-4" />}
+              onClick={handleExportCSV}>
+              Export CSV
+            </Button>
+          </div>
         }
       />
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { CalendarCheck, CheckCircle2, XCircle, Info } from 'lucide-react';
@@ -85,6 +86,24 @@ export const HRLeaveView: React.FC = () => {
             {v === 'requests' ? 'Leave Requests' : v === 'balances' ? 'Leave Balances' : 'Leave Policies'}
           </button>
         ))}
+        {viewMode !== 'policies' && (
+          <SavePdfButton compact csv className="ml-auto" build={() => viewMode === 'requests' ? ({
+            filename: 'Leave_Requests', title: 'Leave Requests',
+            subtitle: filter === 'All' ? 'All statuses' : ((LEAVE_STATUS_LABEL as Record<string, string>)[filter] ?? filter),
+            headers: ['Employee', 'Code', 'Department', 'Leave Type', 'Days', 'From', 'To', 'Manager', 'HR', 'Status'],
+            rows: requests.filter(r => filter === 'All' || r.status === filter).map(r => [r.employee?.fullName, r.employee?.employeeCode, r.employee?.department?.name,
+              r.leaveType, r.daysCount, new Date(r.startDate).toLocaleDateString(), new Date(r.endDate).toLocaleDateString(), r.managerApproval, r.hrApproval,
+              (LEAVE_STATUS_LABEL as Record<string, string>)[r.status] ?? r.status]),
+          }) : ({
+            filename: 'Leave_Balances', title: 'Leave Balances',
+            headers: ['Employee', 'Annual (left / entitled)', 'Sick (left / entitled)', 'Study (left / entitled)'],
+            rows: Array.from(new Set(balances.map(b => b.employeeId))).map(eid => {
+              const eb = balances.filter(b => b.employeeId === eid);
+              const cell = (t: string) => { const b = eb.find(x => x.leaveType === t); return b ? `${b.remaining} / ${b.entitled}` : ''; };
+              return [eb[0]?.employee?.fullName ?? eid, cell('ANNUAL'), cell('SICK'), cell('STUDY')];
+            }),
+          })} />
+        )}
       </div>
 
       {/* Requests */}

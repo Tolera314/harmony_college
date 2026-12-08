@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Plus, CalendarDays, Loader2, Search, Users, X, ChevronDown } from 'lucide-react';
@@ -166,7 +167,16 @@ export const DHClassesView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
           <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Classes & Sections</h1>
           <p className="font-sans text-sm text-(--text-secondary) mt-1">Manage course sections for your department</p>
         </div>
-        <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setPanel(true)}>New Class</Button>
+        <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Classes_and_Sections', title: 'Classes & Sections',
+            subtitle: [semFilter && (semesters.find(s => s.id === semFilter)?.name ?? ''), search && `Search: ${search}`].filter(Boolean).join(' · '),
+            headers: ['Code', 'Course', 'Section', 'Semester', 'Instructor', 'Enrolled', 'Capacity', 'Utilization', 'Status'],
+            rows: classes.map(c => [c.course.code, c.course.name, c.section, `${c.semester.name} ${c.semester.academicYear.name}`, c.instructor?.user.fullName ?? 'Unassigned',
+              c.enrolledCount, c.capacity, `${c.utilizationPct}%`, c.status]),
+          })} />
+          <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setPanel(true)}>New Class</Button>
+        </div>
       </div>
 
       {/* Filters */}

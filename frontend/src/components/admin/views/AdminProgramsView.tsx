@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { BookOpen, Search, Plus, Edit, Trash2 } from 'lucide-react';
@@ -109,7 +110,12 @@ export const AdminProgramsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
         title="Programs"
         subtitle={`${programs.filter(p => p.isActive).length} active · ${programs.filter(p => !p.isActive).length} inactive`}
         icon={<BookOpen className="w-5 h-5" />}
-        actions={<Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { adminDepartmentsApi.list().then(d => { setDepts(d); setCf(prev => ({ ...prev, departmentId: prev.departmentId || d[0]?.id || '' })); }).catch(() => {}); setCreateOpen(true); setCreateError(''); }}>Add Program</Button>}
+        actions={<div className="flex items-center gap-2"><SavePdfButton compact csv build={() => ({
+          filename: 'Programs', title: 'Academic Programs',
+          subtitle: [search && `Search: "${search}"`, `${filtered.length} programs`].filter(Boolean).join(' · '),
+          headers: ['Program', 'Code', 'Department', 'Duration', 'Credits', 'Students', 'Status'],
+          rows: filtered.map(p => [p.name, p.code, p.department?.name, `${p.durationYears} yr`, p.totalCredits, p._count.studentRecords, p.isActive ? 'Active' : 'Inactive']),
+        })} /><Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => { adminDepartmentsApi.list().then(d => { setDepts(d); setCf(prev => ({ ...prev, departmentId: prev.departmentId || d[0]?.id || '' })); }).catch(() => {}); setCreateOpen(true); setCreateError(''); }}>Add Program</Button></div>}
       />
 
       {/* Filters */}

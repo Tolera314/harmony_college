@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -453,6 +454,16 @@ export const HREmployeesView: React.FC = () => {
         icon={<Users className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact build={() => ({
+              filename: 'Employees', title: 'Employees',
+              subtitle: [search && `Search: ${search}`, deptFilter !== 'All' && deptFilter, statusFilter !== 'All' && statusFilter, typeFilter !== 'All' && typeFilter, roleFilter !== 'All' && roleFilter, `Page ${page}`].filter(Boolean).join(' · '),
+              headers: ['Code', 'Full Name', 'Department', 'Position', 'Type', 'Status', 'Contract', 'Phone', 'Hire Date'],
+              rows: empList.map(e => [e.employeeCode, e.fullName, e.department?.name, e.position,
+                (EMPLOYMENT_TYPE_LABEL as Record<string, string>)[e.employmentType] ?? e.employmentType,
+                (EMPLOYEE_STATUS_LABEL as Record<string, string>)[e.status] ?? e.status,
+                (CONTRACT_STATUS_LABEL as Record<string, string>)[e.contractStatus] ?? e.contractStatus,
+                e.phone, new Date(e.hireDate).toLocaleDateString()]),
+            })} />
             <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />}
               onClick={() => exportCsv(empList)}>
               Export

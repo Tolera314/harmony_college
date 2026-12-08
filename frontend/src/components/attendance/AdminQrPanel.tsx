@@ -3,6 +3,7 @@
 /** Admin: the campus QR code, location & rules, today's counts, audit log and code history. */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import {
   QrCode, RefreshCw, Power, MapPin, LocateFixed, ExternalLink, Save, CheckCircle2, XCircle, History, ScrollText, AlertTriangle,
 } from 'lucide-react';
@@ -259,6 +260,13 @@ export function AdminQrPanel() {
               <option value="accepted">Accepted</option>
               <option value="rejected">Refused</option>
             </select>
+            <SavePdfButton compact csv disabled={!log} build={() => ({
+              filename: `Checkin_Log_${logDate}`, title: 'Attendance Check-in Log',
+              subtitle: [logDate, logResult === 'accepted' ? 'Accepted only' : logResult === 'rejected' ? 'Refused only' : ''].filter(Boolean).join(' · '),
+              headers: ['Time', 'Student', 'Student No.', 'Result', 'Distance', 'GPS error', 'Message'],
+              rows: (log ?? []).map(r => [fmtTime(r.createdAt), r.name, r.studentNumber, r.result === 'accepted' ? 'Accepted' : (REASON_LABEL[r.reason ?? ''] ?? 'Refused'),
+                fmtM(r.distanceM), r.accuracyM === null ? '' : `±${Math.round(r.accuracyM)} m`, r.message]),
+            })} />
             <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={loadLog}>Refresh</Button>
           </div>
         }>

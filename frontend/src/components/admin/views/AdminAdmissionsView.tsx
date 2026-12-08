@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { ClipboardList, CheckCircle2, XCircle, Eye, Search, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -122,6 +123,12 @@ export const AdminAdmissionsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
         title="Admissions"
         subtitle={`${total} total applications`}
         icon={<ClipboardList className="w-5 h-5" />}
+        actions={<SavePdfButton compact csv build={() => ({
+          filename: 'Admissions', title: 'Admissions',
+          subtitle: [search && `Search: "${search}"`, `${admissions.length} of ${total} applications`].filter(Boolean).join(' · '),
+          headers: ['Applicant', 'Email / Phone', 'Program', 'Year', 'Onboarding', 'Status', 'Applied'],
+          rows: admissions.map(a => [a.user.fullName, a.user.email ?? a.user.phone, a.program, a.academicYear, a.onboardingStatus, STATUS_LABEL[a.status] ?? a.status, new Date(a.createdAt).toLocaleDateString()]),
+        })} />}
       />
 
       {/* Status filter tabs */}
