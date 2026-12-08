@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, X, ShieldAlert, Plus, Trash2, BookOpen, RefreshCw
@@ -129,9 +130,18 @@ export const EnrollmentManagement: React.FC<{ programType?: 'TVET' | 'SHORT_PROG
           <h2 className="text-2xl font-serif font-bold text-(--text-primary)">Enrollments & Overrides</h2>
           <p className="text-xs text-(--text-muted)">Manage course registrations and execute force-add/drop overrides.</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => load(page, search)} className="flex items-center gap-1.5 text-xs self-start">
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
-        </Button>
+        <div className="flex items-center gap-2 self-start">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Enrollments', title: 'Course Enrollments',
+            subtitle: [search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Student', 'Student ID', 'Email', 'Program', 'Course', 'Semester', 'Status'],
+            rows: (data?.enrollments ?? []).map(e => [e.studentRecord.user.fullName, e.studentRecord.studentId, e.studentRecord.user.email, e.studentRecord.program?.name,
+              e.courseOffering.course.code, e.courseOffering.semester.name, e.status.replace(/_/g, ' ')]),
+          })} />
+          <Button variant="secondary" size="sm" onClick={() => load(page, search)} className="flex items-center gap-1.5 text-xs">
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Search */}

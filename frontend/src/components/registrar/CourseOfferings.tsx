@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -161,6 +162,13 @@ export const CourseOfferings: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' 
           <p className="text-xs text-(--text-muted)">Schedule courses, assign instructors, and manage room allocations.</p>
         </div>
         <div className="flex items-center gap-3">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Course_Offerings', title: 'Course Offerings',
+            subtitle: [semesterFilter && ((meta?.semesters ?? []).find(s => s.id === semesterFilter)?.name ?? ''), search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Code', 'Course', 'Instructor', 'Room', 'Schedule', 'Enrolled', 'Capacity', 'Status'],
+            rows: allOfferings.map(o => [o.course.code, o.course.name, o.instructor?.user?.fullName ?? 'Unassigned', o.room ? `${o.room.building} ${o.room.name}` : '',
+              (o.timetables ?? []).map(t => `${DAY_NAMES[t.dayOfWeek]} ${t.startTime}`).join(', '), o._count?.enrollments ?? 0, o.capacity, STATUS_LABEL[o.status] ?? o.status]),
+          })} />
           <Button variant="secondary" size="sm" onClick={() => load(page, search, semesterFilter)}>
             <RefreshCw className="w-3.5 h-3.5" />
           </Button>

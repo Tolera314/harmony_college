@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { Banknote, Eye, EyeOff, CheckCircle2, AlertTriangle, Download, Lock } from 'lucide-react';
@@ -98,7 +99,12 @@ export const HRPayrollView: React.FC = () => {
         icon={<Banknote className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />}>Export Payslips</Button>
+            <SavePdfButton csv label="Export Payslips" build={() => ({
+              filename: `Payroll_${selected.month}_${selected.year}`, title: `Payroll — ${selected.month} ${selected.year}`,
+              subtitle: `${selected.employeeCount} employees · ${String(selected.stage).replace(/_/g, ' ')}`,
+              headers: ['Employee', 'Basic', 'Allowances', 'Bonus', 'Tax', 'Pension', 'Net Salary'],
+              rows: (selected.payslips ?? []).map(p => [p.employee?.fullName, p.basicSalary, p.allowances, p.bonuses, p.tax, p.pension, p.netSalary]),
+            })} />
             {selected.stage === 'PENDING_HR_APPROVAL' && (
               <Button variant="primary" size="sm" icon={<CheckCircle2 className="w-4 h-4" />} onClick={() => setApproveModal(true)}>Approve Payroll</Button>
             )}

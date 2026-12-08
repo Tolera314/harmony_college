@@ -11,6 +11,7 @@ import { tryRefreshSession } from '@/src/lib/sessionRefresh';
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, CreditCard, CheckCircle2, Clock, ChevronLeft, ChevronRight,
@@ -668,6 +669,15 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
         </div>
 
         {/* Search Input */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <SavePdfButton compact csv build={() => ({
+          filename: `Registration_Payments_${tab}`, title: tab === 'pending' ? 'Registration Fees — Awaiting Verification' : 'Registration Fees — Verified',
+          subtitle: [search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+          headers: ['Applicant', 'Email / Phone', 'Department', 'Paid At', 'Verified', 'Verified At'],
+          rows: records.map(r => [r.user.fullName, r.user.email ?? r.user.phone, r.selectedDepartment ? `${r.selectedDepartment.code} (${r.selectedDepartment.name})` : '',
+            r.registrationFeePaidAt ? new Date(r.registrationFeePaidAt).toLocaleDateString() : '', r.paymentVerifiedByFinance ? 'Yes' : 'No',
+            r.paymentVerifiedAt ? new Date(r.paymentVerifiedAt).toLocaleDateString() : '']),
+        })} />
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-faint)" />
           <input
@@ -677,6 +687,7 @@ export function FORegistrationPaymentsView({ programType }: { programType?: 'TVE
             placeholder="Search by student name, email, or phone..."
             className="w-full pl-10 pr-4 py-2 rounded-xl border text-xs font-sans focus:outline-none focus:ring-1 focus:ring-(--brand-gold) bg-(--bg-base) border-(--border-default) text-(--text-primary)"
           />
+        </div>
         </div>
       </div>
 

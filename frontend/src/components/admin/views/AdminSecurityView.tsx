@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -194,6 +195,25 @@ export const AdminSecurityView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
     }
   };
 
+  const securityPdf = () => {
+    const kpis = stats ? `${stats.lockedAccounts} locked accounts · ${stats.failedLogins24h} failed logins (24h) · ${stats.mfaEnabledCount} MFA users` : undefined;
+    if (activeTab === 'sessions') return {
+      filename: 'Active_Sessions', title: 'Active Sessions', subtitle: kpis,
+      headers: ['User', 'Email', 'Role', 'Device / browser', 'IP address', 'Last active'],
+      rows: sessions.map(s => [s.userFullName, s.userEmail, s.userRole, s.deviceInfo, s.ipAddress, formatDate(s.lastUsedAt)]),
+    };
+    if (activeTab === 'locked') return {
+      filename: 'Locked_Accounts', title: 'Locked Accounts', subtitle: kpis,
+      headers: ['Account', 'Email / Phone', 'Role', 'Failed attempts', 'Locked until'],
+      rows: lockedUsers.map(u => [u.fullName, u.email || u.phone, u.role, u.failedLoginCount, u.lockedUntil ? formatDate(u.lockedUntil) : 'Indefinite']),
+    };
+    return {
+      filename: 'Security_Log', title: 'Security Event Log', subtitle: kpis,
+      headers: ['Timestamp', 'Action', 'Actor', 'Email', 'IP address'],
+      rows: logs.map(l => [formatDate(l.createdAt), l.action, l.actorName, l.actorEmail, l.ipAddress]),
+    };
+  };
+
   // ── CSV Export Handler
   const handleExportCSV = () => {
     if (activeTab === 'sessions') {
@@ -237,6 +257,7 @@ export const AdminSecurityView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
             <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => setPrintOpen(true)}>
               Print Compliance Report
             </Button>
+            <SavePdfButton compact build={securityPdf} />
             <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportCSV}>
               Export Threat CSV
             </Button>
@@ -558,7 +579,7 @@ export const AdminSecurityView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setPrintOpen(false)}>Close</Button>
-            <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Security Report</Button>
+            <SavePdfButton label="Print / Save report" build={securityPdf} />
           </div>
         </div>
       </Modal>

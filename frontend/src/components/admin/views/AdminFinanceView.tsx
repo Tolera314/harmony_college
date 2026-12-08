@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { PdfActions } from '../../ui/PdfActions';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -333,6 +335,17 @@ export const AdminFinanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
         icon={<DollarSign className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            {tab !== 'overview' && <SavePdfButton compact csv build={() => tab === 'ledger' ? ({
+              filename: 'Finance_Ledger', title: 'Financial Ledger',
+              subtitle: [typeFilter && `Type: ${typeFilter}`, statusFilter && `Status: ${statusFilter}`, search && `Search: "${search}"`, `${transactions.length} transactions shown`].filter(Boolean).join(' · '),
+              headers: ['Student / Party', 'Student ID', 'Description', 'Category', 'Type', 'Amount (ETB)', 'Receipt / Ref', 'Status', 'Date'],
+              rows: transactions.map(t => [t.student?.fullName ?? t.party?.name ?? 'Unknown', t.student?.studentId ?? t.party?.detail, t.description, t.category, t.type, t.amount.toFixed(2), t.receiptId ?? t.referenceId, t.status, formatDate(t.transactionDate)]),
+            }) : ({
+              filename: 'Student_Accounts', title: 'Student Financial Accounts',
+              subtitle: [search && `Search: "${search}"`, `${accounts.length} accounts shown`].filter(Boolean).join(' · '),
+              headers: ['Student', 'Student ID', 'Department', 'Program', 'Balance (ETB)', 'Clearance'],
+              rows: accounts.map(a => [a.student.fullName, a.student.studentId, a.student.department?.name, a.student.program?.name, a.balance.toFixed(2), a.isCleared ? `Cleared${a.clearedForTerm ? ` (${a.clearedForTerm})` : ''}` : 'Uncleared']),
+            })} />}
             <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => setPostOpen(true)}>
               Post Transaction
             </Button>
@@ -846,7 +859,11 @@ export const AdminFinanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setReceiptTx(null)}>Close</Button>
-              <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Receipt</Button>
+              <PdfActions
+                title={`Receipt ${receiptTx.receiptId ?? ''}`}
+                fileName={`Receipt_${(receiptTx.receiptId ?? receiptTx.id).replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`}
+                build={async () => { const m = await import('@/src/utils/pdf/receiptPdf'); return m.buildReceiptPdf(m.receiptFromTransaction(receiptTx)); }}
+              />
             </div>
           </div>
         )}

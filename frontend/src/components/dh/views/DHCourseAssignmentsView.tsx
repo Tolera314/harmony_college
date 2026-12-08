@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -367,6 +368,14 @@ export const DHCourseAssignmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_P
               are listed first; qualified instructors from other departments are available below.
             </p>
           </div>
+          <div className="flex items-center gap-2 shrink-0">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Course_Assignments', title: 'Course Assignments',
+            subtitle: semFilter ? (semesters.find(s => s.id === semFilter)?.name ?? '') : 'All semesters',
+            headers: ['Code', 'Course', 'Section', 'Semester', 'Students', 'Instructor', 'Status'],
+            rows: assignments.map(a => [a.course.code, a.course.name, a.section, a.semester.name, a.enrolledCount, a.instructor?.user.fullName ?? '',
+              a.instructor ? (a.instructor.isOwnDept ? 'Assigned' : 'Assigned (other dept.)') : 'Unassigned']),
+          })} />
           <select
             className="px-3.5 py-2.5 rounded-xl border border-(--border-default) bg-(--bg-modal) text-(--text-primary) text-sm font-sans focus:outline-none focus:border-(--brand-gold) shrink-0"
             value={semFilter}
@@ -379,6 +388,7 @@ export const DHCourseAssignmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_P
               </option>
             ))}
           </select>
+          </div>
         </div>
 
         {/* Stats */}

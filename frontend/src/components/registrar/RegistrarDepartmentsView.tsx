@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { GESTURE, DURATION, EASE } from '@/src/lib/motion';
 import {
   Building2, Plus, Users, BookOpen, GraduationCap, UserCog,
   Pencil, UserCheck, UserX, Power, X, Loader2, Search, ChevronDown, ChevronUp,
-  LayoutGrid, List,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ErrorState } from '../ui/States';
+import { ViewToggle } from '../ui/ViewToggle';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import {
   departmentMgmtApi,
   type DepartmentCard,
@@ -503,7 +505,7 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
   const [panel,       setPanel]       = useState<Panel | null>(null);
   const [saving,      setSaving]      = useState(false);
   const [search,      setSearch]      = useState('');
-  const [viewMode,    setViewMode]    = useState<'cards' | 'rows'>('cards');
+  const [viewMode,    setViewMode]    = useViewMode('registrar-departments');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -588,33 +590,14 @@ export const RegistrarDepartmentsView: React.FC<{ programType?: 'TVET' | 'SHORT_
           </p>
         </div>
         <div className="flex items-center gap-3">
-          {/* View Mode Toggle */}
-          <div className="flex items-center gap-1 p-1 bg-(--hover-overlay) rounded-xl border border-(--border-default)">
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                viewMode === 'cards'
-                  ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-sm'
-                  : 'text-(--text-muted) hover:text-(--text-primary)'
-              }`}
-              title="Card View"
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span className="text-xs font-sans hidden sm:inline">Cards</span>
-            </button>
-            <button
-              onClick={() => setViewMode('rows')}
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                viewMode === 'rows'
-                  ? 'bg-(--brand-gold) text-(--text-inverse) font-semibold shadow-sm'
-                  : 'text-(--text-muted) hover:text-(--text-primary)'
-              }`}
-              title="Row View"
-            >
-              <List className="w-4 h-4" />
-              <span className="text-xs font-sans hidden sm:inline">Rows</span>
-            </button>
-          </div>
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Departments', title: 'Department Management',
+            subtitle: search ? `Search: ${search}` : undefined,
+            headers: ['Code', 'Department', 'HOD', 'HOD Employee ID', 'Programs', 'Courses', 'Instructors', 'Students', 'Status'],
+            rows: filtered.map(d => [d.code, d.name, d.assignedHod?.name ?? 'Not assigned', d.assignedHod?.employeeId, d._count.programs, d._count.courses,
+              d._count.instructors, d._count.studentRecords, d.isActive ? 'Active' : 'Inactive']),
+          })} />
+          <ViewToggle value={viewMode} onChange={setViewMode} />
           <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setPanel('create')}>New Department</Button>
         </div>
       </div>

@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertTriangle, Search, X, Mail, Phone, CreditCard,
@@ -333,11 +334,19 @@ export function FOOutstandingView({ programType }: { programType?: 'TVET' | 'SHO
         subtitle={`${outstanding.length} students with unpaid balances · ETB ${fmtETB(totalOwed)} total outstanding`}
         icon={<AlertTriangle className="w-5 h-5" />}
         actions={
+          <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Outstanding_Accounts', title: 'Outstanding Accounts',
+            subtitle: [search && `Search: ${search}`, riskFilter !== 'All' && `Risk: ${riskFilter}`, `Page ${page} of ${totalPages}`].filter(Boolean).join(' · '),
+            headers: ['Student ID', 'Full Name', 'Program', 'Balance (ETB)', 'Days Overdue', 'Risk', 'Phone', 'Email'],
+            rows: students.map(s => [s.studentId, s.name, s.programName, s.outstanding, s.daysOverdue, s.riskLevel, s.phone ?? '', s.email ?? '']),
+          })} />
           <Button variant="danger" size="sm" icon={<Mail className="w-4 h-4" />}
             disabled={sendingBulk || outstanding.length === 0}
             onClick={handleSendAllReminders}>
             {sendingBulk ? 'Sending Reminders…' : 'Send All Reminders'}
           </Button>
+          </div>
         }
       />
 

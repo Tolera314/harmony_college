@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -692,7 +693,15 @@ export const InAttendanceView: React.FC<InAttendanceViewProps> = ({ programType 
           {/* ── History Tab ─────────────────────────────────────────────── */}
           {view === 'history' && (
             <Card hoverable={false} className="space-y-4">
-              <h3 className="font-serif text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Session History</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Session History</h3>
+                <SavePdfButton compact csv disabled={history.length === 0} build={() => ({
+                  filename: 'Attendance_Session_History', title: 'Attendance Session History',
+                  subtitle: classSessions[selectedIdx] ? `${classSessions[selectedIdx].courseOffering.course.code} ${classSessions[selectedIdx].courseOffering.course.name}` : undefined,
+                  headers: ['Date', 'Time', 'Status', 'Records'],
+                  rows: history.map(s => [new Date(s.date).toLocaleDateString(), `${s.startTime}-${s.endTime}`, s.attendanceSession?.lifecycle ?? 'No session', s.attendanceSession?._count?.records ?? 0]),
+                })} />
+              </div>
               {historyLoading ? (
                 <SkeletonPage />
               ) : history.length === 0 ? (

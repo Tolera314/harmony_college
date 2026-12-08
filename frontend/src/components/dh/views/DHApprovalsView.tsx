@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { CheckSquare, CheckCircle2, XCircle, Eye, Clock, Loader2, RefreshCw, Search } from 'lucide-react';
@@ -30,6 +34,7 @@ export const DHApprovalsView: React.FC = () => {
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState<string | null>(null);
   const [search,    setSearch]    = useState('');
+  const [viewMode, setViewMode] = useViewMode('hod-approvals');
   const [filter,    setFilter]    = useState<'ALL' | 'DRAFT' | 'INSTRUCTOR_ASSIGNED' | 'CANCELLED'>('ALL');
   const [selected,  setSelected]  = useState<CourseOfferingSummary | null>(null);
   const [confirmModal, setConfirmModal] = useState<{ offering: CourseOfferingSummary; action: 'Approve' | 'Reject' } | null>(null);
@@ -119,9 +124,19 @@ export const DHApprovalsView: React.FC = () => {
         subtitle={`${pendingCount} pending · ${approvedCount} approved · ${rejectedCount} rejected`}
         icon={<CheckSquare className="w-5 h-5" />}
         actions={
-          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Course_Offering_Approvals', title: 'Course Offering Approvals',
+              subtitle: [filter !== 'ALL' && (statusConfig[filter]?.label ?? filter), search && `Search: ${search}`].filter(Boolean).join(' · '),
+              headers: ['Code', 'Course', 'Instructor', 'Semester', 'Credits', 'Room', 'Seats', 'Times', 'Status'],
+              rows: filtered.map(o => [o.course.code, o.course.name, o.instructor ? `${o.instructor.title} ${o.instructor.user.fullName}` : 'Unassigned',
+                `${o.semester.name} ${o.semester.academicYear.name}`, o.course.creditHours, o.room ? `${o.room.building} ${o.room.name}` : '', o.capacity,
+                o.timetables.map(t => `${DAY_NAMES[t.dayOfWeek]} ${t.startTime}-${t.endTime}`).join(', '), statusConfig[o.status]?.label ?? o.status]),
+            })} />
+            <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>
+              Refresh
+            </Button>
+          </div>
         }
       />
 
@@ -141,13 +156,16 @@ export const DHApprovalsView: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="w-full sm:w-64">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <ViewToggle value={viewMode} onChange={setViewMode} />
+          <div className="flex-1 sm:w-64">
           <Input
             icon={<Search className="w-4 h-4" />}
             placeholder="Search approvals..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
+          </div>
         </div>
       </div>
 
@@ -156,6 +174,46 @@ export const DHApprovalsView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {[1, 2, 3, 4].map(i => <SkeletonCard key={i} />)}
         </div>
+      ) : viewMode === 'rows' ? (
+        filtered.length === 0 ? (
+          <EmptyState variant="default" description="No course offerings in this category." compact />
+        ) : (
+        <Table
+          ariaLabel="Course offering approvals"
+          data={filtered}
+          keyExtractor={o => o.id}
+          onRowClick={o => setSelected(o)}
+          columns={[
+            { header: 'Course', cell: o => (
+              <div className="flex items-center gap-2 min-w-0 max-w-[280px]">
+                {o.status === 'DRAFT' && <span className="w-2 h-2 rounded-full bg-[#E9C349] animate-pulse shrink-0" title="Waiting for approval" />}
+                <p className="font-serif font-bold text-(--text-primary) truncate">{o.course.code} — {o.course.name}</p>
+              </div>
+            ) },
+            { header: 'Instructor', cell: o => <span className="text-xs text-(--text-secondary)">{o.instructor ? `${o.instructor.title} ${o.instructor.user.fullName}` : 'Unassigned'}</span> },
+            { header: 'Semester', cell: o => <span className="text-xs whitespace-nowrap">{o.semester.name} {o.semester.academicYear.name}</span> },
+            { header: 'Credits', align: 'center', cell: o => <span className="font-mono">{o.course.creditHours}</span> },
+            { header: 'Room', cell: o => <span className="text-xs">{o.room ? `${o.room.building} ${o.room.name}` : '—'}</span> },
+            { header: 'Seats', align: 'center', cell: o => <span className="font-mono">{o.capacity}</span> },
+            { header: 'Times', cell: o => <span className="font-mono text-[10px] text-(--text-muted)">{o.timetables.map(t => `${DAY_NAMES[t.dayOfWeek]} ${t.startTime}–${t.endTime}`).join(', ') || '—'}</span> },
+            { header: 'Status', cell: o => {
+              const sc = statusConfig[o.status] ?? { variant: 'glass' as const, label: o.status };
+              return <Badge variant={sc.variant} className="text-[10px]">{sc.label}</Badge>;
+            } },
+            { header: 'Actions', align: 'right', cell: o => (
+              <div className="flex gap-1 justify-end">
+                <Button variant="ghost" size="sm" onClick={() => setSelected(o)} icon={<Eye className="w-4 h-4" />}>Details</Button>
+                {o.status === 'DRAFT' && (
+                  <>
+                    <Button variant="danger" size="sm" onClick={() => setConfirmModal({ offering: o, action: 'Reject' })}>Reject</Button>
+                    <Button variant="primary" size="sm" onClick={() => setConfirmModal({ offering: o, action: 'Approve' })} icon={<CheckCircle2 className="w-4 h-4" />}>Approve</Button>
+                  </>
+                )}
+              </div>
+            ) },
+          ]}
+        />
+        )
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <AnimatePresence>

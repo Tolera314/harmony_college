@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { GraduationCap, Search, X, ChevronDown, Eye, AlertTriangle } from 'lucide-react';
@@ -128,6 +129,13 @@ export const InStudentsView: React.FC<InStudentsViewProps> = ({ programType }) =
       className="space-y-6 pb-16"
     >
       <DHPageHeader
+        actions={<SavePdfButton compact csv disabled={students.length === 0} build={() => ({
+          filename: `Class_Roster_${selectedClass?.course.code ?? 'students'}`,
+          title: selectedClass ? `Class Roster — ${selectedClass.course.code} ${selectedClass.course.name}` : 'Students',
+          subtitle: [statusFilter && `Status: ${statusFilter}`, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+          headers: ['Student', 'Student ID', 'Program', 'Year', 'GPA', 'Attendance', 'Status', 'Standing'],
+          rows: students.map(s => [s.fullName, s.studentId, s.program?.code, s.yearLevel, s.gpa.toFixed(2), s.attendanceRate != null ? `${s.attendanceRate}%` : '', s.enrollmentStatus, standing(s).label]),
+        })} />}
         title="Students"
         subtitle={selectedClass
           ? `${selectedClass.course.code} — ${selectedClass.course.name} · ${total} enrolled`

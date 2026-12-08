@@ -10,6 +10,10 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -368,6 +372,7 @@ export const HROffboardingView: React.FC = () => {
 
   // ── List state ────────────────────────────────────────────────────────────
   const [records,   setRecords]   = useState<HROffboardingRecordApi[]>([]);
+  const [viewMode, setViewMode] = useViewMode('hr-offboarding');
   const [total,     setTotal]     = useState(0);
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState<string | null>(null);
@@ -464,6 +469,13 @@ export const HROffboardingView: React.FC = () => {
         icon={<LogOut className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'HR_Offboarding', title: 'Employee Offboarding',
+              headers: ['Employee', 'Code', 'Position', 'Department', 'Exit Reason', 'Last Working Day', 'Assets Returned', 'Status'],
+              rows: records.map(r => [r.employee?.fullName, r.employee?.employeeCode, r.employee?.position, r.employee?.department?.name,
+                EXIT_REASON_LABEL[r.exitReason] ?? r.exitReason, new Date(r.lastWorkingDay).toLocaleDateString(),
+                `${r.assetChecklist.filter(a => a.returned).length}/${r.assetChecklist.length}`, r.status]),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} />
             <Button variant="secondary" size="sm" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => load()}>Refresh</Button>
             <Button variant="danger" size="sm" icon={<LogOut className="w-4 h-4" />}
               onClick={() => setScreen('initiate')}>
@@ -501,6 +513,41 @@ export const HROffboardingView: React.FC = () => {
       ) : records.length === 0 ? (
         <EmptyState variant="employees" description="No offboarding records match your filters."
           action={{ label: 'Initiate Offboarding', onClick: () => setScreen('initiate') }} />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Offboarding records"
+          data={records}
+          keyExtractor={r => r.id}
+          onRowClick={r => setSelected(r)}
+          columns={[
+            { header: 'Employee', cell: r => <div className="flex items-center gap-3 min-w-0">
+                <img src={r.employee?.avatarUrl ?? '/tigist.png'} alt="" className="w-9 h-9 rounded-xl object-cover border border-(--border-default) shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-(--text-primary) truncate">{r.employee?.fullName}</p>
+                  <p className="text-[11px] text-(--text-muted) truncate">{r.employee?.position}</p>
+                </div>
+              </div> },
+            { header: 'Exit reason', cell: r => <span className="text-xs">{EXIT_REASON_LABEL[r.exitReason] ?? r.exitReason}</span> },
+            { header: 'Last day', cell: r => <span className="font-mono text-[11px] text-(--text-faint)">{new Date(r.lastWorkingDay).toLocaleDateString()}</span> },
+            { header: 'Assets returned', cell: r => {
+              const back = r.assetChecklist.filter(a => a.returned).length, all = r.assetChecklist.length;
+              const pct = all > 0 ? Math.round((back / all) * 100) : 0;
+              const ok = r.status === 'COMPLETED';
+              return (
+                <div className="flex items-center gap-2 min-w-[140px]">
+                  <div className="h-1.5 flex-1 bg-(--hover-overlay) rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${ok ? 'bg-(--status-success)' : 'bg-[#E9C349]'}`} style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="font-mono text-[10px] text-(--text-faint) whitespace-nowrap">{back}/{all}</span>
+                </div>
+              );
+            } },
+            { header: 'Status', cell: r => <Badge variant={STATUS_VARIANT[r.status] ?? 'glass'}>{STATUS_LABEL[r.status] ?? r.status}</Badge> },
+            { header: 'Actions', align: 'right', cell: r => (
+              <Button variant="secondary" size="sm" icon={<ChevronRight className="w-3.5 h-3.5" />} onClick={() => setSelected(r)}>Manage</Button>
+            ) },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {records.map(rec => {

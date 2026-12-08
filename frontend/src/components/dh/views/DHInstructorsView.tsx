@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE, SPRING } from '@/src/lib/motion';
 import { UserCog, Loader2, Search, Mail, Phone, BookOpen, BarChart2, X, Calendar, Award, MapPin, Briefcase, Clock, Users, GraduationCap } from 'lucide-react';
@@ -21,6 +25,7 @@ export const DHInstructorsView: React.FC<WithProgramType & {
   const [search,      setSearch]      = useState('');
   const [filter,      setFilter]      = useState<'all' | 'active' | 'inactive'>('all');
   const [selectedInstructor, setSelectedInstructor] = useState<DHInstructor | null>(null);
+  const [viewMode, setViewMode] = useViewMode('hod-instructors');
 
   // Multi-role: HOD teaching status
   const [teachingStatus, setTeachingStatus] = useState<TeachingStatus | null>(null);
@@ -81,9 +86,17 @@ export const DHInstructorsView: React.FC<WithProgramType & {
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
 
       {/* Header */}
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Instructors</h1>
-        <p className="font-sans text-sm text-(--text-secondary) mt-1">Department instructors with workload overview</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Instructors</h1>
+          <p className="font-sans text-sm text-(--text-secondary) mt-1">Department instructors with workload overview</p>
+        </div>
+        <SavePdfButton compact csv build={() => ({
+          filename: 'Department_Instructors', title: 'Department Instructors',
+          subtitle: search ? `Search: ${search}` : undefined,
+          headers: ['Name', 'Title', 'Employee ID', 'Specialization', 'Email', 'Phone', 'Offerings', 'Credit Hours', 'ECTS', 'Status'],
+          rows: filtered.map(i => [i.user.fullName, i.title, i.employeeId, i.specialization, i.user.email, i.user.phone, i.assignedOfferings, i.totalCreditHours, i.totalEcts, i.isActive ? 'Active' : 'Inactive']),
+        })} />
       </div>
 
       {/* HOD Teaching Action Card */}
@@ -156,6 +169,7 @@ export const DHInstructorsView: React.FC<WithProgramType & {
               {f.charAt(0).toUpperCase() + f.slice(1)}
             </Button>
           ))}
+          <ViewToggle value={viewMode} onChange={setViewMode} />
         </div>
       </div>
 
@@ -167,6 +181,37 @@ export const DHInstructorsView: React.FC<WithProgramType & {
           <UserCog className="w-10 h-10 text-(--text-faint) mx-auto mb-3" />
           <p className="font-sans text-sm text-(--text-secondary)">{search ? 'No instructors match your search.' : 'No instructors in this department.'}</p>
         </Card>
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Instructors"
+          data={filtered}
+          keyExtractor={i => i.id}
+          onRowClick={i => setSelectedInstructor(i)}
+          columns={[
+            { header: 'Instructor', cell: i => (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold) font-serif font-bold shrink-0">
+                  {i.user.fullName.charAt(0)}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif font-bold text-(--text-primary) truncate">{i.user.fullName}</p>
+                  <p className="font-mono text-[11px] text-(--brand-gold)">{i.title} · {i.employeeId}</p>
+                </div>
+              </div>
+            ) },
+            { header: 'Specialization', cell: i => <span className="text-xs text-(--text-secondary)">{i.specialization ?? '—'}</span> },
+            { header: 'Contact', cell: i => (
+              <div className="text-xs text-(--text-muted)">
+                <p className="truncate max-w-[200px]">{i.user.email ?? '—'}</p>
+                {i.user.phone && <p>{i.user.phone}</p>}
+              </div>
+            ) },
+            { header: 'Offerings', align: 'center', cell: i => <span className="font-mono font-bold">{i.assignedOfferings}</span> },
+            { header: 'Cr. Hours', align: 'center', cell: i => <span className="font-mono font-bold">{i.totalCreditHours}</span> },
+            { header: 'ECTS', align: 'center', cell: i => <span className="font-mono font-bold">{i.totalEcts}</span> },
+            { header: 'Status', cell: i => <Badge variant={i.isActive ? 'emerald' : 'glass'} className="text-[10px]">{i.isActive ? 'Active' : 'Inactive'}</Badge> },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(inst => (

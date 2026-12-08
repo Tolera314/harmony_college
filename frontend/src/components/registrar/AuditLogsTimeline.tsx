@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { Search, Shield, RefreshCw, Filter } from 'lucide-react';
 import { Badge } from '../ui/Badge';
@@ -78,9 +79,17 @@ export const AuditLogsTimeline: React.FC = () => {
           <h2 className="text-2xl font-serif font-bold text-(--text-primary)">Audit Logs</h2>
           <p className="text-xs text-(--text-muted)">Write-once ledger of all registrar operations — real database records.</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => load(page, search, actionFilter, fromDate, toDate)}>
-          <RefreshCw className="w-3.5 h-3.5" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Registrar_Audit_Log', title: 'Registrar Audit Log',
+            subtitle: [actionFilter && `Action: ${actionFilter}`, fromDate && `From ${fromDate}`, toDate && `To ${toDate}`, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Date & Time', 'User', 'Role', 'Action', 'Entity', 'Description'],
+            rows: (data?.logs ?? []).map((l: any) => [new Date(l.createdAt).toLocaleString(), l.user?.fullName, l.user?.role, l.action, l.entityType, l.description]),
+          })} />
+          <Button variant="secondary" size="sm" onClick={() => load(page, search, actionFilter, fromDate, toDate)}>
+            <RefreshCw className="w-3.5 h-3.5" />
+          </Button>
+        </div>
       </div>
 
       {/* Compliance banner */}

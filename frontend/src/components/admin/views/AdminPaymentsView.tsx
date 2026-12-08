@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { PdfActions } from '../../ui/PdfActions';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -211,6 +213,13 @@ export const AdminPaymentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
         icon={<CreditCard className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Payments_Ledger',
+              title: 'Payment & Revenue Ledger',
+              subtitle: [typeFilter && `Type: ${typeFilter}`, statusFilter && `Status: ${statusFilter}`, search && `Search: "${search}"`, `${transactions.length} transactions shown`].filter(Boolean).join(' · '),
+              headers: ['Student / Party', 'Student ID', 'Description', 'Category', 'Type', 'Amount (ETB)', 'Receipt / Ref', 'Status', 'Date'],
+              rows: transactions.map(t => [t.student?.fullName ?? t.party?.name ?? 'Unknown', t.student?.studentId ?? t.party?.detail, t.description, t.category, t.type, t.amount.toFixed(2), t.receiptId ?? t.referenceId, t.status, formatDate(t.transactionDate)]),
+            })} />
             <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => setRecordOpen(true)}>
               Record Student Payment
             </Button>
@@ -506,7 +515,11 @@ export const AdminPaymentsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM
 
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setReceiptTx(null)}>Close</Button>
-              <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Receipt</Button>
+              <PdfActions
+                title={`Receipt ${receiptTx.receiptId ?? ''}`}
+                fileName={`Receipt_${(receiptTx.receiptId ?? receiptTx.id).replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`}
+                build={async () => { const m = await import('@/src/utils/pdf/receiptPdf'); return m.buildReceiptPdf(m.receiptFromTransaction(receiptTx)); }}
+              />
             </div>
           </div>
         )}

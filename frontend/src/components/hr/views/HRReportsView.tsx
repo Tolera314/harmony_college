@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { BarChart3, Users, CalendarCheck, TrendingUp, Banknote, Download } from 'lucide-react';
@@ -98,7 +99,22 @@ export const HRReportsView: React.FC = () => {
         title="HR Reports"
         subtitle="Live analytics from real HR database data"
         icon={<BarChart3 className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />}>Export PDF</Button>}
+        actions={<SavePdfButton csv label="Export PDF" build={() => ({
+          filename: 'HR_Report', title: 'HR Report', subtitle: 'Live HR figures',
+          headers: ['Section', 'Item', 'Value'],
+          rows: [
+            ['Summary', 'Total employees', kpis.totalEmployees],
+            ['Summary', 'Active employees', kpis.activeEmployees],
+            ['Summary', 'Pending leave requests', kpis.pendingLeaveRequests],
+            ['Summary', 'Reviews due', kpis.reviewsDue],
+            ...departmentBreakdown.map(d => ['Departments', d.name, `${d.employeeCount} active${d.budget != null ? ` · budget ETB ${d.budget.toLocaleString()}` : ''}`]),
+            ...statusBreakdown.map(s => ['Employee status', String(s.status).replace(/_/g, ' '), s.count]),
+            ...employmentTypeBreakdown.map(t => ['Employment type', String(t.type).replace(/_/g, ' '), t.count]),
+            ...Object.entries(leaveStats).map(([k, v]) => ['Leave requests', k.replace(/_/g, ' '), v]),
+            ...payrollHistory.map(p => ['Payroll net (ETB)', p.month, p.net.toLocaleString()]),
+            ...(currentPayroll ? [['Current payroll', `${currentPayroll.month} ${currentPayroll.year}`, `Gross ETB ${currentPayroll.totalGross.toLocaleString()} · Net ETB ${currentPayroll.totalNet.toLocaleString()}`]] : []),
+          ],
+        })} />}
       />
 
       {/* KPI summary cards */}

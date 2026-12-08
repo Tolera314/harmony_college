@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -106,6 +107,14 @@ export const AdminAuditLogsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
     searchTimer.current = setTimeout(() => fetchLogs(), 280);
   }, [page, search, moduleFilter, fetchLogs]);
 
+  // ── PDF (same rows as the CSV)
+  const auditPdf = () => ({
+    filename: 'Audit_Trail', title: 'Audit Trail — Compliance Report',
+    subtitle: [stats && `${stats.totalLogs} total entries · ${stats.authLogs} auth · ${stats.financeLogs} finance · ${stats.hrLogs} HR`, `${logs.length} entries shown`].filter(Boolean).join(' · '),
+    headers: ['Timestamp', 'Action', 'Module', 'Actor', 'Email', 'Role', 'IP address'],
+    rows: logs.map(l => [formatDate(l.createdAt), l.action, l.module, l.actorName, l.actorEmail, l.actorRole, l.ipAddress]),
+  });
+
   // ── Export CSV Handler
   const handleExportCSV = () => {
     if (logs.length === 0) return;
@@ -142,6 +151,7 @@ export const AdminAuditLogsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
             <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => setPrintOpen(true)}>
               Print Compliance Report
             </Button>
+            <SavePdfButton compact build={auditPdf} />
             <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportCSV}>
               Export Audit CSV
             </Button>
@@ -365,7 +375,7 @@ export const AdminAuditLogsView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setPrintOpen(false)}>Close</Button>
-            <Button variant="primary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>Print Compliance Report</Button>
+            <SavePdfButton label="Print / Save report" build={auditPdf} />
           </div>
         </div>
       </Modal>

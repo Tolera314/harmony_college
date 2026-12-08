@@ -7,6 +7,13 @@ import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { SkeletonTable, EmptyState, ErrorState } from '../ui/States';
 import { transcriptsApi, studentsApi } from '@/src/lib/registrarApi';
+import { SavePdfButton } from '../ui/SavePdfButton';
+import { PdfPreviewDialog } from '../ui/PdfPreviewDialog';
+import type { TranscriptData } from '@/src/utils/pdf/transcriptPdf';
+
+const buildTranscript = async (d: TranscriptData) => (await import('@/src/utils/pdf/transcriptPdf')).buildTranscriptPdf(d);
+const transcriptName = (d: TranscriptData) =>
+  `Transcript_${d.student.studentId.replace(/[^A-Za-z0-9-]+/g, '_')}_${d.student.fullName.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`;
 
 const STATUS_BADGE: Record<string, any> = { PENDING: 'amber', PROCESSING: 'glass', ISSUED: 'emerald', REJECTED: 'rose' };
 
@@ -21,6 +28,7 @@ export const TranscriptServices: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
   const [actionLoading, setAL]  = useState<string | null>(null);
   const [preview, setPreview]   = useState<any>(null);
   const [previewLoading, setPL] = useState(false);
+  const [pdfFor, setPdfFor] = useState<{ studentRecordId: string; reference: string; name: string } | null>(null);
 
   const load = useCallback(async (pg = page, q = search, st = statusFilter) => {
     setLoading(true); setError(null);
@@ -64,7 +72,16 @@ export const TranscriptServices: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
           <h2 className="text-2xl font-serif font-bold text-(--text-primary)">Transcript Services</h2>
           <p className="text-xs text-(--text-muted)">Process and issue official transcripts from real academic records.</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => load(page, search, statusFilter)}><RefreshCw className="w-3.5 h-3.5" /></Button>
+        <div className="flex items-center gap-2">
+          <SavePdfButton compact csv label="Save list" build={() => ({
+            filename: 'Transcript_Requests',
+            title: 'Transcript Requests',
+            subtitle: [statusFilter && `Status: ${statusFilter}`, search && `Search: "${search}"`, data && `Page ${page} of ${data.totalPages || 1} · ${data.total} total`].filter(Boolean).join(' · ') || undefined,
+            headers: ['Student', 'Student ID', 'Program', 'Purpose', 'Requested', 'Status'],
+            rows: (data?.requests ?? []).map((r: any) => [r.studentRecord?.user?.fullName, r.studentRecord?.studentId, r.studentRecord?.program?.name, r.purpose, new Date(r.requestedAt).toLocaleDateString(), r.status]),
+          })} />
+          <Button variant="secondary" size="sm" onClick={() => load(page, search, statusFilter)}><RefreshCw className="w-3.5 h-3.5" /></Button>
+        </div>
       </div>
 
       <div className="flex gap-3 flex-wrap">
@@ -113,6 +130,10 @@ export const TranscriptServices: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
                           <button onClick={() => loadPreview(req.studentRecordId)}
                             className="px-2.5 py-1.5 bg-(--hover-overlay) border border-(--border-default) rounded-lg text-xs hover:text-(--brand-gold) transition-all">
                             Preview
+                          </button>
+                          <button onClick={() => setPdfFor({ studentRecordId: req.studentRecordId, reference: req.id, name: req.studentRecord?.user?.fullName ?? '' })}
+                            className="px-2.5 py-1.5 bg-(--accent-gold-subtle) border border-(--brand-gold)/30 rounded-lg text-xs text-(--brand-gold) hover:opacity-80 transition-all">
+                            PDF / Print
                           </button>
                           {req.status === 'PENDING' && (
                             <button onClick={() => doAction(req.id, 'approve')} disabled={actionLoading === req.id}
@@ -182,6 +203,21 @@ export const TranscriptServices: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
           </div>
         </div>
       )}
+      <PdfPreviewDialog
+        open={!!pdfFor}
+        onClose={() => setPdfFor(null)}
+        title={`Transcript — ${pdfFor?.name ?? ''}`}
+        deps={[pdfFor?.studentRecordId]}
+        loadData={async () => {
+          const api = await transcriptsApi.getStudentData(pdfFor!.studentRecordId);
+          const { transcriptFromApi } = await import('@/src/utils/pdf/transcriptPdf');
+          return { ...transcriptFromApi(api), reference: pdfFor!.reference.slice(0, 8).toUpperCase() };
+        }}
+        build={buildTranscript}
+        fileName={transcriptName}
+        orientation="portrait"
+        note="Official transcript with signature and seal on the last page."
+      />
     </motion.div>
   );
 };

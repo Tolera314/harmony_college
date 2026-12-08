@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import http from 'http';
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -151,10 +152,12 @@ app.get('/api/departments', async (req, res) => {
 });
 
 // Public certificate verification (no auth)
-app.get('/api/verify-certificate/:code', async (req, res) => {
+const certVerifyLimiter = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { error: 'Too many verification requests. Please wait a minute.' } });
+app.get('/api/verify-certificate/:code', certVerifyLimiter, async (req, res) => {
   try {
     const { verifyCertificate } = await import('./services/registrar/certificateService');
-    const result = await verifyCertificate(req.params.code);
+    const result = await verifyCertificate(String(req.params.code));
     res.json(result);
   } catch {
     res.status(500).json({ error: 'Verification failed' });

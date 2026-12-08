@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -314,6 +315,17 @@ export const InGradesView: React.FC<InGradesViewProps> = ({ programType }) => {
         icon={<ClipboardList className="w-5 h-5 text-(--brand-gold)" />}
         actions={
           <div className="flex items-center gap-2">
+            <SavePdfButton compact csv disabled={grades.length === 0} build={() => ({
+              filename: `Grades_${selectedClass?.course?.code ?? 'class'}`,
+              title: `Grade Sheet${selectedClass?.course ? ` — ${selectedClass.course.code} ${selectedClass.course.name}` : ''}`,
+              subtitle: 'Marks as entered; final mark and grade as last saved',
+              headers: ['Student', 'Student ID', 'Assign (15)', 'Quiz (5)', 'Mid (30)', 'Final (45)', 'Attend (5)', 'Final Mark', 'Grade', 'Grade Pt.', 'Status'],
+              rows: grades.map(g => {
+                const m = localMarks[g.enrollmentId], c = g.currentGrade;
+                return [g.fullName, g.studentId, m?.assignment ?? c?.assignmentMarks, m?.quiz ?? c?.quizMarks, m?.midExam ?? c?.midExamMarks,
+                  m?.finalExam ?? c?.finalExamMarks, m?.attendance ?? c?.attendanceMarks, c?.finalMark, c?.letterGrade, c?.gradePoints, c?.status ?? g.gradeStatus];
+              }),
+            })} />
             <Button
               variant="secondary"
               size="sm"

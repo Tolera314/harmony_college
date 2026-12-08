@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, BookOpen, ChevronRight, ChevronDown,
@@ -79,6 +80,12 @@ export const CourseCatalog: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }>
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <SavePdfButton compact disabled={!data} build={() => ({
+            filename: 'Course_Catalog', title: 'Course Catalog',
+            subtitle: [deptFilter && `Department filter applied`, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Code', 'Name', 'Credits', 'Department', 'Status', 'Prerequisites'],
+            rows: (data?.courses ?? []).map(c => [c.code, c.name, c.creditHours, c.department.name, c.status, c.prerequisites.map(p => p.prerequisite.code).join(', ')]),
+          })} />
           <Button variant="secondary" size="sm" onClick={handleExportCSV} className="flex items-center gap-1 text-xs">
             <FileDown className="w-3.5 h-3.5" /> Export CSV
           </Button>

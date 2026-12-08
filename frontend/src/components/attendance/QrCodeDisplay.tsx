@@ -28,8 +28,6 @@ function useQrDataUrl(text: string) {
   return { url, failed };
 }
 
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-
 export function QrCodeDisplay({ token, hours, orgName = ORG_NAME }: { token: string; hours?: string; orgName?: string }) {
   const link = checkInLink(token);
   const { url, failed } = useQrDataUrl(link);
@@ -50,32 +48,16 @@ export function QrCodeDisplay({ token, hours, orgName = ORG_NAME }: { token: str
     a.click();
   };
 
-  const print = () => {
+  const [printing, setPrinting] = useState(false);
+  const [printError, setPrintError] = useState(false);
+  const print = async () => {
     if (!url) return;
-    const w = window.open('', '_blank', 'width=800,height=1000');
-    if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>${escapeHtml(orgName)} — Attendance check-in</title>
-      <style>
-        @page { size: A4; margin: 18mm; }
-        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; text-align: center; color: #111; margin: 0; }
-        h1 { font-size: 34px; margin: 10px 0 4px; }
-        h2 { font-size: 22px; font-weight: 600; margin: 0 0 18px; color: #444; }
-        img { width: 120mm; height: 120mm; image-rendering: pixelated; }
-        ol { text-align: left; display: inline-block; font-size: 16px; line-height: 1.7; margin: 18px 0; }
-        .hours { font-size: 16px; color: #333; }
-      </style></head><body>
-      <h1>${escapeHtml(orgName)}</h1>
-      <h2>Scan to check in</h2>
-      <img src="${url}" alt="Check-in QR code" />
-      <ol>
-        <li>Open your phone camera (or the student portal) and scan this code.</li>
-        <li>Allow location access — you must be on campus.</li>
-        <li>Wait for “Checked in”.</li>
-      </ol>
-      ${hours ? `<p class="hours">Check-in hours: ${escapeHtml(hours)}</p>` : ''}
-      <script>window.onload = () => { window.print(); };</script>
-      </body></html>`);
-    w.document.close();
+    setPrinting(true); setPrintError(false);
+    try {
+      (await import('@/src/utils/pdf/qrPosterPdf')).printQrPoster({ qrDataUrl: url, orgName, hours });
+    } catch (e) {
+      console.error(e); setPrintError(true); setTimeout(() => setPrintError(false), 3000);
+    } finally { setPrinting(false); }
   };
 
   return (
@@ -89,7 +71,7 @@ export function QrCodeDisplay({ token, hours, orgName = ORG_NAME }: { token: str
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="gold" size="sm" icon={<Expand className="w-4 h-4" />} onClick={() => setFullscreen(true)} disabled={!url}>Display full-screen</Button>
         <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={download} disabled={!url}>Download PNG</Button>
-        <Button variant="secondary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={print} disabled={!url}>Print poster</Button>
+        <Button variant="secondary" size="sm" icon={<Printer className="w-4 h-4" />} onClick={print} disabled={!url || printing}>{printing ? 'Preparing…' : printError ? 'Could not make PDF' : 'Print poster'}</Button>
       </div>
 
       {fullscreen && url && (

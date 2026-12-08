@@ -69,57 +69,9 @@ export function printTable(
   rows: (string | number)[][],
   footerNote?: string
 ): void {
-  const esc = (v: string | number) => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const issueDate = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
-
-  const tableRows = rows.map((r, i) =>
-    `<tr style="background:${i%2===0?'#fff':'#f9f9f9'}">${
-      r.map(c => `<td style="padding:7px 10px;border:1px solid #ddd;color:#000;font-size:11px;font-family:Arial,sans-serif">${esc(c)}</td>`).join('')
-    }</tr>`
-  ).join('');
-
-  const html = `
-  <div style="font-family:Arial,sans-serif;color:#000;background:#fff">
-
-    <div style="background:#0F0F10;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start">
-      <div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-          <div style="width:32px;height:32px;border-radius:6px;overflow:hidden;border:1px solid #E9C349;flex-shrink:0"><img src="/logo2.jpg" alt="Harmony" style="width:100%;height:100%;object-fit:cover" /></div>
-          <div>
-            <div style="font-size:15px;font-weight:bold;color:#fff;letter-spacing:1px;font-family:Georgia,serif">HARMONY COLLEGE</div>
-            <div style="font-size:8px;color:#E9C349;text-transform:uppercase;letter-spacing:2px;font-family:monospace">Finance &amp; Bursary Office</div>
-          </div>
-        </div>
-        <div style="font-size:8px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;font-family:monospace;margin-top:4px">${esc(title)}</div>
-      </div>
-      <div style="text-align:right;font-family:monospace;font-size:9px;color:rgba(255,255,255,0.5)">
-        Generated<br><span style="color:#fff;font-weight:bold;font-size:10px">${issueDate}</span>
-      </div>
-    </div>
-
-    <div style="background:#f5f5f5;padding:9px 20px;border-bottom:1px solid #ddd;font-family:monospace;font-size:10px;color:#555">
-      <strong style="color:#000">${esc(title)}</strong> &nbsp;|&nbsp; ${esc(subtitle)}
-    </div>
-
-    <div style="padding:10px 20px 6px;font-size:10px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#000;border-left:3px solid #E9C349;background:#fafafa;font-family:monospace">
-      ${esc(title)}
-    </div>
-
-    <table style="width:100%;border-collapse:collapse;font-size:11px">
-      <thead>
-        <tr>${headers.map(h => `<th style="padding:8px 10px;text-align:left;font-family:monospace;font-size:9px;color:#E9C349;text-transform:uppercase;letter-spacing:1px;border:1px solid #333;background:#1a1a1a">${esc(h)}</th>`).join('')}</tr>
-      </thead>
-      <tbody>${tableRows}</tbody>
-    </table>
-
-    ${footerNote ? `<div style="margin-top:14px;padding:10px 20px;border-top:1px solid #ccc;font-family:monospace;font-size:9px;color:#777">${esc(footerNote)}</div>` : ''}
-
-    <div style="padding:8px 20px;font-size:8px;color:#bbb;font-family:monospace;margin-top:6px">
-      Harmony College &bull; Finance System &bull; ${new Date().toISOString()}
-    </div>
-  </div>`;
-
-  doPrint(html, title);
+  // Real PDF through the shared jsPDF exporter (no HTML print templates).
+  void import('../utils/exportUtils').then(m => m.exportToPDF(
+    { filename: title, title, subtitle: [subtitle, footerNote].filter(Boolean).join(' · '), headers, rows }, 'print'));
 }
 
 // ── Download as HTML file (real browser download, no print dialog) ─────────────
@@ -251,96 +203,8 @@ export function downloadPDF(
   rows: (string | number)[][],
   footerNote?: string
 ): void {
-  const esc = (v: string | number) => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const issueDate = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
-
-  const tableRows = rows.map((r, i) =>
-    `<tr style="background:${i%2===0?'#fff':'#f9f9f9'}">${
-      r.map(c => `<td style="padding:7px 10px;border:1px solid #ddd;color:#000;font-size:11px;font-family:Arial,sans-serif">${esc(c)}</td>`).join('')
-    }</tr>`
-  ).join('');
-
-  const html = `
-  <div style="font-family:Arial,sans-serif;color:#000;background:#fff">
-
-    <!-- Save as PDF tip — only visible on screen, hidden when printing -->
-    <div class="__no-print__" style="background:#E9C349;color:#0F0F10;padding:10px 20px;font-family:monospace;font-size:11px;font-weight:bold;display:flex;align-items:center;gap:8px">
-      <span style="font-size:16px">⬇</span>
-      To save as PDF: In the print dialog, change <strong>Destination</strong> to <strong>"Save as PDF"</strong>, then click Save.
-    </div>
-
-    <div style="background:#0F0F10;padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start">
-      <div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-          <div style="width:32px;height:32px;border-radius:6px;overflow:hidden;border:2px solid #E9C349;flex-shrink:0">
-            <img src="/logo2.jpg" alt="Harmony College" style="width:100%;height:100%;object-fit:cover" />
-          </div>
-          <div>
-            <div style="font-size:15px;font-weight:bold;color:#fff;letter-spacing:1px;font-family:Georgia,serif">HARMONY COLLEGE</div>
-            <div style="font-size:8px;color:#E9C349;text-transform:uppercase;letter-spacing:2px;font-family:monospace">Finance &amp; Bursary Office</div>
-          </div>
-        </div>
-        <div style="font-size:8px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;font-family:monospace;margin-top:4px">${esc(title)}</div>
-      </div>
-      <div style="text-align:right;font-family:monospace;font-size:9px;color:rgba(255,255,255,0.5)">
-        Generated<br><span style="color:#fff;font-weight:bold;font-size:10px">${issueDate}</span>
-      </div>
-    </div>
-
-    <div style="background:#f5f5f5;padding:9px 20px;border-bottom:1px solid #ddd;font-family:monospace;font-size:10px;color:#555">
-      <strong style="color:#000">${esc(title)}</strong> &nbsp;|&nbsp; ${esc(subtitle)}
-    </div>
-
-    <div style="padding:10px 20px 6px;font-size:10px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#000;border-left:3px solid #E9C349;background:#fafafa;font-family:monospace">
-      ${esc(title)}
-    </div>
-
-    <table style="width:100%;border-collapse:collapse;font-size:11px">
-      <thead>
-        <tr>${headers.map(h => `<th style="padding:8px 10px;text-align:left;font-family:monospace;font-size:9px;color:#E9C349;text-transform:uppercase;letter-spacing:1px;border:1px solid #333;background:#1a1a1a">${esc(h)}</th>`).join('')}</tr>
-      </thead>
-      <tbody>${tableRows}</tbody>
-    </table>
-
-    ${footerNote ? `<div style="margin-top:14px;padding:10px 20px;border-top:1px solid #ccc;font-family:monospace;font-size:9px;color:#777">${esc(footerNote)}</div>` : ''}
-
-    <div style="padding:8px 20px;font-size:8px;color:#bbb;font-family:monospace;margin-top:6px">
-      Harmony College &bull; Finance System &bull; ${new Date().toISOString()}
-    </div>
-  </div>`;
-
-  // Inject extra style to hide the tip banner when actually printing
-  const PRINT_ID = '__hc_print__';
-  const STYLE_ID = '__hc_print_style__';
-  document.getElementById(PRINT_ID)?.remove();
-  document.getElementById(STYLE_ID)?.remove();
-
-  const wrapper = document.createElement('div');
-  wrapper.id = PRINT_ID;
-  wrapper.innerHTML = html;
-
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
-    @media print {
-      body > *:not(#${PRINT_ID}) { display: none !important; visibility: hidden !important; }
-      #${PRINT_ID} { display: block !important; visibility: visible !important; position: fixed !important; inset: 0 !important; z-index: 999999 !important; background: white !important; padding: 0 !important; margin: 0 !important; }
-      .__no-print__ { display: none !important; }
-      @page { margin: 12mm 14mm; size: A4 portrait; }
-    }
-    #${PRINT_ID} { display: none; }
-  `;
-
-  document.head.appendChild(style);
-  document.body.appendChild(wrapper);
-
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      document.getElementById(PRINT_ID)?.remove();
-      document.getElementById(STYLE_ID)?.remove();
-    }, 1500);
-  }, 150);
+  void import('../utils/exportUtils').then(m => m.exportToPDF(
+    { filename: title, title, subtitle: [subtitle, footerNote].filter(Boolean).join(' · '), headers, rows }, 'download'));
 }
 export interface TranscriptData {
   studentName: string;

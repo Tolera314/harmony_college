@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -152,6 +156,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
   const [search,               setSearch]               = useState('');
   const [loading,              setLoading]              = useState(true);
   const [listError,            setListError]            = useState<string | null>(null);
+  const [viewMode, setViewMode] = useViewMode('instructor-quizzes');
 
   // Create / Edit form
   const [createOpen,     setCreateOpen]     = useState(false);
@@ -594,6 +599,43 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
   const selectedClass = classes.find(c => c.id === selectedOffering);
   const selectedCourse = assignedCourses.find(c => c.id === selectedCourseId);
 
+  const QuizActions = ({ q, isLive }: { q: QuizSummary; isLive: boolean }) => (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon={<Eye className="w-3.5 h-3.5" />}
+        onClick={() => setDetailId(q.id)}
+      >
+        Details &amp; Attempts
+      </Button>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon={<Edit3 className="w-3.5 h-3.5" />}
+        onClick={() => openEditModal(q)}
+      >
+        Edit
+      </Button>
+      {q.status === 'DRAFT' && (
+        <Button variant="primary" size="sm" onClick={() => toggleStatus(q)}>Publish</Button>
+      )}
+      {q.status === 'PUBLISHED' && !isLive && (
+        <Button variant="secondary" size="sm" onClick={() => toggleStatus(q)}>Unpublish</Button>
+      )}
+      {(q.status === 'DRAFT' || q._count?.attempts === 0) && (
+        <button
+          type="button"
+          title="Delete assessment"
+          className="p-1.5 rounded-lg text-(--text-faint) hover:text-rose-400 hover:bg-rose-500/10 transition-colors ml-auto"
+          onClick={() => handleDelete(q)}
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </>
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -612,6 +654,13 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
         icon={<HelpCircle className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Quizzes_and_Exams', title: 'Quizzes & Exams',
+              headers: ['Title', 'Course', 'Section', 'Type', 'Status', 'Questions', 'Attempts', 'Opens', 'Closes', 'Duration', 'Pass Mark', 'Points'],
+              rows: filtered.map(q => [q.title, q.courseOffering?.course?.code, q.section, q.assessmentType, q.status, q._count?.questions ?? 0, q._count?.attempts ?? 0,
+                q.availableFrom ? new Date(q.availableFrom).toLocaleString() : '', q.availableUntil ? new Date(q.availableUntil).toLocaleString() : '',
+                `${q.durationMinutes} min`, `${q.passingScore}%`, q.totalPoints]),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} />
             <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>
               Refresh
             </Button>
@@ -794,6 +843,52 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
               : undefined
           }
         />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Quizzes and exams"
+          data={filtered}
+          keyExtractor={q => q.id}
+          columns={[
+            { header: 'Assessment', cell: q => (
+              <div className="min-w-0 max-w-[280px]">
+                <p className="font-semibold text-(--text-primary) truncate">{q.title}</p>
+                <p className="font-mono text-[10px] text-(--text-faint)">
+                  <span style={{ color: 'var(--brand-gold)' }}>{q.courseOffering?.course?.code}</span>{q.section ? ` · Sec ${q.section}` : ''}
+                </p>
+              </div>
+            ) },
+            { header: 'Type', cell: q => q.assessmentType === 'EXAM'
+              ? <Badge variant="rose" className="text-[10px] font-bold">EXAM</Badge>
+              : <Badge variant="info" className="text-[10px] font-bold">QUIZ</Badge> },
+            { header: 'Status', cell: q => {
+              const now = new Date(), until = new Date(q.availableUntil);
+              const live = now >= new Date(q.availableFrom) && now <= until && q.status !== 'DRAFT';
+              const sb = statusBadge(live ? 'ACTIVE' : q.status);
+              return (
+                <div className="flex gap-1 flex-wrap">
+                  <Badge variant={live ? 'emerald' : sb.variant} className="text-[10px]">{live ? '● Live' : sb.label}</Badge>
+                  {now > until && q.status === 'PUBLISHED' && <Badge variant="amber" className="text-[10px]">Expired</Badge>}
+                </div>
+              );
+            } },
+            { header: 'Questions', align: 'center', cell: q => <span className="font-mono font-bold">{q._count?.questions ?? 0}</span> },
+            { header: 'Attempts', align: 'center', cell: q => <span className="font-mono font-bold" style={{ color: 'var(--brand-gold)' }}>{q._count?.attempts ?? 0}</span> },
+            { header: 'Window', cell: q => (
+              <div className="font-mono text-[10px] text-(--text-faint) whitespace-nowrap">
+                <p>{new Date(q.availableFrom).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                <p>→ {new Date(q.availableUntil).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+              </div>
+            ) },
+            { header: 'Rules', cell: q => <span className="font-mono text-[10px] text-(--text-faint) whitespace-nowrap">{q.durationMinutes}m · pass {q.passingScore}% · {q.totalPoints} pts</span> },
+            { header: 'Actions', align: 'right', cell: q => {
+              const now = new Date();
+              const live = now >= new Date(q.availableFrom) && now <= new Date(q.availableUntil) && q.status !== 'DRAFT';
+              return <div className="flex gap-2 items-center justify-end">
+                <QuizActions q={q} isLive={live} />
+              </div>;
+            } },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(q => {
@@ -878,38 +973,7 @@ export const InQuizzesView: React.FC<InQuizzesViewProps> = ({ programType }) => 
 
                 {/* Actions */}
                 <div className="flex gap-2 items-center flex-wrap pt-1 mt-auto">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={<Eye className="w-3.5 h-3.5" />}
-                    onClick={() => setDetailId(q.id)}
-                  >
-                    Details &amp; Attempts
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={<Edit3 className="w-3.5 h-3.5" />}
-                    onClick={() => openEditModal(q)}
-                  >
-                    Edit
-                  </Button>
-                  {q.status === 'DRAFT' && (
-                    <Button variant="primary" size="sm" onClick={() => toggleStatus(q)}>Publish</Button>
-                  )}
-                  {q.status === 'PUBLISHED' && !isLive && (
-                    <Button variant="secondary" size="sm" onClick={() => toggleStatus(q)}>Unpublish</Button>
-                  )}
-                  {(q.status === 'DRAFT' || q._count?.attempts === 0) && (
-                    <button
-                      type="button"
-                      title="Delete assessment"
-                      className="p-1.5 rounded-lg text-(--text-faint) hover:text-rose-400 hover:bg-rose-500/10 transition-colors ml-auto"
-                      onClick={() => handleDelete(q)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <QuizActions q={q} isLive={isLive} />
                 </div>
               </Card>
             );

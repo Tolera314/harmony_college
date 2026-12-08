@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import {
   BarChart3, RefreshCw, Download, Users, BookOpen,
@@ -238,6 +239,12 @@ export const InteractiveReports: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
         <div className="ds-card p-6 rounded-2xl">
           <div className="flex items-center justify-between mb-5">
             <h3 className="font-serif text-base font-bold text-(--text-primary)">Course Utilization</h3>
+            <SavePdfButton compact className="ml-auto mr-3" build={() => ({
+              filename: 'Course_Utilization', title: 'Course Utilization',
+              subtitle: semesterFilter ? (semesters.find(s => s.id === semesterFilter)?.name ?? '') : 'All semesters',
+              headers: ['Code', 'Enrolled', 'Capacity', 'Utilization'],
+              rows: utilData.map((r: any) => [r.code, r.enrolled, r.capacity, `${r.utilization}%`]),
+            })} />
             <button onClick={() => exportCSV(utilData, 'utilization.csv')}
               className="text-xs text-(--brand-gold) hover:underline flex items-center gap-1">
               <Download className="w-3 h-3" /> CSV
@@ -320,8 +327,14 @@ export const InteractiveReports: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
               <h4 className="font-semibold text-sm" style={{ color: 'var(--status-danger)' }}>
                 {belowData.length} Student{belowData.length !== 1 ? 's' : ''} Below 75% Attendance
               </h4>
+              <SavePdfButton compact className="ml-auto" build={() => ({
+                filename: 'Below_Attendance_Threshold', title: 'Students Below 75% Attendance',
+                subtitle: offerings.find((o: any) => o.id === attendCourse)?.course?.code,
+                headers: ['Student', 'Student ID', 'Rate', 'Present', 'Absent', 'Total'],
+                rows: belowData.map((s: any) => [s.studentName ?? s.fullName, s.studentId, `${s.attendanceRate ?? s.rate ?? ''}%`, s.present, s.absent, s.total]),
+              })} />
               <button onClick={() => exportCSV(belowData, 'below_threshold.csv')}
-                className="ml-auto text-xs flex items-center gap-1" style={{ color: 'var(--brand-gold)' }}>
+                className="text-xs flex items-center gap-1" style={{ color: 'var(--brand-gold)' }}>
                 <Download className="w-3 h-3" /> CSV
               </button>
             </div>
@@ -361,6 +374,13 @@ export const InteractiveReports: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
         ) : attendData ? (
           <div className="ds-card p-5 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
+              <SavePdfButton compact className="order-last" build={() => ({
+                filename: 'Attendance_Records', title: 'Attendance Records',
+                subtitle: `Page ${attendPage} · ${attendData?.total ?? 0} total`,
+                headers: ['Date', 'Course', 'Student', 'Status', 'Method', 'Marked At'],
+                rows: (attendData?.records ?? []).map((r: any) => [r.sessionDate ? new Date(r.sessionDate).toLocaleDateString() : '', r.courseCode,
+                  r.studentName ?? r.student?.fullName, r.status, r.method ?? 'Manual', r.markedAt ? dateToEthiopianTime(new Date(r.markedAt)) : '']),
+              })} />
               <h4 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
                 Attendance Records
                 <span className="ml-2 font-mono text-xs" style={{ color: 'var(--text-faint)' }}>

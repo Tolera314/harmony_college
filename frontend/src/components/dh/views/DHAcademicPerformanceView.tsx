@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { TrendingUp, Loader2, AlertTriangle, Star, Award } from 'lucide-react';
@@ -67,9 +68,22 @@ export const DHAcademicPerformanceView: React.FC<{ programType?: 'TVET' | 'SHORT
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...DURATION.medium, ...EASE.out }} className="space-y-6 pb-16">
 
       {/* Header */}
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Academic Performance</h1>
-        <p className="font-sans text-sm text-(--text-secondary) mt-1">Department GPA, grade distribution, and student performance analysis</p>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-(--text-primary)">Academic Performance</h1>
+          <p className="font-sans text-sm text-(--text-secondary) mt-1">Department GPA, grade distribution, and student performance analysis</p>
+        </div>
+        <SavePdfButton compact csv disabled={!data} build={() => ({
+          filename: 'Academic_Performance', title: 'Academic Performance',
+          subtitle: data ? `Department average GPA ${data.avgGpa.toFixed(2)} · ${data.atRiskStudents.length} students at risk` : '',
+          headers: ['Section', 'Name', 'Code / ID', 'Students / Credits', 'Average', 'Pass Rate / Failing'],
+          rows: [
+            ...(data?.coursePerformance ?? []).map(c => ['Course', c.courseName, c.courseCode, c.totalStudents, c.avgScore, `${c.passRate}%`]),
+            ...(data?.atRiskStudents ?? []).map(s => ['At-risk student', s.fullName, s.studentCode, '', `GPA ${s.gpa.toFixed(2)}`, `${s.failingCourses} failing`]),
+            ...(data?.topStudents ?? []).map(s => ['Top student', s.fullName, s.studentCode, s.totalCredits, `GPA ${s.gpa.toFixed(2)}`, '']),
+            ...(data?.gradeDistribution ?? []).map(g => ['Grade', g.grade, '', g.count, '', `${g.percentage}%`]),
+          ],
+        })} />
       </div>
 
       {loading ? (

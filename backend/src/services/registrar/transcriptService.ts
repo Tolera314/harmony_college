@@ -39,7 +39,7 @@ export async function getTranscriptData(studentRecordId: string) {
   const student = await prisma.studentRecord.findUnique({
     where: { id: studentRecordId },
     include: {
-      user: { select: { fullName: true, email: true, phone: true } },
+      user: { select: { fullName: true, email: true, phone: true, studentProfile: { select: { profilePictureUrl: true } } } },
       program: { select: { name: true, code: true, durationYears: true } },
       department: { select: { name: true, code: true } },
       enrollments: {
@@ -109,6 +109,7 @@ export async function getTranscriptData(studentRecordId: string) {
       totalCredits: student.totalCredits,
       status: student.status,
       admittedAt: student.admittedAt,
+      photoUrl: student.user.studentProfile?.profilePictureUrl ?? null,
     },
     semesters: Object.values(semesterMap),
   };

@@ -14,7 +14,7 @@ const PROTECTED_ROUTES = [
 
 const AUTH_ONLY_ROUTES = ['/signin', '/apply'];
 
-const ALWAYS_PUBLIC = ['/verify-email', '/forgot-password', '/reset-password', '/link-account'];
+const ALWAYS_PUBLIC = ['/verify/', '/verify-email', '/forgot-password', '/reset-password', '/link-account'];
 
 // ── Silent token refresh ──────────────────────────────────────────────────────
 // When the accessToken is missing/expired but a refreshToken cookie exists,

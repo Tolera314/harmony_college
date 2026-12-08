@@ -1,5 +1,11 @@
 import { isSessionExpiredError } from '@/src/lib/sessionEvents';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from './ui/SavePdfButton';
+import { PdfActions } from './ui/PdfActions';
+import { buildReceiptPdf, receiptFileName, type ReceiptData } from '@/src/utils/pdf/receiptPdf';
+import { ViewToggle } from './ui/ViewToggle';
+import { Table } from './ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { StudentProfile } from '../types';
 import { PaymentMethodPicker } from './payment/PaymentMethodPicker';
 import {
@@ -77,6 +83,7 @@ function formatDateTime(dateStr?: string | null) {
 
 export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
   const [scheduleData, setScheduleData] = useState<InstallmentScheduleResponse | null>(null);
+  const [receiptsView, setReceiptsView] = useViewMode('student-receipts');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -277,10 +284,19 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
     }
   };
 
-  // Print Receipt Helper
-  const handlePrintReceipt = () => {
-    window.print();
-  };
+  // Receipt → real PDF (download or print)
+  const receiptPdfData = (r: NonNullable<typeof receiptModal>): ReceiptData => ({
+    receiptNumber: r.receiptNumber,
+    date: r.approvedAt ?? new Date(),
+    payerName: profile.name,
+    payerId: profile.id,
+    program: scheduleData?.programName || profile.major || null,
+    items: [{ description: `Monthly Tuition — ${r.billingLabel || r.monthLabel}`, amount: Number(r.amountPaid ?? 0) }],
+    method: r.paymentMethod,
+    reference: r.referenceNumber ?? null,
+    status: 'PAID',
+    issuedBy: 'Finance & Bursar Office',
+  });
 
   // Status Badge Helper
   const renderStatusBadge = (status: MonthlyInstallmentItem['status']) => {
@@ -845,11 +861,38 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
       {/* ── TAB 3: APPROVED OFFICIAL RECEIPTS ── */}
       {activeTab === 'receipts' && (
         <div className="space-y-4">
+          {receipts.length > 0 && (
+            <div className="flex justify-end gap-2">
+              <SavePdfButton compact csv build={() => ({
+                filename: 'My_Receipts', title: 'My Payment Receipts', subtitle: `${profile.name} · ${profile.id}`,
+                headers: ['Receipt No.', 'Period', 'Amount (ETB)', 'Method', 'Reference', 'Approved'],
+                rows: receipts.map(r => [r.receiptNumber, r.monthLabel, Number(r.amountPaid ?? 0), r.paymentMethod, r.referenceNumber, formatDate(r.approvedAt)]),
+              })} />
+              <ViewToggle value={receiptsView} onChange={setReceiptsView} />
+            </div>
+          )}
           {receipts.length === 0 ? (
             <EmptyState
               icon={Receipt}
               title="No Official Receipts Issued Yet"
               description="Official receipts are generated and viewable immediately upon approval by the Finance Office."
+            />
+          ) : receiptsView === 'rows' ? (
+            <Table
+              ariaLabel="Official receipts"
+              data={receipts as any[]}
+              keyExtractor={(r: any) => r.id}
+              columns={[
+                { header: 'Receipt number', cell: (r: any) => <span className="font-mono font-bold text-(--text-primary)">{r.receiptNumber}</span> },
+                { header: 'Period', cell: (r: any) => <span className="text-xs font-semibold">{r.monthLabel ?? r.billingLabel}</span> },
+                { header: 'Amount paid', align: 'right', cell: (r: any) => <span className="font-mono font-bold text-emerald-500">{fmtETB(r.amountPaid)}</span> },
+                { header: 'Approved', cell: (r: any) => <span className="font-mono text-[11px] text-(--text-muted)">{formatDate(r.approvedAt)}</span> },
+                { header: '', align: 'right', cell: (r: any) => (
+                  <Button variant="secondary" size="sm" icon={<Receipt className="w-3.5 h-3.5 text-(--brand-gold)" />} onClick={() => setReceiptModal(r)}>
+                    View Receipt
+                  </Button>
+                ) },
+              ]}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -872,7 +915,7 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
                   <div className="grid grid-cols-2 gap-2 text-xs border-t border-(--border-subtle) pt-2">
                     <div>
                       <p className="text-(--text-muted) text-[11px]">Period</p>
-                      <p className="font-semibold text-(--text-primary)">{rec.billingLabel}</p>
+                      <p className="font-semibold text-(--text-primary)">{rec.billingLabel ?? rec.monthLabel}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-(--text-muted) text-[11px]">Amount Paid</p>
@@ -1282,13 +1325,10 @@ export const FinancialsView: React.FC<FinancialsViewProps> = ({ profile }) => {
 
             {/* Print and Close Actions */}
             <div className="flex items-center justify-between pt-2">
-              <Button
-                variant="secondary"
-                icon={<Printer className="w-4 h-4" />}
-                onClick={handlePrintReceipt}
-              >
-                Print Receipt
-              </Button>
+              <PdfActions
+                title={`Receipt ${receiptModal.receiptNumber}`}
+                fileName={receiptFileName(receiptPdfData(receiptModal))}
+                build={() => buildReceiptPdf(receiptPdfData(receiptModal))} />
               <Button variant="primary" onClick={() => setReceiptModal(null)}>
                 Done
               </Button>

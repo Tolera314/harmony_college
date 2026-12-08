@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Users, CheckCircle2, Clock, ChevronLeft, ChevronRight, Bell, Loader2, CheckCheck } from 'lucide-react';
 import { apiFetch, qs } from '@/src/lib/registrarApi';
@@ -158,6 +159,13 @@ export function RegistrarOnboardingsView({ programType }: { programType?: 'TVET'
             {total} student{total !== 1 ? 's' : ''} awaiting payment verification · Will move to Admissions when Finance Officer approves
           </p>
         </div>
+        <SavePdfButton compact csv build={() => ({
+          filename: 'Student_Onboardings', title: 'Student Onboardings',
+          subtitle: search ? `Search: ${search}` : 'Awaiting payment verification',
+          headers: ['Student', 'Email', 'Phone', 'Program', 'Type', 'Department', 'Fee Paid', 'Notified'],
+          rows: records.map(r => [r.user.fullName, r.user.email, r.user.phone, String(r.program ?? ''), String(r.programType ?? '').replace('_', ' '), r.selectedDepartment?.code,
+            r.registrationFeePaid ? 'Yes' : 'No', r.notifiedByRegistrar ? (r.notifiedAt ? new Date(r.notifiedAt).toLocaleDateString() : 'Yes') : 'No']),
+        })} />
       </div>
 
       {/* Search */}

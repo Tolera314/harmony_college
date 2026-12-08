@@ -30,7 +30,12 @@ import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 import { SlidePanel } from './ui/SlidePanel';
 import { studentDashApi, type MyCoursesFullData, type CourseDetail, type TermSummary, type GradeRecord } from '../lib/studentApi';
-import { printTranscript } from '../lib/exportUtils';
+import { PdfPreviewDialog } from './ui/PdfPreviewDialog';
+import type { TranscriptData as TranscriptPdfData } from '@/src/utils/pdf/transcriptPdf';
+
+const buildTranscript = async (d: TranscriptPdfData) => (await import('@/src/utils/pdf/transcriptPdf')).buildTranscriptPdf(d);
+const transcriptName = (d: TranscriptPdfData) =>
+  `Transcript_${d.student.studentId.replace(/[^A-Za-z0-9-]+/g, '_')}_${d.student.fullName.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`;
 import {
   formatGradePoint,
   formatQualityPoints,
@@ -80,6 +85,8 @@ function gpaColor(gpa: number): string {
 
 export const MyCoursesView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('current');
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<MyCoursesFullData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -164,18 +171,30 @@ export const MyCoursesView: React.FC = () => {
 
   const termSummaries = gradeHistory?.termSummaries || [];
 
-  // Transcript data for PDF export
-  const transcriptData = {
-    studentName: student.fullName,
-    studentId: student.studentId,
-    major: student.program,
-    degree: student.program,
-    cumulativeGpa: cgpa,
-    completedCredits: totalCompletedEcts,
-    expectedGraduation: '', // Not available in current data structure
-    email: '', // Not available in current data structure
-    grades: gradeHistory?.records || [],
-  };
+  // Grade records grouped by term → PDF transcript (unofficial copy for the student).
+  const transcriptPdf: TranscriptPdfData = (() => {
+    const periods: TranscriptPdfData['periods'] = [];
+    for (const g of (gradeHistory?.records || []) as any[]) {
+      const label = g.term || 'Courses';
+      let p = periods.find(x => x.label === label);
+      if (!p) { p = { label, courses: [] }; periods.push(p); }
+      p.courses.push({
+        code: g.courseCode, name: g.courseTitle,
+        creditHours: g.creditHours ?? g.credits ?? null, ects: g.ects ?? null,
+        grade: g.grade, gradePoints: g.numericGpa ?? g.gradePoints ?? null, qualityPoints: g.qualityPoints ?? null,
+      });
+    }
+    return {
+      title: 'Academic Transcript (Student Copy)',
+      student: {
+        fullName: student.fullName, studentId: student.studentId, program: student.program,
+        department: student.department, programType: student.programType,
+        gpa: cgpa || null, totalCredits: totalCompletedEcts || null,
+      },
+      periods,
+    };
+  })();
+
 
   return (
     <motion.div
@@ -378,23 +397,35 @@ export const MyCoursesView: React.FC = () => {
             <Button
               variant="primary"
               icon={<Download className="w-4 h-4" />}
-              onClick={() => printTranscript(transcriptData)}
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                try { (await import('@/src/utils/pdf/transcriptPdf')).downloadTranscript(transcriptPdf); }
+                finally { setDownloading(false); }
+              }}
               className="flex-1"
             >
-              Download PDF
+              {downloading ? 'Saving…' : 'Download PDF'}
             </Button>
             <Button
               variant="ghost"
               icon={<Printer className="w-4 h-4" />}
-              onClick={() => {
-                printTranscript(transcriptData);
-                window.print();
-              }}
+              onClick={() => setTranscriptOpen(true)}
               className="flex-1"
             >
-              Print
+              Preview &amp; Print
             </Button>
           </div>
+          <PdfPreviewDialog
+            open={transcriptOpen}
+            onClose={() => setTranscriptOpen(false)}
+            title="My transcript"
+            data={transcriptOpen ? transcriptPdf : null}
+            build={buildTranscript}
+            fileName={transcriptName}
+            orientation="portrait"
+            note="Student copy. An official transcript with the registrar's signature is issued by the Registrar's Office."
+          />
 
           {/* Notice */}
           <div

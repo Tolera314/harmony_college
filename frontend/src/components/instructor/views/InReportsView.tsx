@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { BarChart3, Download, RefreshCw, AlertTriangle, ChevronDown, Users, CalendarCheck } from 'lucide-react';
@@ -134,6 +135,14 @@ export const InReportsView: React.FC<InReportsViewProps> = ({ programType }) => 
               Refresh
             </Button>
             {attReport && attReport.records.length > 0 && (
+              <SavePdfButton compact build={() => ({
+                filename: `Attendance_Report_${selectedClass?.course.code ?? 'course'}`,
+                title: `Attendance Report${selectedClass ? ` — ${selectedClass.course.code} ${selectedClass.course.name}` : ''}`,
+                headers: ['Date', 'Student', 'Status', 'Method'],
+                rows: attReport.records.map(r => [new Date(r.attendanceSession.classSession.date).toLocaleDateString(), r.studentRecord.user.fullName, r.status, r.method]),
+              })} />
+            )}
+            {attReport && attReport.records.length > 0 && (
               <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={exportCSV}>
                 Export CSV
               </Button>
@@ -237,6 +246,12 @@ export const InReportsView: React.FC<InReportsViewProps> = ({ programType }) => 
                   </p>
                 </div>
                 <Badge variant="amber" className="ml-auto">{lowAtt.length} at risk</Badge>
+                  <SavePdfButton compact csv build={() => ({
+                    filename: 'Low_Attendance_Students', title: 'Low Attendance Students',
+                    subtitle: selectedClass ? `${selectedClass.course.code} ${selectedClass.course.name}` : undefined,
+                    headers: ['Student', 'Student ID', 'Attendance', 'Present', 'Absent', 'Sessions'],
+                    rows: lowAtt.map(s => [s.fullName, s.studentId, `${s.rate}%`, s.present, s.absent, s.total]),
+                  })} />
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs font-sans min-w-[500px]">

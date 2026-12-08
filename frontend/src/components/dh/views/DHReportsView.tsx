@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { BarChart3, RefreshCw, Loader2 } from 'lucide-react';
@@ -87,7 +88,27 @@ export const DHReportsView: React.FC<DHReportsViewProps> = ({ programType }) => 
         title="Department Reports"
         subtitle="Real-time academic analytics from department data"
         icon={<BarChart3 className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={reload}>Refresh</Button>}
+        actions={<div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => {
+            if (tab === 'enrollment') return {
+              filename: 'Enrollment_Report', title: 'Enrollment Report',
+              headers: ['Code', 'Course', 'Enrolled', 'Capacity', 'Utilization'],
+              rows: (enrollment?.byCourse ?? []).map(c => [c.code, c.name, c.enrolled, c.capacity, `${c.pct}%`]),
+            };
+            if (tab === 'performance') return {
+              filename: 'Performance_Report', title: 'Academic Performance Report',
+              subtitle: performance ? `Average GPA ${performance.avgGpa.toFixed(2)} · ${performance.atRiskCount} at risk` : '',
+              headers: ['Program', 'Average GPA'],
+              rows: (performance?.gpaByProgram ?? []).map(p => [p.program, p.avgGpa.toFixed(2)]),
+            };
+            return {
+              filename: 'Faculty_Workload_Report', title: 'Faculty Workload Report',
+              headers: ['Faculty', 'Employee ID', 'Offerings', 'Students Taught'],
+              rows: (workload ?? []).map(w => [w.fullName, w.employeeId, w.offerings, w.enrolled]),
+            };
+          }} />
+          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={reload}>Refresh</Button>
+        </div>}
       />
 
       {/* Tabs */}

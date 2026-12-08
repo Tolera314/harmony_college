@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { TrendingUp, Star, AlertTriangle, CheckCircle2, Clock, Plus, Save } from 'lucide-react';
@@ -67,6 +71,7 @@ export const HRPerformanceView: React.FC = () => {
   const [employees,  setEmployees]  = useState<HREmployeeApi[]>([]);
   const [saving,     setSaving]     = useState(false);
   const [scores,     setScores]     = useState(emptyScores);
+  const [viewMode, setViewMode] = useViewMode('hr-performance');
   const [newReview,  setNewReview]  = useState({ employeeId: '', cycle: 'SEMI_ANNUAL', period: '', dueDate: '' });
 
   const load = useCallback(async () => {
@@ -118,7 +123,11 @@ export const HRPerformanceView: React.FC = () => {
         title="Performance Reviews"
         subtitle={`${completed} completed · ${pending} pending · ${overdue} overdue`}
         icon={<TrendingUp className="w-5 h-5" />}
-        actions={<Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => setAddModal(true)}>New Review</Button>}
+        actions={<div className="flex items-center gap-2"><SavePdfButton compact csv build={() => ({
+              filename: 'HR_Performance_Reviews', title: 'Performance Reviews',
+              headers: ['Employee', 'Code', 'Position', 'Cycle', 'Period', 'Due', 'Score', 'Status'],
+              rows: reviews.map(r => [r.employee?.fullName, r.employee?.employeeCode, r.employee?.position, r.cycle, r.period, new Date(r.dueDate).toLocaleDateString(), r.overallScore ?? '', r.status]),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} /><Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => setAddModal(true)}>New Review</Button></div>}
       />
 
       {/* Filter tabs */}
@@ -133,6 +142,40 @@ export const HRPerformanceView: React.FC = () => {
       </div>
 
       {/* Reviews grid */}
+      {viewMode === 'rows' && reviews.length > 0 ? (
+        <Table
+          ariaLabel="Performance reviews"
+          data={reviews}
+          keyExtractor={r => r.id}
+          onRowClick={r => setSelected(r)}
+          columns={[
+            { header: 'Employee', cell: r => (
+              <div className="flex items-center gap-3 min-w-0">
+                <img src={r.employee?.avatarUrl ?? '/tigist.png'} alt="" className="w-9 h-9 rounded-xl object-cover border border-(--border-default) shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-(--text-primary) truncate">{r.employee?.fullName}</p>
+                  <p className="text-[11px] text-(--text-muted) truncate">{r.employee?.position}</p>
+                </div>
+              </div>
+            ) },
+            { header: 'Cycle', cell: r => <span className="text-xs">{REVIEW_CYCLE_LABEL[r.cycle] ?? r.cycle}</span> },
+            { header: 'Period', cell: r => <span className="text-xs">{r.period}</span> },
+            { header: 'Score', cell: r => r.overallScore != null ? <StarRating score={r.overallScore} /> : <span className="text-xs text-(--text-faint) italic">Not scored</span> },
+            { header: 'Due', cell: r => <span className="font-mono text-xs text-(--text-faint)">{new Date(r.dueDate).toLocaleDateString()}</span> },
+            { header: 'Status', cell: r => (
+              <Badge variant={statusVariant[r.status as HRReviewStatus] ?? 'glass'} className="flex items-center gap-1 w-fit">
+                {statusIcon[r.status as HRReviewStatus]}{REVIEW_STATUS_LABEL[r.status as HRReviewStatus] ?? r.status}
+              </Badge>
+            ) },
+            { header: 'Actions', align: 'right', cell: r => (r.status === 'IN_PROGRESS' || r.status === 'PENDING' || r.status === 'OVERDUE') ? (
+              <Button variant="secondary" size="sm" icon={<Save className="w-3.5 h-3.5" />}
+                onClick={() => { setScoreModal(r); setScores(emptyScores); }}>
+                Submit Scores
+              </Button>
+            ) : null },
+          ]}
+        />
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {reviews.length === 0 ? (
           <div className="col-span-3 py-16 text-center text-(--text-faint) text-sm border border-dashed border-(--border-default) rounded-2xl">No reviews in this category.</div>
@@ -187,6 +230,7 @@ export const HRPerformanceView: React.FC = () => {
           );
         })}
       </div>
+      )}
 
       {/* Detail Panel */}
       <SlidePanel isOpen={!!selected} onClose={() => setSelected(null)} title="Performance Review Details" subtitle="HR Performance" width="max-w-xl">

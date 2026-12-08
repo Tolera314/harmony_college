@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -106,6 +110,7 @@ export const AdminAttendanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
 
   // ── Department Analytics Tab State
   const [deptAnalytics, setDeptAnalytics] = useState<AdminDepartmentAttendance[]>([]);
+  const [deptView, setDeptView] = useViewMode('admin-attendance-departments');
   const [deptLoading, setDeptLoading]     = useState(false);
 
   // ── Trends State
@@ -291,9 +296,33 @@ export const AdminAttendanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
         subtitle={stats ? `Institution-wide rate: ${stats.overallRate !== null ? stats.overallRate + '%' : 'N/A'} · ${stats.lowAttendanceCount} students at-risk` : 'Loading institutional attendance data...'}
         icon={<CalendarCheck className="w-5 h-5" />}
         actions={
+          <div className="flex items-center gap-2">
+          {tab !== 'overview' && <SavePdfButton compact csv build={() => {
+            if (tab === 'low') return {
+              filename: 'Low_Attendance', title: 'Students at Risk — Low Attendance',
+              subtitle: `${lowStudents.length} students`,
+              headers: ['Student', 'Email', 'Student ID', 'Department', 'Program', 'Attended', 'Missed', 'Rate'],
+              rows: lowStudents.map(i => [i.student.user.fullName, i.student.user.email, i.student.studentId, i.student.department?.code, i.student.program?.name, `${i.present + i.late} / ${i.totalSessions}`, i.absent, `${i.attendanceRate}%`]),
+            };
+            if (tab === 'departments') return {
+              filename: 'Department_Attendance', title: 'Attendance by Department and Program',
+              headers: ['Department / program', 'Students', 'Records', 'Rate'],
+              rows: deptAnalytics.flatMap(d => [
+                [`${d.name} (${d.code})`, '', d.totalRecords, d.rate !== null ? `${d.rate}%` : 'N/A'],
+                ...d.programs.map(p => [`   ${p.name} (${p.code})`, p.studentsCount, '', p.rate !== null ? `${p.rate}%` : 'N/A']),
+              ]),
+            };
+            return {
+              filename: 'Attendance_Records', title: 'Attendance Records',
+              subtitle: `${records.length} records shown`,
+              headers: ['Student', 'Student ID', 'Course', 'Instructor', 'Date', 'Time', 'Status', 'Method'],
+              rows: records.map(r => [r.student.fullName, r.student.studentId, `${r.course.code} ${r.course.name}`, r.instructor.fullName, formatDate(r.session.date), `${r.session.startTime}-${r.session.endTime}`, r.correctedAt ? `${r.status} (corrected)` : r.status, METHOD_LABELS[r.method] ?? r.method]),
+            };
+          }} />}
           <Button variant="ghost" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => { fetchStats(); if (tab === 'records') fetchRecords(); }}>
             Refresh
           </Button>
+          </div>
         }
       />
 
@@ -644,12 +673,40 @@ export const AdminAttendanceView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGR
       {/* TAB 4: DEPARTMENT ANALYTICS */}
       {tab === 'departments' && (
         <div className="space-y-6">
+          <div className="flex justify-end"><ViewToggle value={deptView} onChange={setDeptView} /></div>
           {deptLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[...Array(4)].map((_, i) => <SkeletonCard key={i} rows={3} />)}
             </div>
           ) : deptAnalytics.length === 0 ? (
             <EmptyState variant="attendance" compact description="No department analytics available." />
+          ) : deptView === 'rows' ? (
+            <Table
+              ariaLabel="Department attendance"
+              data={deptAnalytics.flatMap(d => [
+                { key: d.id, dept: d, program: null as null | (typeof d.programs)[number] },
+                ...d.programs.map(p => ({ key: `${d.id}:${p.id}`, dept: d, program: p })),
+              ])}
+              keyExtractor={r => r.key}
+              columns={[
+                { header: 'Department / program', cell: r => r.program
+                  ? <span className="pl-6 text-xs text-(--text-secondary)">↳ {r.program.name} ({r.program.code})</span>
+                  : <span className="font-serif font-bold text-(--text-primary)">{r.dept.name} ({r.dept.code})</span> },
+                { header: 'Students', align: 'center', cell: r => r.program
+                  ? <span className="font-mono text-xs">{r.program.studentsCount}</span>
+                  : <span className="text-(--text-faint)">—</span> },
+                { header: 'Records', align: 'center', cell: r => r.program
+                  ? <span className="text-(--text-faint)">—</span>
+                  : <span className="font-mono text-xs">{r.dept.totalRecords}</span> },
+                { header: 'Rate', align: 'right', cell: r => {
+                  const rate = r.program ? r.program.rate : r.dept.rate;
+                  const cls = r.program
+                    ? (rate !== null && rate >= 75 ? 'text-(--status-success)' : 'text-(--status-danger)')
+                    : ((rate ?? 0) >= 90 ? 'text-(--status-success)' : (rate ?? 0) >= 75 ? 'text-(--brand-gold)' : 'text-(--status-danger)');
+                  return <span className={`font-mono font-bold ${r.program ? 'text-xs' : 'text-base'} ${cls}`}>{rate !== null ? `${rate}%` : 'N/A'}</span>;
+                } },
+              ]}
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {deptAnalytics.map(d => (

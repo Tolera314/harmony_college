@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion } from 'motion/react';
 import { GESTURE, DURATION, EASE } from '@/src/lib/motion';
 import { UserCheck, Search, Plus, Eye, Edit, ChevronLeft, ChevronRight, UserX, Trash2 } from 'lucide-react';
@@ -62,6 +66,7 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
   });
 
   const { toast, show: showToast, hide: hideToast } = useToast();
+  const [viewMode, setViewMode] = useViewMode('admin-faculty');
 
   // ── load reference data
   useEffect(() => {
@@ -186,6 +191,32 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
     }
   };
 
+  const InstActions = ({ inst }: { inst: AdminInstructorRecord }) => (
+    <>
+      <button
+        onClick={() => openDetail(inst)}
+        className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+        aria-label="View">
+        <Eye className="w-3.5 h-3.5" />
+      </button>
+      <button
+        onClick={() => openEdit(inst)}
+        className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
+        aria-label="Edit">
+        <Edit className="w-3.5 h-3.5" />
+      </button>
+      {inst.isActive && (
+        <button
+          onClick={() => setConfirmDeactivate(inst)}
+          className="p-1 rounded-lg hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
+          aria-label="Delete"
+          title="Delete Faculty">
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      )}
+    </>
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -200,10 +231,19 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
         subtitle={`${total} total instructors`}
         icon={<UserCheck className="w-5 h-5" />}
         actions={
+          <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Faculty', title: 'Faculty',
+            subtitle: [deptFilter && `Department: ${departments.find(d => d.id === deptFilter)?.name ?? ''}`, activeFilter && `Status: ${activeFilter}`, search && `Search: "${search}"`, `Page ${page} of ${totalPages} · ${total} instructors`].filter(Boolean).join(' · '),
+            headers: ['Name', 'Title', 'Specialization', 'Department', 'Employee ID', 'Email', 'Offerings', 'Status'],
+            rows: instructors.map(i => [i.user.fullName, i.title, i.specialization, i.department.name, i.employeeId, i.user.email, i._count.offerings, i.isActive ? 'Active' : 'Inactive']),
+          })} />
+          <ViewToggle value={viewMode} onChange={setViewMode} />
           <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />}
             onClick={() => { adminDepartmentsApi.list().then(setDepartments).catch(() => {}); setCreateOpen(true); setFormError(''); }}>
             Add Instructor
           </Button>
+          </div>
         }
       />
 
@@ -258,6 +298,34 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
           onRetry={() => fetchInstructors(page, search, deptFilter, activeFilter)} />
       ) : instructors.length === 0 ? (
         <EmptyState variant="faculty" compact />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Faculty"
+          data={instructors}
+          keyExtractor={i => i.id}
+          columns={[
+            { header: 'Instructor', cell: i => (
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-(--accent-gold-subtle) border border-(--accent-gold-border) flex items-center justify-center text-(--brand-gold) font-bold font-serif">
+                    {i.user.fullName.charAt(0)}
+                  </div>
+                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-(--bg-base) ${i.isActive ? 'bg-(--status-success)' : 'bg-(--active-overlay)'}`} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif font-bold text-(--text-primary) truncate">{i.user.fullName}</p>
+                  {i.specialization && <p className="text-[11px] text-(--text-muted) truncate max-w-[240px]">{i.specialization}</p>}
+                </div>
+              </div>
+            ) },
+            { header: 'Title', cell: i => <Badge variant={i.title.toLowerCase().includes('professor') ? 'gold' : 'glass'} className="text-[10px]">{i.title}</Badge> },
+            { header: 'Department', cell: i => <span className="font-mono text-xs">{i.department.code}</span> },
+            { header: 'Employee ID', cell: i => <span className="font-mono text-xs text-(--text-muted)">{i.employeeId}</span> },
+            { header: 'Offerings', align: 'center', cell: i => <span className="font-mono font-bold">{i._count.offerings}</span> },
+            { header: 'Status', cell: i => <Badge variant={i.isActive ? 'emerald' : 'glass'} className="text-[10px]">{i.isActive ? 'Active' : 'Inactive'}</Badge> },
+            { header: 'Actions', align: 'right', cell: i => <div className="flex items-center justify-end gap-1"><InstActions inst={i} /></div> },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {instructors.map(inst => (
@@ -292,27 +360,7 @@ export const AdminFacultyView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM'
                   {inst._count.offerings} offering{inst._count.offerings !== 1 ? 's' : ''}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => openDetail(inst)}
-                    className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
-                    aria-label="View">
-                    <Eye className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => openEdit(inst)}
-                    className="p-1 rounded-lg hover:bg-(--hover-overlay) text-(--text-muted) hover:text-(--text-primary) transition-colors"
-                    aria-label="Edit">
-                    <Edit className="w-3.5 h-3.5" />
-                  </button>
-                  {inst.isActive && (
-                    <button
-                      onClick={() => setConfirmDeactivate(inst)}
-                      className="p-1 rounded-lg hover:bg-(--status-danger-bg) text-(--text-muted) hover:text-(--status-danger) transition-colors"
-                      aria-label="Delete"
-                      title="Delete Faculty">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  <InstActions inst={inst} />
                 </div>
               </div>
             </motion.div>

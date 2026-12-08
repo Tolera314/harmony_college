@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { PdfActions } from '../../ui/PdfActions';
+import { buildReceiptPdf, receiptFileName, type ReceiptData } from '@/src/utils/pdf/receiptPdf';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   CreditCard,
@@ -66,70 +69,22 @@ function formatDateTime(dateStr?: string | Date) {
   });
 }
 
-// ── Print Receipt Helper ───────────────────────────────────────────────────────
-function printOfficialReceipt(receipt: any, studentName: string, studentId: string, programName: string): void {
-  const PRINT_ID = '__hc_receipt_print__';
-  const STYLE_ID = '__hc_receipt_style__';
-  document.getElementById(PRINT_ID)?.remove();
-  document.getElementById(STYLE_ID)?.remove();
-
-  const wrapper = document.createElement('div');
-  wrapper.id = PRINT_ID;
-  wrapper.innerHTML = `
-    <div style="font-family:'Segoe UI',Roboto,Helvetica,sans-serif;color:#111;background:#fff;max-width:480px;margin:0 auto;padding:32px 24px;border:1px solid #eee;border-radius:12px">
-      <div style="text-align:center;border-bottom:2px solid #E9C349;padding-bottom:16px;margin-bottom:16px">
-        <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #E9C349;margin:0 auto 8px">
-          <img src="/logo2.jpg" alt="Harmony College" style="width:100%;height:100%;object-fit:cover" />
-        </div>
-        <div style="font-family:Georgia,serif;font-size:20px;font-weight:bold;letter-spacing:0.5px">HARMONY COLLEGE</div>
-        <div style="font-size:9px;color:#666;text-transform:uppercase;letter-spacing:2px;margin-top:2px;font-family:monospace">Finance &amp; Treasury Office</div>
-        <div style="font-family:monospace;font-size:12px;color:#B38E19;font-weight:bold;margin-top:8px;letter-spacing:1px;background:#FFFBF0;padding:4px 12px;border-radius:6px;display:inline-block">OFFICIAL RECEIPT: ${receipt.receiptNumber}</div>
-      </div>
-      <table style="width:100%;font-size:11px;margin-bottom:16px" cellpadding="0" cellspacing="0">
-        ${[
-          ['Student Name', studentName],
-          ['Student ID', studentId],
-          ['Academic Program', programName],
-          ['Payment Period', receipt.billingLabel || receipt.billingMonth || '—'],
-          ['Amount Paid', `ETB ${(receipt.amountPaid ?? 0).toLocaleString()}`],
-          ['Payment Method', receipt.paymentMethod || 'Bank Transfer'],
-          ['Bank Ref / Tx ID', receipt.referenceNumber || 'N/A'],
-          ['Approved Date', formatDate(receipt.approvedAt)],
-        ].map(([l,v]) => `<tr><td style="padding:4px 0;color:#666;font-family:monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;width:130px">${l}</td><td style="padding:4px 0;font-weight:600;color:#111">${v}</td></tr>`).join('')}
-      </table>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:16px">
-        <span style="font-size:13px;font-weight:bold;color:#374151">TOTAL AMOUNT PAID</span>
-        <span style="font-family:monospace;font-size:22px;font-weight:bold;color:#111827">ETB ${(receipt.amountPaid ?? 0).toLocaleString()}</span>
-      </div>
-      <div style="text-align:center;padding:12px;background:#FFFDF5;border:1px solid #FEF08A;border-radius:10px;margin-bottom:16px">
-        <div style="font-family:monospace;font-size:10px;color:#854D0E;font-weight:bold">HC-VERIFY-${receipt.receiptNumber}</div>
-        <div style="font-size:9px;color:#A16207;margin-top:2px">Digital QR Security Verification Code</div>
-      </div>
-      <p style="font-size:9px;color:#9CA3AF;text-align:center;font-style:italic">
-        This is an official computer-generated receipt issued by Harmony College Finance System.
-      </p>
-    </div>`;
-
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
-    @media print {
-      body > *:not(#${PRINT_ID}) { display: none !important; visibility: hidden !important; }
-      #${PRINT_ID} { display: block !important; visibility: visible !important; position: fixed !important; inset: 0 !important; z-index: 999999 !important; background: white !important; padding: 20px !important; }
-      @page { margin: 10mm; size: A5 portrait; }
-    }
-    #${PRINT_ID} { display: none; }
-  `;
-
-  document.head.appendChild(style);
-  document.body.appendChild(wrapper);
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      document.getElementById(PRINT_ID)?.remove();
-      document.getElementById(STYLE_ID)?.remove();
-    }, 1500);
-  }, 150);
+// ── Receipt PDF ────────────────────────────────────────────────────────────────
+function receiptFromSubmission(receipt: any, sub: any): ReceiptData {
+  const period = receipt.billingLabel || receipt.billingMonth || sub.installment?.billingLabel || sub.installment?.billingMonth;
+  return {
+    receiptNumber: receipt.receiptNumber,
+    date: receipt.approvedAt ?? sub.reviewedAt ?? sub.createdAt ?? new Date(),
+    payerName: sub.student?.user?.fullName ?? 'Student',
+    payerId: sub.student?.studentId ?? null,
+    department: sub.student?.department?.name ?? null,
+    program: sub.student?.program?.name ?? null,
+    items: [{ description: period ? `Tuition — ${period}` : 'Tuition payment', amount: Number(receipt.amountPaid ?? sub.amount ?? 0) }],
+    method: receipt.paymentMethod || sub.paymentMethod || 'Bank Transfer',
+    reference: receipt.referenceNumber || sub.referenceNumber || null,
+    status: 'PAID',
+    issuedBy: 'Finance Office',
+  };
 }
 
 export function FOPaymentSubmissionsView({ programType: initialProgramType }: { programType?: 'TVET' | 'SHORT_PROGRAM' }) {
@@ -251,15 +206,27 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
         title="Payment Verification & Reviews"
         subtitle="Finance Officer payment review section. Inspect submitted proofs, verify transaction references, approve to issue receipts, or reject with required explanations."
         actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<RefreshCw className={`w-3.5 h-3.5 ${actionLoading ? 'animate-spin' : ''}`} />}
-            onClick={() => loadData(true)}
-            disabled={actionLoading}
-          >
-            Refresh Queue
-          </Button>
+          <div className="flex items-center gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Payment_Submissions', title: 'Payment Submissions',
+              subtitle: [statusFilter === 'ALL' ? 'All statuses' : statusFilter.replace('_', ' '), contextFilter !== 'ALL' && contextFilter.replace('_', ' '), searchQuery && `Search: ${searchQuery}`].filter(Boolean).join(' · '),
+              headers: ['Student', 'Student ID', 'Program', 'Payment Month', 'Amount (ETB)', 'Method', 'Reference', 'Submitted', 'Status'],
+              rows: submissions.map(sub => [
+                sub.student?.user?.fullName, sub.student?.studentId, sub.student?.program?.name || sub.student?.department?.name,
+                sub.installment?.billingLabel || sub.installment?.billingMonth, Number(sub.amount ?? 0), sub.paymentMethod, sub.referenceNumber,
+                formatDateTime(sub.createdAt), String(sub.status ?? '').replace('_', ' '),
+              ]),
+            })} />
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className={`w-3.5 h-3.5 ${actionLoading ? 'animate-spin' : ''}`} />}
+              onClick={() => loadData(true)}
+              disabled={actionLoading}
+            >
+              Refresh Queue
+            </Button>
+          </div>
         }
       />
 
@@ -947,18 +914,10 @@ export function FOPaymentSubmissionsView({ programType: initialProgramType }: { 
 
             {/* Actions */}
             <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => printOfficialReceipt(
-                  viewingReceipt.receipt,
-                  viewingReceipt.sub.student?.user?.fullName ?? '',
-                  viewingReceipt.sub.student?.studentId ?? '',
-                  viewingReceipt.sub.student?.program?.name || viewingReceipt.sub.student?.department?.name || '',
-                )}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold font-sans transition-all text-(--text-inverse)"
-                style={{ background: 'linear-gradient(135deg, var(--brand-gold-dark), var(--brand-gold))' }}
-              >
-                <Printer className="w-4 h-4" /> Print PDF Voucher
-              </button>
+              <PdfActions className="flex-1 justify-end"
+                title={`Receipt ${viewingReceipt.receipt.receiptNumber}`}
+                fileName={receiptFileName(receiptFromSubmission(viewingReceipt.receipt, viewingReceipt.sub))}
+                build={() => buildReceiptPdf(receiptFromSubmission(viewingReceipt.receipt, viewingReceipt.sub))} />
 
               <button
                 onClick={() => {

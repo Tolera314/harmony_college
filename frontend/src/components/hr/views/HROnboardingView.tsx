@@ -10,6 +10,10 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import { motion, AnimatePresence } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -357,6 +361,7 @@ export const HROnboardingView: React.FC = () => {
 
   // ── List state ────────────────────────────────────────────────────────────
   const [records,   setRecords]   = useState<HROnboardingRecordApi[]>([]);
+  const [viewMode, setViewMode] = useViewMode('hr-onboarding');
   const [total,     setTotal]     = useState(0);
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState<string | null>(null);
@@ -465,6 +470,12 @@ export const HROnboardingView: React.FC = () => {
         icon={<UserPlus className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => ({
+              filename: 'HR_Onboarding', title: 'Employee Onboarding',
+              headers: ['Employee', 'Code', 'Position', 'Department', 'Progress', 'Status', 'Started', 'Completed'],
+              rows: records.map(r => [r.employee?.fullName, r.employee?.employeeCode, r.employee?.position, r.employee?.department?.name,
+                `${r.steps.filter(s => s.completed).length}/${r.steps.length}`, r.status, new Date(r.startedAt).toLocaleDateString(), r.completedAt ? new Date(r.completedAt).toLocaleDateString() : '']),
+            })} /><ViewToggle value={viewMode} onChange={setViewMode} />
             <Button variant="secondary" size="sm" icon={<RefreshCw className="w-3.5 h-3.5" />} onClick={() => load()}>
               Refresh
             </Button>
@@ -505,6 +516,41 @@ export const HROnboardingView: React.FC = () => {
         <EmptyState variant="employees"
           description="No onboarding records match your filters."
           action={{ label: 'Start Onboarding', onClick: () => setScreen('start') }} />
+      ) : viewMode === 'rows' ? (
+        <Table
+          ariaLabel="Onboarding records"
+          data={records}
+          keyExtractor={r => r.id}
+          onRowClick={r => setSelected(r)}
+          columns={[
+            { header: 'Employee', cell: r => <div className="flex items-center gap-3 min-w-0">
+                <img src={r.employee?.avatarUrl ?? '/tigist.png'} alt="" className="w-9 h-9 rounded-xl object-cover border border-(--border-default) shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-(--text-primary) truncate">{r.employee?.fullName}</p>
+                  <p className="text-[11px] text-(--text-muted) truncate">{r.employee?.position}</p>
+                </div>
+              </div> },
+            { header: 'Department', cell: r => <span className="font-mono text-[11px] text-(--text-faint)">{r.employee?.department?.name.split(' ')[0] ?? '—'}</span> },
+            { header: 'Progress', cell: r => {
+              const done = r.steps.filter(s => s.completed).length, all = r.steps.length;
+              const pct = all > 0 ? Math.round((done / all) * 100) : 0;
+              return (
+                <div className="flex items-center gap-2 min-w-[140px]">
+                  <div className="h-1.5 flex-1 bg-(--hover-overlay) rounded-full overflow-hidden">
+                    <div className="h-full bg-[#E9C349] rounded-full" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="font-mono text-[10px] text-(--text-faint) whitespace-nowrap">{done}/{all} · {pct}%</span>
+                </div>
+              );
+            } },
+            { header: 'Started', cell: r => <span className="font-mono text-[11px] text-(--text-faint)">{new Date(r.startedAt).toLocaleDateString()}</span> },
+            { header: 'Completed', cell: r => <span className="font-mono text-[11px] text-(--text-faint)">{r.completedAt ? new Date(r.completedAt).toLocaleDateString() : '—'}</span> },
+            { header: 'Status', cell: r => <Badge variant={STATUS_VARIANT[r.status] ?? 'glass'}>{STATUS_LABEL[r.status] ?? r.status}</Badge> },
+            { header: 'Actions', align: 'right', cell: r => (
+              <Button variant="secondary" size="sm" icon={<ChevronRight className="w-3.5 h-3.5" />} onClick={() => setSelected(r)}>View Progress</Button>
+            ) },
+          ]}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           {records.map(rec => {

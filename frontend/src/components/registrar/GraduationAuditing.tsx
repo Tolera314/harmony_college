@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { Search, RefreshCw, GraduationCap, CheckCircle2, XCircle, Play } from 'lucide-react';
 import { Badge } from '../ui/Badge';
@@ -67,7 +68,16 @@ export const GraduationAuditing: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRA
           <h2 className="text-2xl font-serif font-bold text-(--text-primary)">Graduation Auditing</h2>
           <p className="text-xs text-(--text-muted)">Compute degree eligibility and approve graduation from real academic data.</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => load(page, search, statusFilter)}><RefreshCw className="w-3.5 h-3.5" /></Button>
+        <div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Graduation_Audits', title: 'Graduation Audits',
+            subtitle: [statusFilter && `Status: ${statusFilter}`, search && `Search: ${search}`, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Student', 'Student ID', 'Program', 'Credits', 'GPA', 'Eligible', 'Status'],
+            rows: (data?.audits ?? []).map((a: any) => [a.studentRecord?.user?.fullName, a.studentRecord?.studentId, a.studentRecord?.program?.name,
+              `${a.completedCredits ?? 0}/${a.requiredCredits ?? ''}`, `${a.currentGpa?.toFixed?.(2) ?? ''} / ${a.requiredGpa?.toFixed?.(2) ?? ''}`, a.isEligible ? 'Yes' : 'No', a.status]),
+          })} />
+          <Button variant="secondary" size="sm" onClick={() => load(page, search, statusFilter)}><RefreshCw className="w-3.5 h-3.5" /></Button>
+        </div>
       </div>
 
       <div className="flex gap-3 flex-wrap">

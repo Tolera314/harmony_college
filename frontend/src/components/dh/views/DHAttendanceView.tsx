@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { CalendarCheck, AlertTriangle, RefreshCw } from 'lucide-react';
@@ -52,7 +53,18 @@ export const DHAttendanceView: React.FC = () => {
         title="Attendance Tracking"
         subtitle={loading ? 'Loading…' : `${lowStudents.length} student${lowStudents.length !== 1 ? 's' : ''} below 80% threshold`}
         icon={<CalendarCheck className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>Refresh</Button>}
+        actions={<div className="flex items-center gap-2">
+          <SavePdfButton compact csv disabled={!data} build={() => view === 'courses' ? ({
+            filename: 'Attendance_By_Course', title: 'Attendance by Course',
+            headers: ['Code', 'Course', 'Total Sessions', 'Present', 'Avg Attendance'],
+            rows: byCourse.map(c => [c.code, c.name, c.total, c.present, `${c.rate}%`]),
+          }) : ({
+            filename: 'Low_Attendance_Students', title: 'Students with Low Attendance',
+            headers: ['Student', 'Student ID', 'Attendance Rate'],
+            rows: lowStudents.map(s => [s.name, s.studentId, `${s.rate}%`]),
+          })} />
+          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={load}>Refresh</Button>
+        </div>}
       />
 
       {/* Trend chart */}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { FileText, CheckCircle2, XCircle, Calendar, RefreshCw, Loader2 } from 'lucide-react';
@@ -95,7 +96,16 @@ export const DHLeaveRequestsView: React.FC = () => {
         title="Faculty Leave Requests"
         subtitle={loading ? 'Loading…' : `${pendingCount} pending review · ${total} total`}
         icon={<FileText className="w-5 h-5" />}
-        actions={<Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => { setPage(1); load(1); }}>Refresh</Button>}
+        actions={<div className="flex items-center gap-2">
+          <SavePdfButton compact csv build={() => ({
+            filename: 'Instructor_Leave_Requests', title: 'Instructor Leave Requests',
+            subtitle: [filter !== 'ALL' && filter, `Page ${page}`].filter(Boolean).join(' · '),
+            headers: ['Instructor', 'Employee ID', 'Leave Type', 'From', 'To', 'Days', 'Reason', 'Status', 'HOD Comment'],
+            rows: requests.map(r => [r.instructor.user.fullName, r.instructor.employeeId, r.leaveType.replace(/_/g, ' '), new Date(r.startDate).toLocaleDateString(),
+              new Date(r.endDate).toLocaleDateString(), r.durationDays, r.reason, r.status, r.dhComment]),
+          })} />
+          <Button variant="secondary" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={() => { setPage(1); load(1); }}>Refresh</Button>
+        </div>}
       />
 
       {/* Filters */}

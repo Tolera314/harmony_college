@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import {
@@ -549,6 +550,28 @@ export const AdminHRView: React.FC<{ programType?: 'TVET' | 'SHORT_PROGRAM' }> =
         icon={<Users2 className="w-5 h-5" />}
         actions={
           <div className="flex gap-2">
+            <SavePdfButton compact csv build={() => {
+              if (tab === 'invitations') return {
+                filename: 'Staff_Invitations', title: 'Staff Invitations',
+                headers: ['Name', 'Role', 'Department', 'Status', 'Sent'],
+                rows: invitations.map(i => [i.fullName, i.role, i.department?.name, i.status, formatDate(i.createdAt)]),
+              };
+              if (tab === 'leave') return {
+                filename: 'Leave_Requests', title: 'Leave Requests',
+                headers: ['Employee', 'Code', 'Leave type', 'From', 'To', 'Days', 'Reason', 'Status', 'Submitted'],
+                rows: leaveRequests.map(r => [r.employee?.fullName, r.employee?.employeeCode, LEAVE_TYPE_LABEL[r.leaveType] ?? r.leaveType, formatDate(r.startDate), formatDate(r.endDate), r.daysCount, r.reason, r.status, formatDate(r.submittedAt)]),
+              };
+              if (tab === 'payroll') return {
+                filename: 'Payroll_Runs', title: 'Payroll Runs',
+                headers: ['Period', 'Employees', 'Gross (ETB)', 'Net (ETB)', 'Stage', 'Generated'],
+                rows: payrolls.map(p => [`${p.month} ${p.year}`, p.employeeCount, fmtETB(p.totalGross), fmtETB(p.totalNet), p.stage, formatDate(p.generatedAt)]),
+              };
+              return {
+                filename: 'Staff_Directory', title: 'Staff Directory',
+                headers: ['Employee', 'Code', 'Position', 'Department', 'Employment type', 'Status', 'Hire date'],
+                rows: employees.map(e => [e.fullName, e.employeeCode, e.position, e.department?.name ?? 'General', EMPLOYMENT_TYPE_LABEL[e.employmentType] ?? e.employmentType, EMPLOYEE_STATUS_LABEL[e.status] ?? e.status, formatDate(e.hireDate)]),
+              };
+            }} />
             <Button variant="primary" size="sm" icon={<Send className="w-4 h-4" />} onClick={() => setInviteOpen(true)}>
               Invite Staff
             </Button>

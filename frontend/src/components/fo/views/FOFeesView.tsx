@@ -6,6 +6,10 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
+import { ViewToggle } from '../../ui/ViewToggle';
+import { Table } from '../../ui/Table';
+import { useViewMode } from '@/src/hooks/useViewMode';
 import {
   AlertTriangle, CalendarDays, Check, CheckCircle2, Clock, FileText, Plus, Receipt, RefreshCw,
   RotateCcw, Search, Users, Wallet, X, XCircle,
@@ -147,6 +151,7 @@ export function FOFeesView() {
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(t); }, [notice]);
 
   const [showAll, setShowAll] = useState(false);
+  const [plansView, setPlansView] = useViewMode('fo-fee-plans');
   // Programs with a plan or students first; the rest stay folded until asked for.
   const sortedPlans = useMemo(() => [...plans].sort((a, b) =>
     Number(b.hasPlan) - Number(a.hasPlan) || b.students - a.students || a.name.localeCompare(b.name)), [plans]);
@@ -254,7 +259,46 @@ export function FOFeesView() {
 
       {/* Plans */}
       <section className="space-y-3">
-        <h2 className="font-serif text-lg font-bold text-(--text-primary)">Payment plans</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-serif text-lg font-bold text-(--text-primary)">Payment plans</h2>
+          <ViewToggle value={plansView} onChange={setPlansView} />
+        </div>
+        {plansView === 'rows' && shownPlans.length > 0 ? (
+          <Table
+            ariaLabel="Payment plans"
+            data={shownPlans}
+            keyExtractor={p => p.programId}
+            columns={[
+              { header: 'Program', cell: p => <p className="font-semibold text-(--text-primary)">{p.name}</p> },
+              { header: 'Students', align: 'center', cell: p => <span className="font-mono">{p.students}</span> },
+              { header: 'Monthly', cell: p => p.monthlyFee
+                ? <span className="font-mono font-bold text-(--gold-ink)">{birr(p.monthlyFee)}</span>
+                : <span className="text-xs text-(--text-faint)">—</span> },
+              { header: 'Schedule', cell: p => p.monthlyFee
+                ? <span className="text-xs text-(--text-muted)">Due the {ordinal(p.dueDay)} · {p.months} month{p.months === 1 ? '' : 's'}</span>
+                : <span className="text-xs text-(--text-faint)">No monthly payment</span> },
+              { header: 'Other fees', cell: p => p.customFees.length === 0 ? <span className="text-xs text-(--text-faint)">—</span> : (
+                <ul className="space-y-0.5">
+                  {p.customFees.map(f => (
+                    <li key={f.id} className="text-xs text-(--text-secondary) whitespace-nowrap">
+                      {f.name} <span className="font-mono font-semibold text-(--text-primary)">{birr(f.amount)}</span> <span className="text-(--text-faint)">· {customDueLabel(f)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) },
+              { header: 'Status', cell: p => (
+                <span className={`inline-flex items-center h-6 px-2 rounded-md border text-[11px] font-semibold ${
+                  p.hasPlan ? 'bg-emerald-500/10 text-(--status-success) border-emerald-500/30' : 'bg-(--hover-overlay) text-(--text-muted) border-(--border-default)'
+                }`}>{p.hasPlan ? 'Active' : 'Not set up'}</span>
+              ) },
+              { header: 'Actions', align: 'right', cell: p => (
+                <Button size="sm" variant={p.hasPlan ? 'secondary' : 'primary'} onClick={() => openEditor(p)}>
+                  {p.hasPlan ? 'Edit payments' : 'Set up payments'}
+                </Button>
+              ) },
+            ]}
+          />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {shownPlans.map(p => (
             <div key={p.programId} className={`rounded-2xl border p-4 flex flex-col gap-3 ${p.hasPlan ? 'ds-card' : 'border-dashed border-(--border-strong)'}`}>
@@ -294,6 +338,7 @@ export function FOFeesView() {
           ))}
           {!loading && shownPlans.length === 0 && <p className="text-sm text-(--text-muted)">No active programs.</p>}
         </div>
+        )}
         {!programId && sortedPlans.length > FOLD && (
           <button type="button" onClick={() => setShowAll(v => !v)}
             className="w-full h-10 rounded-xl border border-(--border-default) text-sm font-semibold text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-overlay) cursor-pointer">
@@ -305,7 +350,14 @@ export function FOFeesView() {
       {/* Submitted payments */}
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="font-serif text-lg font-bold text-(--text-primary)">Submitted payments</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-serif text-lg font-bold text-(--text-primary)">Submitted payments</h2>
+            <SavePdfButton compact csv build={() => ({
+              filename: `Fee_Payments_${tab.replace(/\s+/g, '_')}`, title: `Submitted Fee Payments — ${tab}`,
+              headers: ['ID', 'Student', 'Student ID', 'Program', 'For', 'Due', 'Amount (ETB)', 'Submitted', 'Late'],
+              rows: payments.filter(p => p.status === tab).map(p => [p.id, p.student?.name, p.student?.studentId, p.program?.name, p.label, dateLabel(p.dueDate), p.amount, dateLabel(p.submittedAt), p.late ? 'Yes' : '']),
+            })} />
+          </div>
           <div role="tablist" aria-label="Payment status" className="inline-flex p-1 rounded-lg border border-(--border-default) bg-(--hover-overlay) self-start">
             {(['Pending Verification', 'Confirmed', 'Rejected'] as FeePaymentStatus[]).map(s => (
               <button key={s} type="button" role="tab" aria-selected={tab === s} onClick={() => setTab(s)}
@@ -356,7 +408,15 @@ export function FOFeesView() {
       {/* Students */}
       <section id="fee-students" className="space-y-3 scroll-mt-20">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <h2 className="font-serif text-lg font-bold text-(--text-primary)">Students&apos; payments</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-serif text-lg font-bold text-(--text-primary)">Students&apos; payments</h2>
+            <SavePdfButton compact csv build={() => ({
+              filename: 'Student_Fee_Status', title: "Students' Fee Payments",
+              subtitle: [studentStatus && `Status: ${studentStatus}`, studentQuery && `Search: ${studentQuery}`].filter(Boolean).join(' · '),
+              headers: ['Student', 'Student ID', 'Program', 'Installments Paid', 'Paid (ETB)', 'Outstanding (ETB)', 'Status'],
+              rows: shownStudents.map(s => [s.name, s.studentId, s.program.name, s.summary.items ? `${s.summary.itemsPaid}/${s.summary.items}` : 'No plan', s.summary.paid, s.summary.outstanding, s.feeStatus]),
+            })} />
+          </div>
           <div className="flex flex-col sm:flex-row gap-2 md:w-auto">
             <div className="relative sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-faint) pointer-events-none" />

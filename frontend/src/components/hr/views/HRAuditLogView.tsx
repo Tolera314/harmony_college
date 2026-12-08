@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { SavePdfButton } from '../../ui/SavePdfButton';
 import { motion } from 'motion/react';
 import { DURATION, EASE } from '@/src/lib/motion';
 import { FileText, Search, Filter } from 'lucide-react';
@@ -56,6 +57,12 @@ export const HRAuditLogView: React.FC = () => {
         title="HR Audit Log"
         subtitle={`${total} entries · append-only record of all HR actions`}
         icon={<FileText className="w-5 h-5" />}
+        actions={<SavePdfButton compact csv build={() => ({
+          filename: 'HR_Audit_Log', title: 'HR Audit Log',
+          subtitle: [module !== 'All' && module, search && `Search: ${search}`, `Page ${page} of ${Math.max(1, totalPages)}`].filter(Boolean).join(' · '),
+          headers: ['Time', 'Action', 'Employee', 'Module', 'Actor', 'Status', 'Description'],
+          rows: logs.map(l => [new Date(l.createdAt).toLocaleString(), l.action, l.employeeName, l.module, l.actorName, l.status, l.description]),
+        })} />}
       />
 
       {/* Filters */}

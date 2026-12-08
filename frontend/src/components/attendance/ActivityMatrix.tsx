@@ -12,6 +12,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SavePdfButton } from '../ui/SavePdfButton';
 import { ChevronLeft, ChevronRight, Download, Search, CalendarDays, QrCode, Users } from 'lucide-react';
 import {
   AttendanceApiError, CHECKED_IN_EVENT, CLOSED_DAYS_CHANGED_EVENT, dailyAttendanceApi,
@@ -180,6 +181,12 @@ export function ActivityMatrix({ title = 'Attendance activity' }: { title?: stri
           <button onClick={() => setYear(y => (y ?? data.year) - 1)} aria-label="Previous year" className="p-1.5 rounded-lg hover:bg-(--hover-overlay)"><ChevronLeft className="w-4 h-4" /></button>
           <span className="font-mono text-sm font-bold" style={{ color: 'var(--text-primary)' }}>{data.year}</span>
           <button onClick={() => setYear(y => (y ?? data.year) + 1)} aria-label="Next year" className="p-1.5 rounded-lg hover:bg-(--hover-overlay)"><ChevronRight className="w-4 h-4" /></button>
+          <SavePdfButton compact build={() => ({
+            filename: `Attendance_Summary_${data.year}`, title: `Attendance Summary ${data.year}`,
+            subtitle: [`Up to ${data.today}`, search && `Search: ${search}`].filter(Boolean).join(' · '),
+            headers: ['Student', 'Student ID', 'Status', 'Class Days', 'Present', 'Late', 'Absent', 'Rate'],
+            rows: filtered.map(s => [s.name, s.studentNumber, s.status, s.totals.classDays, s.totals.present, s.totals.late, s.totals.absent, s.totals.rate == null ? '' : `${s.totals.rate}%`]),
+          })} />
           <button onClick={exportCsv} className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-(--hover-overlay)"
             style={{ borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}>
             <Download className="w-3.5 h-3.5" /> CSV
